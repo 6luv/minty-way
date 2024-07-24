@@ -3,7 +3,12 @@ import { FC } from "react";
 
 const Header: FC = () => {
   return (
-    <Flex h={16} justifyContent="space-between" alignItems="center">
+    <Flex
+      h={16}
+      justifyContent="space-between"
+      alignItems="center"
+      fontWeight="bold"
+    >
       <Flex>
         <Text w={20} textAlign="center" alignSelf="center">
           로고
