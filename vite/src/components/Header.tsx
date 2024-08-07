@@ -1,5 +1,6 @@
-import { Button, Flex, Input, Text } from "@chakra-ui/react";
+import { Flex, Input, Text } from "@chakra-ui/react";
 import { FC } from "react";
+import HeaderNav from "./HeaderNav";
 
 const Header: FC = () => {
   return (
@@ -15,10 +16,11 @@ const Header: FC = () => {
         </Text>
         <Input bgColor="white" placeholder="검색" size="md" w={360} />
       </Flex>
-      <Flex gap={4}>
-        <Button>토큰</Button>
-        <Button>프리세일</Button>
-        <Button mr={4}>지갑 연결</Button>
+      <Flex gap={4} mr={4}>
+        <HeaderNav text="토큰 생성" />
+        <HeaderNav text="토큰 관리" />
+        <HeaderNav text="다중 전송" />
+        <HeaderNav text="프리세일" />
       </Flex>
     </Flex>
   );
