@@ -5,10 +5,15 @@ import HeaderNav from "./HeaderNav";
 const Header: FC = () => {
   return (
     <Flex
+      position="fixed" // 화면 상단에 고정
+      top={0}
+      left={0}
+      width="full"
       h={16}
       justifyContent="space-between"
       alignItems="center"
       fontWeight="bold"
+      bgColor="white"
     >
       <Flex>
         <Text w={20} textAlign="center" alignSelf="center">
