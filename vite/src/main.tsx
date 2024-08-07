@@ -2,14 +2,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { ChakraProvider, extendTheme } from "@chakra-ui/react";
-
-const theme = extendTheme({
-  fonts: {
-    heading: "PFStardust, sans-serif",
-    body: "PFStardust, sans-serif",
-  },
-});
+import { ChakraProvider } from "@chakra-ui/react";
+import theme from "../src/theme/theme.ts";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

@@ -16,9 +16,20 @@ const Header: FC = () => {
         <Input bgColor="white" placeholder="검색" size="md" w={360} />
       </Flex>
       <Flex gap={4}>
-        <Button>토큰</Button>
-        <Button>프리세일</Button>
-        <Button mr={4}>지갑 연결</Button>
+        <Button variant="ghost" borderColor="brand.500" borderWidth="2px">
+          토큰
+        </Button>
+        <Button variant="ghost" borderColor="brand.500" borderWidth="2px">
+          프리세일
+        </Button>
+        <Button
+          mr={4}
+          variant="ghost"
+          borderColor="brand.500"
+          borderWidth="2px"
+        >
+          지갑 연결
+        </Button>
       </Flex>
     </Flex>
   );
