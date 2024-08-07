@@ -18,6 +18,7 @@ const theme = extendTheme({
     heading: "PFStardust, sans-serif",
     body: "PFStardust, sans-serif",
   },
+<<<<<<< HEAD
   styles: {
     global: {
       "*": {
@@ -25,6 +26,8 @@ const theme = extendTheme({
       },
     },
   },
+=======
+>>>>>>> fadef743ad17abe574a3c554954843be32e8e07d
 });
 
 export default theme;
