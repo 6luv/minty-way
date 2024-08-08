@@ -7,7 +7,7 @@ const Layout: FC = () => {
   return (
     <Flex maxH={1280} mx="auto" minH="100vh" flexDir="column">
       <Header />
-      <Flex bgColor="blue.100" flexGrow={1}>
+      <Flex flexGrow={1}>
         <Outlet />
       </Flex>
     </Flex>

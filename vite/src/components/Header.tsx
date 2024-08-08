@@ -5,7 +5,7 @@ import HeaderNav from "./HeaderNav";
 const Header: FC = () => {
   return (
     <Flex
-      position="fixed" // 화면 상단에 고정
+      position="fixed"
       top={0}
       left={0}
       width="full"
@@ -14,6 +14,8 @@ const Header: FC = () => {
       alignItems="center"
       fontWeight="bold"
       bgColor="white"
+      borderBottomColor="dark-gray"
+      borderBottomWidth="2px"
     >
       <Flex>
         <Text w={20} textAlign="center" alignSelf="center">
@@ -21,11 +23,12 @@ const Header: FC = () => {
         </Text>
         <Input bgColor="white" placeholder="검색" size="md" w={360} />
       </Flex>
-      <Flex gap={4} mr={4}>
+      <Flex gap={2}>
         <HeaderNav text="토큰 생성" />
-        <HeaderNav text="토큰 관리" />
+        <HeaderNav text="토큰 관리" menu={true} />
         <HeaderNav text="다중 전송" />
         <HeaderNav text="프리세일" />
+        <HeaderNav text="지갑 연결" />
       </Flex>
     </Flex>
   );
