@@ -22,16 +22,16 @@ const NewTokenCard: FC = () => {
   const tempNewToken = () => {
     setNewToken([
       ...newToken,
-      { image: "../public/coin.jpg", name: "Name1", symbol: "Symbol1" },
-      { image: "../public/coin.jpg", name: "Name2", symbol: "Symbol2" },
-      { image: "../public/coin.jpg", name: "Name3", symbol: "Symbol3" },
-      { image: "../public/coin.jpg", name: "Name4", symbol: "Symbol4" },
-      { image: "../public/coin.jpg", name: "Name5", symbol: "Symbol5" },
-      { image: "../public/coin.jpg", name: "Name6", symbol: "Symbol6" },
-      { image: "../public/coin.jpg", name: "Name7", symbol: "Symbol7" },
-      { image: "../public/coin.jpg", name: "Name8", symbol: "Symbol8" },
-      { image: "../public/coin.jpg", name: "Name9", symbol: "Symbol9" },
-      { image: "../public/coin.jpg", name: "Name10", symbol: "Symbol10" },
+      { image: "../public/coin.png", name: "Name1", symbol: "Symbol1" },
+      { image: "../public/coin.png", name: "Name2", symbol: "Symbol2" },
+      { image: "../public/coin.png", name: "Name3", symbol: "Symbol3" },
+      { image: "../public/coin.png", name: "Name4", symbol: "Symbol4" },
+      { image: "../public/coin.png", name: "Name5", symbol: "Symbol5" },
+      { image: "../public/coin.png", name: "Name6", symbol: "Symbol6" },
+      { image: "../public/coin.png", name: "Name7", symbol: "Symbol7" },
+      { image: "../public/coin.png", name: "Name8", symbol: "Symbol8" },
+      { image: "../public/coin.png", name: "Name9", symbol: "Symbol9" },
+      { image: "../public/coin.png", name: "Name10", symbol: "Symbol10" },
     ]);
   };
 
@@ -49,9 +49,9 @@ const NewTokenCard: FC = () => {
             justifyContent="center"
             p={4}
             borderWidth="1px"
-            borderColor="brand.500"
+            borderColor="gray.700"
             bgColor="white"
-            _hover={{ borderColor: "brand.500" }}
+            _hover={{ borderColor: "gray.800" }}
             height="auto"
             maxW="fit-content"
             w="full"

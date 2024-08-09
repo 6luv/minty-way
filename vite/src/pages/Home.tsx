@@ -28,13 +28,13 @@ const Home: FC = () => {
             <Text fontSize="100px" fontWeight="bold" mb={16}>
               Minty Way
             </Text>
-            <Box as="span" color="brand.500" fontWeight="bold">
+            <Box as="span" color="gray.800" fontWeight="bold">
               로렘 입숨
             </Box>{" "}
             돌로르 시트 아멧, 컨센터 아디핀시스 엘리트. 비바무스 라키니아 오디오
             비타에 베스틸룸. 섭텐디세 포텐티. 우트 아이드 렉투스 아 리굴라
             다푸비스 볼루파트. 인테거 논 주스토 오르시.{" "}
-            <Box as="span" color="brand.500" fontWeight="bold">
+            <Box as="span" color="gray.800" fontWeight="bold">
               크라스 인테르덤
             </Box>{" "}
             라쿠스 논 엑스 딕텀, 네크 바리우스 니시 알리에트. 널라 파실리시.
@@ -45,12 +45,12 @@ const Home: FC = () => {
             variant="ghost"
             width="150px"
             borderWidth="2px"
-            borderColor="brand.500"
-            bgColor="brand.500"
+            borderColor="gray.700"
+            bgColor="gray.700"
             color="white"
             _hover={{
               bgColor: "white",
-              color: "brand.500",
+              color: "gray.700",
             }}
           >
             <Text fontWeight="bold" fontSize="23px">
