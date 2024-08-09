@@ -21,7 +21,7 @@ const theme = extendTheme({
   styles: {
     global: {
       "*": {
-        fontStyle: "italic",
+        // fontStyle: "italic",
       },
     },
   },

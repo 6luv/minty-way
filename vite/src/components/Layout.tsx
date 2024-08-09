@@ -13,7 +13,7 @@ const Layout: FC = () => {
   const [signer, setSigner] = useState<JsonRpcSigner | null>(null);
 
   return (
-    <Flex maxH={1280} mx="auto" minH="100vh" flexDir="column">
+    <Flex maxH={1280} maxW={1200} mx="auto" minH="100vh" flexDir="column">
       <Header signer={signer} setSigner={setSigner} />
       <Flex flexGrow={1}>
         <Outlet />

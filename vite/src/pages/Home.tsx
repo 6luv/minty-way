@@ -1,5 +1,6 @@
 import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
 import { FC } from "react";
+import NewTokenCard from "../components/NewTokenCard";
 
 const Home: FC = () => {
   return (
@@ -24,6 +25,9 @@ const Home: FC = () => {
             width="600px"
             mb={12}
           >
+            <Text fontSize="100px" fontWeight="bold" mb={16}>
+              Minty Way
+            </Text>
             <Box as="span" color="brand.500" fontWeight="bold">
               로렘 입숨
             </Box>{" "}
@@ -39,29 +43,29 @@ const Home: FC = () => {
           </Text>
           <Button
             variant="ghost"
-            width="100px"
+            width="150px"
             borderWidth="2px"
             borderColor="brand.500"
-            bgColor="white"
-            color="black"
+            bgColor="brand.500"
+            color="white"
             _hover={{
-              bgColor: "brand.500",
-              color: "white",
+              bgColor: "white",
+              color: "brand.500",
             }}
-            boxShadow="3px 3px 0 rgba(0, 0, 0, 0.5), -3px -3px 0 rgba(0, 0, 0, 0)"
           >
-            <Text fontWeight="bold" fontSize="lg">
+            <Text fontWeight="bold" fontSize="23px">
               토큰 생성
             </Text>
           </Button>
         </Flex>
         <Flex flexGrow={0.3} justifyContent="center" alignItems="center">
           <Image
-            src="../public/coin.jpg"
+            src="../public/coin.png"
             alt="coin"
             width="400px"
             height="400px"
             mr={12}
+            className="animated-image"
           />
         </Flex>
       </Flex>
@@ -72,44 +76,7 @@ const Home: FC = () => {
         gap={4}
         p={4}
       >
-        <Button
-          display="flex"
-          flexDir="column"
-          alignItems="center"
-          justifyContent="center"
-          p={4}
-          borderWidth="1px"
-          borderColor="brand.500"
-          bgColor="white"
-          _hover={{ borderColor: "brand.500" }}
-          height="auto"
-          maxW="fit-content"
-        >
-          <Image src="../public/coin.jpg" alt="coin" w="40px" h="40px" />
-          <Text fontSize="sm" mt={2}>
-            Name
-          </Text>
-          <Text fontSize="sm">Symbol</Text>
-        </Button>
-        <Button
-          display="flex"
-          flexDir="column"
-          alignItems="center"
-          justifyContent="center"
-          p={4}
-          borderWidth="1px"
-          borderColor="brand.500"
-          bgColor="white"
-          _hover={{ borderColor: "brand.500" }}
-          height="auto"
-          maxW="fit-content"
-        >
-          <Image src="../public/coin.jpg" alt="coin" w="40px" h="40px" />
-          <Text fontSize="sm" mt={2}>
-            Name
-          </Text>
-          <Text fontSize="sm">Symbol</Text>
-        </Button>
+        <NewTokenCard />
       </Flex>
     </Flex>
   );

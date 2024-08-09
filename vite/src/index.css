@@ -43,3 +43,17 @@
 .styled-button:hover {
   background-color: white !important;
 }
+
+.animated-image {
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
