@@ -15,7 +15,7 @@ const Home: FC = () => {
           justifyContent="center"
           alignItems="center"
           flexGrow={0.75}
-          p={4} // Padding to add spacing around the text and button
+          p={4}
         >
           <Text
             w="100%"

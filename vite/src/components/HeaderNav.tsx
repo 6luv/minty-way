@@ -6,98 +6,33 @@ import {
   MenuList,
   MenuItem,
 } from "@chakra-ui/react";
-import { FC } from "react";
 import { ChevronDownIcon } from "@chakra-ui/icons";
+import { FC } from "react";
 
 interface HeaderNavProps {
   text: string;
-  menu?: boolean;
+  menuItem: string[] | undefined;
 }
 
-const HeaderNav: FC<HeaderNavProps> = ({ text, menu }) => {
+const HeaderNav: FC<HeaderNavProps> = ({ text, menuItem }) => {
   return (
-    <>
-      {menu ? (
-        <Menu>
-          <MenuButton
-            as={Button}
-            rightIcon={<ChevronDownIcon />}
-            variant="ghost"
-            _hover={{
-              bgColor: "white",
-              color: "black",
-            }}
-          >
-            <Text
-              position="relative"
-              display="inline-block"
-              color="black"
-              _hover={{
-                _after: {
-                  content: '""',
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  bottom: "-2px",
-                  height: "2px",
-                  backgroundColor: "brand.500",
-                },
-              }}
-              _after={{
-                content: '""',
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: "-2px",
-                height: "2px",
-              }}
-            >
-              {text}
-            </Text>
-          </MenuButton>
-          <MenuList>
-            <MenuItem>Mint / Burn</MenuItem>
-            <MenuItem>권한 관리</MenuItem>
-          </MenuList>
-        </Menu>
-      ) : (
-        <Button
-          mr={4}
-          variant="ghost"
-          _hover={{
-            bgColor: "white",
-            color: "black",
-          }}
-        >
-          <Text
-            position="relative"
-            display="inline-block"
-            color="black"
-            _hover={{
-              _after: {
-                content: '""',
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: "-2px",
-                height: "2px",
-                backgroundColor: "brand.500",
-              },
-            }}
-            _after={{
-              content: '""',
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: "-2px",
-              height: "2px",
-            }}
-          >
-            {text}
-          </Text>
-        </Button>
-      )}
-    </>
+    <Menu>
+      <MenuButton
+        as={Button}
+        rightIcon={<ChevronDownIcon />}
+        bgColor="white"
+        className="styled-button"
+      >
+        <Text className="styled-text">{text}</Text>
+      </MenuButton>
+      <MenuList minWidth="150px">
+        {menuItem?.map((v, i) => (
+          <MenuItem key={i} bgColor="white" className="styled-button">
+            <Text className="styled-text">{v}</Text>
+          </MenuItem>
+        ))}
+      </MenuList>
+    </Menu>
   );
 };
 
