@@ -1,0 +1,17 @@
+import { Flex } from "@chakra-ui/react";
+import { FC } from "react";
+import Header from "./Header";
+import { Outlet } from "react-router-dom";
+
+const Layout: FC = () => {
+  return (
+    <Flex maxH={1280} mx="auto" minH="100vh" flexDir="column">
+      <Header />
+      <Flex flexGrow={1}>
+        <Outlet />
+      </Flex>
+    </Flex>
+  );
+};
+
+export default Layout;

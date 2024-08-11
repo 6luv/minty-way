@@ -13,12 +13,12 @@ const Header: FC = () => {
       justifyContent="space-between"
       alignItems="center"
       fontWeight="bold"
-      bgColor="white"
+      bgColor="gray.700"
       borderBottomColor="dark-gray"
       borderBottomWidth="2px"
     >
       <Flex>
-        <Text w={20} textAlign="center" alignSelf="center">
+        <Text w={20} textAlign="center" alignSelf="center" color="white">
           로고
         </Text>
         <Input bgColor="white" placeholder="검색" size="md" w={360} />

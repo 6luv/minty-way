@@ -31,7 +31,7 @@ const HeaderNav: FC<HeaderNavProps> = ({ text, menu }) => {
             <Text
               position="relative"
               display="inline-block"
-              color="black"
+              color="white"
               _hover={{
                 _after: {
                   content: '""',
@@ -72,7 +72,7 @@ const HeaderNav: FC<HeaderNavProps> = ({ text, menu }) => {
           <Text
             position="relative"
             display="inline-block"
-            color="black"
+            color="white"
             _hover={{
               _after: {
                 content: '""',
