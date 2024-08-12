@@ -2,29 +2,7 @@ import { Button, Flex, Input, Text } from "@chakra-ui/react";
 import { Dispatch, FC, SetStateAction, useEffect } from "react";
 import HeaderNav from "./HeaderNav";
 import { JsonRpcSigner, ethers } from "ethers";
-
-// const headerNavLinks = [
-//   {
-//     name: "토큰 생성",
-//     menu: false,
-//     path: "",
-//   },
-//   {
-//     name: "토큰 관리",
-//     menu: true,
-//     menuItem: ["Mint / Burn", "권한 관리"],
-//   },
-//   {
-//     name: "다중 전송",
-//     menu: false,
-//     path: "",
-//   },
-//   {
-//     name: "프리세일",
-//     menu: false,
-//     path: "",
-//   },
-// ];
+import { TbZoom } from "react-icons/tb";
 
 interface HeaderProps {
   signer: JsonRpcSigner | null;
@@ -66,52 +44,59 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
       justifyContent="space-between"
       alignItems="center"
       fontWeight="bold"
-      bgColor="white"
-      borderBottomColor="dark-gray"
+      bgColor="gray.800"
+      borderBottomColor="white"
       borderBottomWidth="2px"
       px={4}
     >
-      <Flex gap={2}>
-        <Text w={220} fontSize="20px" textAlign="center" alignSelf="center">
+      <Flex gap={2} position="relative">
+        <Text
+          w={220}
+          fontSize="20px"
+          textAlign="center"
+          alignSelf="center"
+          color="white"
+        >
           Minty Way
         </Text>
         <Input
-          bgColor="white"
+          bgColor="gray.700"
           placeholder="검색"
           size="md"
+          color="white"
+          fontWeight="bold"
+          fontSize="18px"
           w={360}
-          _focus={{ borderColor: "gray.800" }}
+          borderColor="teal"
+          _focus={{ bgColor: "gray.600", borderColor: "teal" }}
         />
+        <Flex position="absolute" top={2} right={2}>
+          <TbZoom color="teal" size="24px" />
+        </Flex>
       </Flex>
       <Flex>
-        {/* {headerNavLinks.map((v, i) => {
-          return v.menu ? (
-            <HeaderNav key={i} text={v.name} menuItem={v.menuItem} />
-          ) : (
-            <Button key={i} variant="ghost" className="styled-button">
-              <Text className="styled-text">{v.name}</Text>
-            </Button>
-          );
-        })} */}
-        <Button
-          mr={2}
-          p={0}
-          variant="ghost"
-          className="styled-button"
-          onClick={onClickMetamaskLogin}
-        >
-          {signer ? (
-            <HeaderNav
-              text={`${signer.address.substring(
-                0,
-                5
-              )}...${signer.address.substring(signer.address.length - 4)}`}
-              menuItem={["마이페이지", "로그아웃"]}
-            />
-          ) : (
-            <Text className="styled-text">지갑 연결</Text>
-          )}
-        </Button>
+        {signer ? (
+          <HeaderNav
+            text={`${signer.address.substring(
+              0,
+              5
+            )}...${signer.address.substring(signer.address.length - 4)}`}
+            menuItem={["마이페이지", "로그아웃"]}
+          />
+        ) : (
+          <Button
+            mr={2}
+            p={0}
+            bgColor="teal"
+            w="170px"
+            _hover={{ bgColor: "teal.400" }}
+            onClick={onClickMetamaskLogin}
+          >
+            <Text className="styled-text" color="white">
+              지갑 연결
+            </Text>
+          </Button>
+        )}
       </Flex>
     </Flex>
   );

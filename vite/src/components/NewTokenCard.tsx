@@ -5,7 +5,7 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
 const sliderSettings = {
-  dots: true,
+  dots: false,
   infinite: true,
   slidesToShow: 7,
   slidesToScroll: 3,
@@ -48,19 +48,21 @@ const NewTokenCard: FC = () => {
             alignItems="center"
             justifyContent="center"
             p={4}
-            borderWidth="1px"
-            borderColor="gray.700"
-            bgColor="white"
-            _hover={{ borderColor: "gray.800" }}
+            borderWidth="2px"
+            borderColor="white"
+            bgColor="gray.700"
+            _hover={{ borderColor: "teal" }}
             height="auto"
             maxW="fit-content"
             w="full"
           >
             <Image src={v.image} alt="coin" w="40px" h="40px" />
-            <Text fontSize="sm" mt={2}>
+            <Text fontSize="sm" mt={2} color="white">
               {v.name}
             </Text>
-            <Text fontSize="sm">{v.symbol}</Text>
+            <Text fontSize="sm" color="white">
+              {v.symbol}
+            </Text>
           </Button>
         ))}
       </Slider>

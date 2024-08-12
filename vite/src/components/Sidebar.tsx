@@ -3,17 +3,24 @@ import { Link } from "react-router-dom";
 
 const Sidebar = () => {
   const linkItems = [
-    { name: "토큰 생성", icon: "../public/coin.png", path: "/" },
-    { name: "토큰 관리", icon: "../public/coin.png", path: "/" },
-    { name: "다중 전송", icon: "../public/coin.png", path: "/" },
-    { name: "프리세일", icon: "../public/coin.png", path: "/" },
+    { name: "토큰 생성", path: "/" },
+    { name: "토큰 관리", path: "/" },
+    { name: "다중 전송", path: "/" },
+    { name: "프리세일", path: "/" },
   ];
 
   return (
-    <Box w="60" pos="fixed" h="full" bg="gray.700" color="white" p={4}>
-      <Text fontSize="2xl" fontWeight="bold" mb={4}>
-        My App
-      </Text>
+    <Box
+      w="60"
+      pos="fixed"
+      h="full"
+      bg="gray.800"
+      color="white"
+      p={4}
+      borderRightColor="white"
+      borderRight="2px"
+      mt={16}
+    >
       {linkItems.map((link) => (
         <Flex
           as={Link}
@@ -21,7 +28,7 @@ const Sidebar = () => {
           p={4}
           mb={2}
           borderRadius="md"
-          _hover={{ bg: "gray.800" }}
+          _hover={{ bg: "gray.900" }}
           key={link.name}
           justify="center"
         >

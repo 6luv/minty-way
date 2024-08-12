@@ -18,7 +18,7 @@ const Layout: FC = () => {
       <Sidebar />
       <Flex flexDir="column" flex={1} ml={{ base: 0, md: 240 }}>
         <Header signer={signer} setSigner={setSigner} />
-        <Box flex={1} p={4}>
+        <Box flex={1}>
           <Outlet />
         </Box>
       </Flex>

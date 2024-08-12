@@ -20,15 +20,21 @@ const HeaderNav: FC<HeaderNavProps> = ({ text, menuItem }) => {
       <MenuButton
         as={Button}
         rightIcon={<ChevronDownIcon />}
-        bgColor="white"
-        className="styled-button"
+        bgColor="teal"
+        variant="filled"
+        w="170px"
+        _hover={{ bgColor: "teal.400" }}
       >
-        <Text className="styled-text">{text}</Text>
+        <Text className="styled-text" color="white" fontWeight="bold">
+          {text}
+        </Text>
       </MenuButton>
-      <MenuList minWidth="150px">
+      <MenuList minWidth="150px" bgColor="gray.700">
         {menuItem?.map((v, i) => (
-          <MenuItem key={i} bgColor="white" className="styled-button">
-            <Text className="styled-text">{v}</Text>
+          <MenuItem key={i} bgColor="gray.700">
+            <Text className="styled-text" color="white" fontWeight="bold">
+              {v}
+            </Text>
           </MenuItem>
         ))}
       </MenuList>

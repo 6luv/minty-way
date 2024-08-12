@@ -31,7 +31,7 @@
 }
 
 .styled-text:hover::after {
-  background-color: #3182ce;
+  background-color: teal;
   width: 100%;
 }
 
@@ -60,5 +60,5 @@
 
 .slick-prev:before,
 .slick-next:before {
-  color: black;
+  color: white;
 }
