@@ -67,7 +67,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
           fontWeight="bold"
           fontSize="18px"
           w={360}
-          borderColor="teal"
+          borderColor="gray.700"
           _focus={{ bgColor: "gray.600", borderColor: "teal" }}
         />
         <Flex position="absolute" top={2} right={2}>

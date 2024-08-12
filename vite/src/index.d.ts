@@ -7,3 +7,10 @@ interface INewToken {
   name: string;
   symbol: string;
 }
+
+interface IMyToken {
+  image: string;
+  name: string;
+  symbol: string;
+  address: string;
+}
