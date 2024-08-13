@@ -76,7 +76,6 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
           />
         ) : (
           <Button
-            mr={2}
             p={0}
             bgColor="teal"
             w="170px"
