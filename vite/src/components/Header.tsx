@@ -35,6 +35,10 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
 
   return (
     <Flex
+      position="fixed"
+      top={0}
+      left={0}
+      w="full"
       h={16}
       justifyContent="space-between"
       alignItems="center"

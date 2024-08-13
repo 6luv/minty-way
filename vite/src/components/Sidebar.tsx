@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 const Sidebar = () => {
   const linkItems = [
     { name: "토큰 생성", path: "/" },
-    { name: "토큰 관리", path: "/" },
-    { name: "다중 전송", path: "/" },
+    { name: "토큰 관리", path: "/permissions" },
+    { name: "다중 전송", path: "/multi" },
     { name: "프리세일", path: "/" },
   ];
 
