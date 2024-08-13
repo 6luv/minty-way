@@ -2,9 +2,9 @@ import { FC } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import Layout from "./components/Layout";
-import Permissions from "./pages/Permissions";
+import Permissions_1 from "./pages/Permissions_1";
 import Permissions_2 from "./pages/Permissions_2";
-import Permissions_3 from "./pages/Permissions_3";
+import Permissions from "./pages/Permissions";
 import Permissions_4 from "./pages/Permissions_4";
 import Permissions_5 from "./pages/Permissions_5";
 import Permissions_6 from "./pages/Permissions_6";
@@ -18,8 +18,8 @@ const App: FC = () => {
           {/* <Route path="/token-management" element={<TokenManagement />} /> */}
           <Route
             // path="/token-management/permissions"
-            path="permissions"
-            element={<Permissions />}
+            path="permissions_1"
+            element={<Permissions_1 />}
           />
           <Route
             // path="/token-management/Permissions_2"
@@ -28,8 +28,8 @@ const App: FC = () => {
           />
           <Route
             // path="/token-management/Permissions_addr_shorten"
-            path="Permissions_3"
-            element={<Permissions_3 />}
+            path="Permissions"
+            element={<Permissions />}
           />
           <Route
             // path="/token-management/Permissions_addr_shorten"
