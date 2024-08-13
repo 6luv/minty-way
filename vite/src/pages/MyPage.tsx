@@ -7,16 +7,18 @@ import {
   IconButton,
   Image,
   Text,
-  useToast,
   Link,
   Box,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import { TbCopy, TbExternalLink } from "react-icons/tb";
 import Search from "../components/Search";
+import { truncateAddress } from "../utils/formatting";
+import useToastNotification from "../hooks/useToastNotification";
 
 const MyPage: FC = () => {
   const [myToken, setMyToken] = useState<IMyToken[]>([]);
+  const { showToast } = useToastNotification();
 
   const tempMyToken = () => {
     setMyToken([
@@ -94,20 +96,15 @@ const MyPage: FC = () => {
     ]);
   };
 
-  const toast = useToast();
-
   useEffect(() => tempMyToken(), []);
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
-    toast({
-      title: "주소 복사됨",
-      description: "컨트랙트 주소가 클립보드에 복사되었습니다.",
-      status: "success",
-      duration: 1000,
-      isClosable: true,
-      position: "top-right",
-    });
+    showToast(
+      "주소 복사됨",
+      "컨트랙트 주소가 클립보드에 복사되었습니다.",
+      "success"
+    );
   };
 
   return (
@@ -178,9 +175,7 @@ const MyPage: FC = () => {
                   </Flex>
                   <Flex alignItems="center" gap={1}>
                     <Text color="teal" fontWeight="bold" fontSize="20px">
-                      {`${v.address.substring(0, 8)}...${v.address.substring(
-                        v.address.length - 8
-                      )}`}
+                      {truncateAddress(v.address)}
                     </Text>
                     <IconButton
                       size="md"

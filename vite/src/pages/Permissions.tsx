@@ -10,7 +10,6 @@ import {
   Tr,
   Th,
   Td,
-  useToast,
   Menu,
   MenuButton,
   MenuList,
@@ -22,9 +21,11 @@ import {
 } from "@chakra-ui/react";
 import { TbCopy, TbExternalLink, TbCaretDownFilled } from "react-icons/tb";
 import Search from "../components/Search";
+import { truncateAddress } from "../utils/formatting";
+import useToastNotification from "../hooks/useToastNotification";
 
 const Permissions: React.FC = () => {
-  const toast = useToast();
+  const { showToast } = useToastNotification();
 
   const dummyData = [
     {
@@ -127,18 +128,11 @@ const Permissions: React.FC = () => {
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
-    toast({
-      title: "주소 복사됨",
-      description: "컨트랙트 주소가 클립보드에 복사되었습니다.",
-      status: "success",
-      duration: 1000,
-      isClosable: true,
-      position: "top-right",
-    });
-  };
-
-  const truncateAddress = (address: string) => {
-    return `${address.slice(0, 5)}...${address.slice(-4)}`;
+    showToast(
+      "주소 복사됨",
+      "컨트랙트 주소가 클립보드에 복사되었습니다.",
+      "success"
+    );
   };
 
   return (

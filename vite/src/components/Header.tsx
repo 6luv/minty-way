@@ -4,6 +4,7 @@ import HeaderNav from "./HeaderNav";
 import { JsonRpcSigner, ethers } from "ethers";
 import { TbZoom } from "react-icons/tb";
 import Search from "./Search";
+import { truncateAddress } from "../utils/formatting";
 
 interface HeaderProps {
   signer: JsonRpcSigner | null;
@@ -67,10 +68,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
       <Flex>
         {signer ? (
           <HeaderNav
-            text={`${signer.address.substring(
-              0,
-              5
-            )}...${signer.address.substring(signer.address.length - 4)}`}
+            text={truncateAddress(signer.address)}
             menuItem={["마이페이지", "로그아웃"]}
           />
         ) : (
