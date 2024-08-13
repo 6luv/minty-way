@@ -66,6 +66,17 @@ const Multi : FC = () => {
             
             const file = e.currentTarget.files[0];
             console.log(file);
+            const fileType = file.type;
+
+            const validExcelTypes = [
+                "application/vnd.ms-excel", // .xls
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" // .xlsx
+            ];
+
+            if (!validExcelTypes.includes(fileType)) {
+                alert("this is not a Excel file");
+                return;
+            }
 
             const reader = new FileReader(); // 브라우저 내에서 파일을 읽을 수 있도록 해주는 객체 웹API 일부
             //fileReader는 readAsArrayBuffer, readAsText, readAsDataURL 메서드에 따라 result형식 달라짐
@@ -74,12 +85,15 @@ const Multi : FC = () => {
             //onload는 파일 읽기가 완료되었을 때 호출할 코드 정의
             reader.onload = (event) => {
                 //event.target이 null이 아닌지, event.target.result가 undefined가 아닌지
+                
                 if(event.target && event.target.result) {
                     const arrayBuffer = event.target.result;
                     const workbook = XLSX.read(arrayBuffer, { type: 'array' });
                     const sheetNames = workbook.SheetNames; //시트 전체 이름 호출
                     const sheetName = sheetNames[0]; //첫번째 시트 이름
                     const sheet = workbook.Sheets[sheetName]; //시트들 중에 첫번째 시트 선택
+
+                    console.log(fileType);
 
                     //참조할 값이 있는지 확인, 참조할 값 없다면 빈 엑셀임
                     if(sheet["!ref"]) {
@@ -95,7 +109,7 @@ const Multi : FC = () => {
 
                             if (cellA && cellB) {
                                 const concatAddressAmount = `${cellA.v},${Number(cellB.v)}`;
-                                excelData += concatAddressAmount + '\n'; // 각 항목을 줄 바꿈으로 구분
+                                excelData += concatAddressAmount + '\n'; // 주소, 수량 엔터 역할 줄바꿈
                             }
                             setExcelValue(excelData.trim());
                             setInputValue(excelData.trim());
@@ -136,6 +150,7 @@ const Multi : FC = () => {
         if(isError) {
             alert("올바른 주소와 수량을 입력해 주세요 ex) 0xabc...2dc,1");
             setExcelValue("");
+            setIsTextareaDisable(false);
         }
         },[isError]);
     
@@ -177,11 +192,11 @@ const Multi : FC = () => {
                         }
                     </Flex>
                     
-                    <Button onClick={checkFormat} borderColor="brand.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }}>
-                        <TbSend />
-                        <Text ml="1" color="white" _hover="teal.400">전송하기</Text>
+                    <Button onClick={checkFormat} borderColor="brand.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
+                        <TbSend size="20"/>
+                        <Text ml="1" _hover="teal.400">전송하기</Text>
                     </Button>
-                    <Text mt="4" color="white">
+                    <Text mt="4" color="white" >
                         계정당 전송 수수료 : 0.0001 ETH
                     </Text>
                 </Flex>
