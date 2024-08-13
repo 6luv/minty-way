@@ -59,7 +59,7 @@ const Permissions: React.FC = () => {
       flexDir="column"
       justifyContent="flex-start"
       alignItems="center"
-      bgColor="gray.800"
+      bgColor="backgroundColor"
       color="white"
     >
       <Box
@@ -67,7 +67,7 @@ const Permissions: React.FC = () => {
         h="85vh"
         p={6}
         borderRadius="lg"
-        bg="gray.900"
+        bg="boxColor"
         boxShadow="lg"
         border="3px solid"
         borderColor="teal"
@@ -96,7 +96,7 @@ const Permissions: React.FC = () => {
             </Thead>
             <Tbody>
               {dummyData.map((data, index) => (
-                <Tr key={index} _hover={{ bg: "gray.700" }}>
+                <Tr key={index} _hover={{ bg: "hoverColor" }}>
                   <Td>
                     <Flex alignItems="center">
                       <Image

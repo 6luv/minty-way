@@ -44,7 +44,7 @@ const MyPage: FC = () => {
         h="82vh"
         p={6}
         borderRadius="lg"
-        bgColor="gray.900"
+        bgColor="boxColor"
         boxShadow="lg"
         border="3px solid"
         borderColor="teal"
@@ -67,7 +67,7 @@ const MyPage: FC = () => {
             <GridItem
               key={i}
               w="95%"
-              bg="gray.800"
+              bg="backgroundColor"
               display="flex"
               alignItems="center"
               borderRadius="md"
@@ -78,13 +78,13 @@ const MyPage: FC = () => {
               <Button
                 w="100%"
                 h="100%"
-                bg="gray.800"
+                bg="backgroundColor"
                 border="none"
                 display="flex"
                 alignItems="center"
                 justifyContent="flex-start"
                 p={4}
-                _hover={{ bgColor: "gray.700" }}
+                _hover={{ bgColor: "hoverColor" }}
               >
                 <Image
                   src={v.imageUrl}
