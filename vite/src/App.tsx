@@ -3,6 +3,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import Layout from "./components/Layout";
 import Permissions from "./pages/Permissions";
+import Multi from "./pages/Multi";
+import MyPage from "./pages/MyPage";
 
 const App: FC = () => {
   return (
@@ -10,7 +12,9 @@ const App: FC = () => {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
-          <Route path="permissions" element={<Permissions />} />
+          <Route path="/permissions" element={<Permissions />} />
+          <Route path="/multi" element={<Multi />} />
+          <Route path="/my-page" element={<MyPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

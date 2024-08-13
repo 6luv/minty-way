@@ -6,98 +6,39 @@ import {
   MenuList,
   MenuItem,
 } from "@chakra-ui/react";
-import { FC } from "react";
 import { ChevronDownIcon } from "@chakra-ui/icons";
+import { FC } from "react";
 
 interface HeaderNavProps {
   text: string;
-  menu?: boolean;
+  menuItem: string[] | undefined;
 }
 
-const HeaderNav: FC<HeaderNavProps> = ({ text, menu }) => {
+const HeaderNav: FC<HeaderNavProps> = ({ text, menuItem }) => {
   return (
-    <>
-      {menu ? (
-        <Menu>
-          <MenuButton
-            as={Button}
-            rightIcon={<ChevronDownIcon />}
-            variant="ghost"
-            _hover={{
-              bgColor: "white",
-              color: "black",
-            }}
-          >
-            <Text
-              position="relative"
-              display="inline-block"
-              color="white"
-              _hover={{
-                _after: {
-                  content: '""',
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  bottom: "-2px",
-                  height: "2px",
-                  backgroundColor: "brand.500",
-                },
-              }}
-              _after={{
-                content: '""',
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: "-2px",
-                height: "2px",
-              }}
-            >
-              {text}
+    <Menu>
+      <MenuButton
+        as={Button}
+        rightIcon={<ChevronDownIcon />}
+        bgColor="teal"
+        variant="filled"
+        w="170px"
+        _hover={{ bgColor: "teal.400" }}
+      >
+        <Text className="styled-text" color="white" fontWeight="bold">
+          {text}
+        </Text>
+      </MenuButton>
+      <MenuList minWidth="150px" bgColor="gray.700">
+        {menuItem?.map((v, i) => (
+          <MenuItem key={i} bgColor="gray.700">
+            <Text className="styled-text" color="white" fontWeight="bold">
+              {v}
             </Text>
-          </MenuButton>
-          <MenuList>
-            <MenuItem>Mint / Burn</MenuItem>
-            <MenuItem>권한 관리</MenuItem>
-          </MenuList>
-        </Menu>
-      ) : (
-        <Button
-          mr={4}
-          variant="ghost"
-          _hover={{
-            bgColor: "white",
-            color: "black",
-          }}
-        >
-          <Text
-            position="relative"
-            display="inline-block"
-            color="white"
-            _hover={{
-              _after: {
-                content: '""',
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: "-2px",
-                height: "2px",
-                backgroundColor: "brand.500",
-              },
-            }}
-            _after={{
-              content: '""',
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: "-2px",
-              height: "2px",
-            }}
-          >
-            {text}
-          </Text>
-        </Button>
-      )}
-    </>
+          </MenuItem>
+        ))}
+      </MenuList>
+    </Menu>
   );
 };
 

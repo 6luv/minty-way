@@ -1,22 +1,26 @@
-import { Flex } from "@chakra-ui/react";
-import { FC } from "react";
+import { Box, Flex } from "@chakra-ui/react";
+import { Dispatch, FC, SetStateAction, useState } from "react";
 import Header from "./Header";
 import { Outlet } from "react-router-dom";
+import { JsonRpcSigner } from "ethers";
+import Sidebar from "./Sidebar";
+
+export interface OutletContext {
+  signer: JsonRpcSigner | null;
+  setSigner: Dispatch<SetStateAction<JsonRpcSigner | null>>;
+}
 
 const Layout: FC = () => {
+  const [signer, setSigner] = useState<JsonRpcSigner | null>(null);
+
   return (
-    // <Flex bgColor="red.100" maxH={1280} mx="auto" minH="100vh" flexDir="column">
-    <Flex
-      bgColor="gray.700"
-      maxH={1280}
-      mx="auto"
-      minH="100vh"
-      flexDir="column"
-    >
-      <Header />
-      {/* <Flex bgColor="blue.100" flexGrow={1}> */}
-      <Flex bgColor="" flexGrow={1}>
-        <Outlet />
+    <Flex minH="100vh" flexDir="column" bgColor="gray.800">
+      <Sidebar />
+      <Flex flexDir="column" flex={1} ml={{ base: 0, md: 240 }}>
+        <Header signer={signer} setSigner={setSigner} />
+        <Box flex={1} mt={16}>
+          <Outlet />
+        </Box>
       </Flex>
     </Flex>
   );
