@@ -6,7 +6,7 @@ const Home: FC = () => {
   const [imageSrc, setImageSrc] = useState("../public/token_create.webp");
 
   return (
-    <Flex w="100%" h="90vh" flexDir="column" bgColor="backgroundColor">
+    <Flex w="100%" h="94vh" flexDir="column" bgColor="backgroundColor">
       <Flex
         flexGrow={0.8}
         borderBottomColor="dark-gray"
