@@ -13,4 +13,5 @@ interface IMyToken {
   name: string;
   symbol: string;
   address: string;
+  link: string;
 }

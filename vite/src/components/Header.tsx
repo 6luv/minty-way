@@ -42,6 +42,10 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
       bgColor="gray.800"
       borderBottomColor="white"
       borderBottomWidth="2px"
+      position="fixed"
+      top={0}
+      left={0}
+      w="full"
       px={4}
     >
       <Flex gap={2} position="relative">

@@ -4,11 +4,15 @@ import {
   Flex,
   Grid,
   GridItem,
+  IconButton,
   Image,
   Input,
   Text,
+  useToast,
+  Link,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
+import { TbCopy, TbExternalLink } from "react-icons/tb";
 
 const MyPage: FC = () => {
   const [myToken, setMyToken] = useState<IMyToken[]>([]);
@@ -21,65 +25,89 @@ const MyPage: FC = () => {
         name: "Name1",
         symbol: "Symbol1",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name2",
         symbol: "Symbol2",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name3",
         symbol: "Symbol3",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name4",
         symbol: "Symbol4",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name5",
         symbol: "Symbol5",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name6",
         symbol: "Symbol6",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name7",
         symbol: "Symbol7",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name8",
         symbol: "Symbol8",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name9",
         symbol: "Symbol9",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
       {
         image: "../public/coin.png",
         name: "Name10",
         symbol: "Symbol10",
         address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
+        link: "https://etherscan.io/address/",
       },
     ]);
   };
 
+  const toast = useToast();
+
   useEffect(() => tempMyToken(), []);
+
+  const handleCopyAddress = (address: string) => {
+    navigator.clipboard.writeText(address);
+    toast({
+      title: "주소 복사됨",
+      description: "컨트랙트 주소가 클립보드에 복사되었습니다.",
+      status: "success",
+      duration: 1000,
+      isClosable: true,
+      position: "top-right",
+    });
+  };
 
   return (
     <Flex w="100%" h="85vh" p={4} justifyContent="center" my={8} mt={12}>
@@ -150,11 +178,37 @@ const MyPage: FC = () => {
                       {v.name} ({v.symbol})
                     </Text>
                   </Flex>
-                  <Text color="teal" fontWeight="bold" fontSize="20px">
-                    {`${v.address.substring(0, 8)}...${v.address.substring(
-                      v.address.length - 8
-                    )}`}
-                  </Text>
+                  <Flex alignItems="center" gap={2}>
+                    <Text color="teal" fontWeight="bold" fontSize="20px">
+                      {`${v.address.substring(0, 8)}...${v.address.substring(
+                        v.address.length - 8
+                      )}`}
+                    </Text>
+                    <IconButton
+                      aria-label="Copy Address"
+                      icon={<TbCopy />}
+                      variant="ghost"
+                      size="sm"
+                      color="white"
+                      borderColor="white"
+                      border="1px"
+                      onClick={(e) => {
+                        e.stopPropagation(); // 부모 onClick 방지
+                        handleCopyAddress(v.address);
+                      }}
+                    />
+                    <Link href={v.link.concat(v.address)} isExternal>
+                      <IconButton
+                        aria-label="Open Link"
+                        icon={<TbExternalLink />}
+                        size="sm"
+                        variant="ghost"
+                        color="white"
+                        borderColor="white"
+                        border="1px"
+                      />
+                    </Link>
+                  </Flex>
                 </Flex>
               </Button>
             </GridItem>
