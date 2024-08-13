@@ -32,6 +32,8 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
     const localIsLogin = localStorage.getItem("isLogin");
     if (localIsLogin === "true") {
       getSigner();
+    } else {
+      localStorage.removeItem("isLogin");
     }
   }, []);
 
@@ -70,6 +72,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
           <HeaderMenu
             text={truncateAddress(signer.address)}
             menuItem={["마이페이지", "로그아웃"]}
+            setSigner={setSigner}
           />
         ) : (
           <Button
