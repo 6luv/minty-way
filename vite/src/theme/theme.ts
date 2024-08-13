@@ -18,6 +18,13 @@ const theme = extendTheme({
     heading: "PFStardust, sans-serif",
     body: "PFStardust, sans-serif",
   },
+  styles: {
+    global: {
+      "*": {
+        // fontStyle: "italic",
+      },
+    },
+  },
 });
 
 export default theme;

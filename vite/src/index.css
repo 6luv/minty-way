@@ -11,3 +11,54 @@
   font-weight: 700;
   font-style: normal;
 }
+
+.styled-text {
+  position: relative;
+  display: inline-block;
+  color: black;
+}
+
+.styled-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background-color: transparent;
+  width: 0;
+  transition: width 0.3s ease;
+}
+
+.styled-text:hover::after {
+  background-color: teal;
+  width: 100%;
+}
+
+.styled-button {
+  padding: 0rem 0rem;
+  background-color: white;
+}
+
+.styled-button:hover {
+  background-color: white !important;
+}
+
+.animated-image {
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.slick-prev:before,
+.slick-next:before {
+  color: white;
+}
