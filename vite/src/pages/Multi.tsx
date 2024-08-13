@@ -146,7 +146,7 @@ const Multi: FC = () => {
       w="100%"
       minH="100vh"
       alignItems="center"
-      bgColor="gray.800"
+      bgColor="backgroundColor"
       pt="20"
     >
       <Text fontSize="5xl" fontWeight="bold" pt="4" pb="4" color="white">

@@ -9,12 +9,12 @@ import {
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import { FC } from "react";
 
-interface HeaderNavProps {
+interface HeaderMenuProps {
   text: string;
   menuItem: string[] | undefined;
 }
 
-const HeaderNav: FC<HeaderNavProps> = ({ text, menuItem }) => {
+const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem }) => {
   return (
     <Menu>
       <MenuButton
@@ -42,4 +42,4 @@ const HeaderNav: FC<HeaderNavProps> = ({ text, menuItem }) => {
   );
 };
 
-export default HeaderNav;
+export default HeaderMenu;
