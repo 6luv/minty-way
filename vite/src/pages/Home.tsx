@@ -52,14 +52,14 @@ const Home: FC = () => {
             p={0}
             _hover={{ transform: "scale(1.05)" }}
             _active={{ transform: "scale(0.95)" }}
+            onMouseOver={() => setImageSrc("../public/token_create2.webp")}
+            onMouseOut={() => setImageSrc("../public/token_create.webp")}
           >
             <Image
               src={imageSrc}
               alt="token_create"
               w="250px"
               position="relative"
-              onMouseOver={() => setImageSrc("../public/token_create2.webp")}
-              onMouseOut={() => setImageSrc("../public/token_create.webp")}
             />
             <Text
               color="white"
