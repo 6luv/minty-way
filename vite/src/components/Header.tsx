@@ -59,6 +59,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
           textAlign="center"
           alignSelf="center"
           color="white"
+          fontWeight="bold"
         >
           Minty Way
         </Text>
@@ -82,7 +83,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
             _hover={{ bgColor: "teal.400" }}
             onClick={onClickMetamaskLogin}
           >
-            <Text className="styled-text" color="white">
+            <Text color="white" fontWeight="bold">
               지갑 연결
             </Text>
           </Button>

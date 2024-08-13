@@ -9,7 +9,6 @@ const Home: FC = () => {
     <Flex w="100%" h="90vh" flexDir="column" bgColor="backgroundColor">
       <Flex
         flexGrow={0.8}
-        mt={16}
         borderBottomColor="dark-gray"
         borderBottomWidth="2px"
       >
