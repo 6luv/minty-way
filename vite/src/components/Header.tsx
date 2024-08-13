@@ -1,6 +1,6 @@
 import { Button, Flex, Text } from "@chakra-ui/react";
 import { Dispatch, FC, SetStateAction, useEffect } from "react";
-import HeaderNav from "./HeaderNav";
+import HeaderMenu from "./HeaderMenu";
 import { JsonRpcSigner, ethers } from "ethers";
 import { TbZoom } from "react-icons/tb";
 import Search from "./Search";
@@ -67,7 +67,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
       </Flex>
       <Flex>
         {signer ? (
-          <HeaderNav
+          <HeaderMenu
             text={truncateAddress(signer.address)}
             menuItem={["마이페이지", "로그아웃"]}
           />

@@ -4,99 +4,19 @@ import {
   Flex,
   Grid,
   GridItem,
-  IconButton,
   Image,
   Text,
-  Link,
   Box,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
-import { TbCopy, TbExternalLink } from "react-icons/tb";
+import { FC } from "react";
 import Search from "../components/Search";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
+import dummyData from "../data/dummyData.json";
+import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 
 const MyPage: FC = () => {
-  const [myToken, setMyToken] = useState<IMyToken[]>([]);
   const { showToast } = useToastNotification();
-
-  const tempMyToken = () => {
-    setMyToken([
-      ...myToken,
-      {
-        image: "../public/coin.png",
-        name: "Name1",
-        symbol: "Symbol1",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name2",
-        symbol: "Symbol2",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name3",
-        symbol: "Symbol3",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name4",
-        symbol: "Symbol4",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name5",
-        symbol: "Symbol5",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name6",
-        symbol: "Symbol6",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name7",
-        symbol: "Symbol7",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name8",
-        symbol: "Symbol8",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name9",
-        symbol: "Symbol9",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name10",
-        symbol: "Symbol10",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-        link: "https://etherscan.io/address/",
-      },
-    ]);
-  };
-
-  useEffect(() => tempMyToken(), []);
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -121,7 +41,7 @@ const MyPage: FC = () => {
     >
       <Box
         w="80%"
-        h="85vh"
+        h="82vh"
         p={6}
         borderRadius="lg"
         bgColor="gray.900"
@@ -143,7 +63,7 @@ const MyPage: FC = () => {
           mt={4}
           className="styled-scrollbar"
         >
-          {myToken.map((v, i) => (
+          {dummyData.map((v, i) => (
             <GridItem
               key={i}
               w="95%"
@@ -166,34 +86,28 @@ const MyPage: FC = () => {
                 p={4}
                 _hover={{ bgColor: "gray.700" }}
               >
-                <Image src={v.image} alt="coin" w="70px" m={4} />
+                <Image
+                  src={v.imageUrl}
+                  alt="coin"
+                  w="70px"
+                  m={4}
+                  borderRadius="full"
+                />
                 <Flex flexDir="column">
                   <Flex>
                     <Text color="white" fontWeight="bold" fontSize="24px">
-                      {v.name} ({v.symbol})
+                      {v.tokenName} (symbol)
                     </Text>
                   </Flex>
-                  <Flex alignItems="center" gap={1}>
+                  <Flex alignItems="center" gap={2} mt={2}>
                     <Text color="teal" fontWeight="bold" fontSize="20px">
-                      {truncateAddress(v.address)}
+                      {truncateAddress(v.contractAddress)}
                     </Text>
-                    <IconButton
-                      size="md"
-                      colorScheme="teal"
-                      variant="ghost"
-                      aria-label="Copy Address"
-                      icon={<TbCopy />}
-                      onClick={() => handleCopyAddress(v.address)}
+                    <CopyAddressButton
+                      address={v.contractAddress}
+                      onCopy={handleCopyAddress}
                     />
-                    <Link href={v.link.concat(v.address)} isExternal>
-                      <IconButton
-                        aria-label="Open Link"
-                        icon={<TbExternalLink />}
-                        size="md"
-                        colorScheme="teal"
-                        variant="ghost"
-                      />
-                    </Link>
+                    <ExternalLinkButton href={v.link} />
                   </Flex>
                 </Flex>
               </Button>

@@ -14,105 +14,18 @@ import {
   MenuButton,
   MenuList,
   MenuItem,
-  IconButton,
   Image,
-  Link,
   Divider,
 } from "@chakra-ui/react";
-import { TbCopy, TbExternalLink, TbCaretDownFilled } from "react-icons/tb";
+import { TbCaretDownFilled } from "react-icons/tb";
 import Search from "../components/Search";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
+import dummyData from "../data/dummyData.json";
+import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
-
-  const dummyData = [
-    {
-      tokenName: "Compound",
-      contractAddress: "0xc00e94cb662c3520282e6f5717214004a7f26888",
-      permissions: { mint: true, freeze: false, owner: true },
-      imageUrl: "./coins/compound.png",
-      link: "https://etherscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888",
-    },
-    {
-      tokenName: "Curve",
-      contractAddress: "0xD533a949740bb3306d119CC777fa900bA034cd52",
-      permissions: { mint: false, freeze: false, owner: false },
-      imageUrl: "./coins/curve.png",
-      link: "https://etherscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52",
-    },
-    {
-      tokenName: "LidoFinance",
-      contractAddress: "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-      permissions: { mint: false, freeze: true, owner: true },
-      imageUrl: "./coins/ldo.png",
-      link: "https://etherscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-    },
-    {
-      tokenName: "Neiro Ethereum",
-      contractAddress: "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-      permissions: { mint: true, freeze: true, owner: true },
-      imageUrl: "./coins/Neiro.png",
-      link: "https://etherscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-    },
-    {
-      tokenName: "Compound",
-      contractAddress: "0xc00e94cb662c3520282e6f5717214004a7f26888",
-      permissions: { mint: true, freeze: false, owner: true },
-      imageUrl: "./coins/compound.png",
-      link: "https://etherscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888",
-    },
-    {
-      tokenName: "Curve",
-      contractAddress: "0xD533a949740bb3306d119CC777fa900bA034cd52",
-      permissions: { mint: false, freeze: false, owner: false },
-      imageUrl: "./coins/curve.png",
-      link: "https://etherscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52",
-    },
-    {
-      tokenName: "LidoFinance",
-      contractAddress: "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-      permissions: { mint: false, freeze: true, owner: true },
-      imageUrl: "./coins/ldo.png",
-      link: "https://etherscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-    },
-    {
-      tokenName: "Neiro Ethereum",
-      contractAddress: "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-      permissions: { mint: true, freeze: true, owner: true },
-      imageUrl: "./coins/Neiro.png",
-      link: "https://etherscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-    },
-    {
-      tokenName: "Compound",
-      contractAddress: "0xc00e94cb662c3520282e6f5717214004a7f26888",
-      permissions: { mint: true, freeze: false, owner: true },
-      imageUrl: "./coins/compound.png",
-      link: "https://etherscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888",
-    },
-    {
-      tokenName: "Curve",
-      contractAddress: "0xD533a949740bb3306d119CC777fa900bA034cd52",
-      permissions: { mint: false, freeze: false, owner: false },
-      imageUrl: "./coins/curve.png",
-      link: "https://etherscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52",
-    },
-    {
-      tokenName: "LidoFinance",
-      contractAddress: "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-      permissions: { mint: false, freeze: true, owner: true },
-      imageUrl: "./coins/ldo.png",
-      link: "https://etherscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-    },
-    {
-      tokenName: "Neiro Ethereum",
-      contractAddress: "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-      permissions: { mint: true, freeze: true, owner: true },
-      imageUrl: "./coins/Neiro.png",
-      link: "https://etherscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-    },
-  ];
 
   const handleMintAction = (action: string, tokenName: string) => {
     console.log(`${action} mint for ${tokenName}`);
@@ -207,24 +120,11 @@ const Permissions: React.FC = () => {
                       <Text mr={2} wordBreak="break-all" color="teal.300">
                         {truncateAddress(data.contractAddress)}
                       </Text>
-                      <IconButton
-                        size="sm"
-                        colorScheme="teal"
-                        variant="ghost"
-                        aria-label="Copy Address"
-                        icon={<TbCopy />}
-                        onClick={() => handleCopyAddress(data.contractAddress)}
-                        mr={2}
+                      <CopyAddressButton
+                        address={data.contractAddress}
+                        onCopy={handleCopyAddress}
                       />
-                      <Link href={data.link} isExternal>
-                        <IconButton
-                          aria-label="Open Link"
-                          icon={<TbExternalLink />}
-                          variant="ghost"
-                          size="sm"
-                          colorScheme="teal"
-                        />
-                      </Link>
+                      <ExternalLinkButton href={data.link} />
                     </Flex>
                   </Td>
                   <Td textAlign="left">
