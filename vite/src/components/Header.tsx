@@ -4,6 +4,8 @@ import { FC } from "react";
 const Header: FC = () => {
   return (
     <Flex
+      minW="1280"
+      mx="auto"
       h={16}
       justifyContent="space-between"
       alignItems="center"

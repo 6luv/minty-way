@@ -1,13 +1,21 @@
 import { Box, Button, Flex, Select, Text, Textarea } from "@chakra-ui/react";
-import { ChangeEvent, FC, useEffect, useState } from "react";
+import { ChangeEvent, FC, useEffect, useRef, useState } from "react";
 import * as XLSX from 'xlsx';
+import { TbFileUpload, TbSend } from "react-icons/tb";
+
+
 
 const Multi : FC = () => {
+    const inputRef = useRef<HTMLInputElement>(null); // ref 생성
+    const textareaRef = useRef<HTMLTextAreaElement>(null); // Textarea를 참조할 ref
     const [excelValue, setExcelValue] = useState<any>("");
     const [inputValue, setInputValue] = useState<string>("");
     const [isError, setIsError] = useState<boolean>(false);
+    const [isTextareaDisable, setIsTextareaDisable] = useState<boolean>(false);
     const [inputKey, setInputKey] = useState<number>(0); // 키값을 관리할 상태 : 동일한 excel파일 선택했을때 브라우저가 변경으로 인식하지 않아서 onChange이벤트 발생 X 
     //react key속성을 사용해서 <input type="file">로 input요소를 강제로 다시 렌더링 하면 동일 파일 선택했을 때도 onChange이벤트 발생
+
+    // const theme = useTheme();
 
     const inputChange = (e : any) => {
         setInputValue(e.target.value);
@@ -31,19 +39,23 @@ const Multi : FC = () => {
 
         if(!isValid) {
             setIsError(true);
-            alert("전송 불가능")
+            alert("전송 불가능");
         } else {
             setIsError(false);
-            alert("전송 가능")
+            alert("전송 가능");
         }
+    }
+
+    const onClickInput = () => {
+        if (inputRef.current) {
+            inputRef.current.click(); // input의 click() 메서드를 호출
+          }
     }
 
     const onChangeFile = async (e: ChangeEvent<HTMLInputElement>) => {
         try {
-    
+            
             if (!e.currentTarget.files) return;
-            
-            
 
             const formData = new FormData();
     
@@ -63,7 +75,6 @@ const Multi : FC = () => {
             reader.onload = (event) => {
                 //event.target이 null이 아닌지, event.target.result가 undefined가 아닌지
                 if(event.target && event.target.result) {
-                    const eventTarget = event.target
                     const arrayBuffer = event.target.result;
                     const workbook = XLSX.read(arrayBuffer, { type: 'array' });
                     const sheetNames = workbook.SheetNames; //시트 전체 이름 호출
@@ -74,6 +85,7 @@ const Multi : FC = () => {
                     if(sheet["!ref"]) {
                         const sheetRange = XLSX.utils.decode_range(sheet["!ref"]);
                         //sheetRange.start.row
+                        let excelData = '';
                         for (let row = sheetRange.s.r; row <= sheetRange.e.r ; row++) {
                             const cellA = sheet[XLSX.utils.encode_cell({r:row, c:0})];
                             const cellB = sheet[XLSX.utils.encode_cell({r:row, c:1})];
@@ -81,11 +93,19 @@ const Multi : FC = () => {
                             console.log(cellA);
                             console.log(cellB);
 
-                            const concatAddressAmount = `${cellA.v},${Number(cellB.v)}`; //문자랑 숫자 더해야해서 + 사용하면 안됨
-                            setExcelValue(concatAddressAmount);
+                            if (cellA && cellB) {
+                                const concatAddressAmount = `${cellA.v},${Number(cellB.v)}`;
+                                excelData += concatAddressAmount + '\n'; // 각 항목을 줄 바꿈으로 구분
+                            }
+                            setExcelValue(excelData.trim());
+                            setInputValue(excelData.trim());
+                            if (textareaRef.current) {
+                                textareaRef.current.value = excelData.trim(); // Textarea에 값 설정
+                                setIsTextareaDisable(true);
+                            }
                         }
                     } else {
-                        console.log("빈엑셀 입니다")//출력확인
+                        console.log("빈엑셀 입니다");//출력확인
                     }
                     
 
@@ -110,53 +130,60 @@ const Multi : FC = () => {
         }
       };
 
-    useEffect(() => {console.log(inputKey)}, [inputKey])
+    useEffect(() => {console.log(inputKey)}, [inputKey]);
+    useEffect(() => {console.log(inputValue)}, [inputValue]);
+    useEffect(() => {
+        if(isError) {
+            alert("올바른 주소와 수량을 입력해 주세요 ex) 0xabc...2dc,1");
+            setExcelValue("");
+        }
+        },[isError]);
     
     return (
-        <Flex flexDir="column" w="100%" minH="100vh" alignItems="center" bgColor="white">
-            <Flex justifyContent="center" h="150" bgColor="blue.100" minW="600" alignItems="center">세련된 이미지</Flex>
-            <Text fontSize="3xl" fontWeight="bold" pt="4" pb="4">토큰 다중 전송</Text>
-            <Flex flexDir="column" borderWidth="2px" borderColor="gray.100" minW="600" mx="auto" p="5" borderRadius="lg" boxShadow="lg">
+        <Flex flexDir="column" w="100%" minH="100vh" alignItems="center" bgColor="gray.800" pt="20">
+            <Text fontSize="5xl" fontWeight="bold" pt="4" pb="4" color="white">토큰 다중 전송</Text>
+            <Flex flexDir="column" borderWidth="2px" borderColor="gray.100" minW="4xl" minH="2xl" mx="auto" p="5" borderRadius="lg" boxShadow="lg" bgColor="gray.700">
                 <Flex>
-                    <Flex flexDir="column">
-                        <Box fontWeight="bold" fontSize="xl">토큰 선택</Box>
-                        <Select pt="4" variant="ghost" borderColor="brand.500" borderWidth="2px">
+                    <Flex flexDir="column" width="100%">
+                        <Box fontWeight="bold" fontSize="2xl" color="white">토큰 선택</Box>
+                        <Select pt="4" variant="ghost" borderColor="brand.500" borderWidth="2px" cursor="pointer" >
                             <option value='option1'>Ethereum</option>
                         </Select>
                     </Flex>
                 </Flex>
                 <Flex flexDir="column" pt="4">
                     <Flex alignItems="center" justifyContent="space-between">
-                        <Text pb="4" fontWeight="bold" fontSize="xl">주소 수량 입력</Text>
-                        <Button w="10" h="5" onClick={() => {setExcelValue("")}}>수정</Button>
+                        <Text pb="4" fontWeight="bold" fontSize="2xl" color="white">주소 수량 입력</Text>
                     </Flex>
-                    {excelValue ? 
-                        <Textarea 
-                        fontSize="sm" 
-                        h="200px" 
-                        resize="none" 
-                        value={excelValue || ''} // excelValue가 있을 때만 값 설정
-                        disabled={excelValue} // excelValue가 없으면 disabled
-                        borderColor="brand.500"
-                        borderWidth="2px" 
-                        placeholder="주소 입력, 보내는 수량 입력 (예: 0x123...c4d4,100)" /> :
-                        <Textarea 
-                        fontSize="sm" 
-                        h="200px" 
+                        <Textarea
+                        ref={textareaRef} // Textarea에 ref 할당
+                        disabled={isTextareaDisable}
+                        color="white"
+                        bgColor="gray.600"  
+                        fontSize="xl" 
+                        h="md" 
                         resize="none" 
                         onChange={inputChange}
-                        borderColor="brand.500"
-                        borderWidth="2px" 
+                        borderColor="teal.500"
+                        borderWidth="2px"
                         placeholder="주소 입력, 보내는 수량 입력 (예: 0x123...c4d4,100)" />
-                    }
-                    {isError && (
-                        <Text>올바른 주소와 수량을 입력해주세요. (예: 0x123...c4d4,100)</Text>
-                    )}
-                    <input key={inputKey} id="file2" type="file" onChange={onChangeFile} style={{ display: "none"}}/>
-                    <label htmlFor="file2">csv update</label>
-                    <Button onClick={checkFormat} borderColor="brand.500" borderWidth="2px">
-                        전송하기
+                    <Flex mt="5">
+                        <input key={inputKey} id="file2" type="file" onChange={onChangeFile} style={{ display: "none"}} ref={inputRef}/>
+                        <Button onClick={() => onClickInput() } color="white" bgColor="teal" borderWidth="2px" borderColor="teal.500" alignItems="center" _hover={{ bgColor: "teal.400" }}><Text mr="1" color="white" >Excel</Text><TbFileUpload size="25"/></Button>
+                        <Button ml="4" w="16" onClick={() => {checkFormat()}} variant="ghost" borderColor="brand.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>검사</Button>
+                        {excelValue? 
+                        <Button ml="4" w="16" onClick={() => {setIsTextareaDisable(false);setExcelValue("")}} variant="ghost" borderColor="brand.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>수정</Button> :
+                        <></>
+                        }
+                    </Flex>
+                    
+                    <Button onClick={checkFormat} borderColor="brand.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }}>
+                        <TbSend />
+                        <Text ml="1" color="white" _hover="teal.400">전송하기</Text>
                     </Button>
+                    <Text mt="4" color="white">
+                        계정당 전송 수수료 : 0.0001 ETH
+                    </Text>
                 </Flex>
             </Flex>
         </Flex>
