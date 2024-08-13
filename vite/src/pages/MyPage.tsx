@@ -6,13 +6,14 @@ import {
   GridItem,
   IconButton,
   Image,
-  Input,
   Text,
   useToast,
   Link,
+  Box,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import { TbCopy, TbExternalLink } from "react-icons/tb";
+import Search from "../components/Search";
 
 const MyPage: FC = () => {
   const [myToken, setMyToken] = useState<IMyToken[]>([]);
@@ -110,48 +111,45 @@ const MyPage: FC = () => {
   };
 
   return (
-    <Flex w="100%" h="85vh" p={4} justifyContent="center" my={8} mt={12}>
-      <Flex bgColor="gray.700" flexDir="column" w="80%" p={4} borderRadius="md">
-        <Flex justifyContent="space-between" alignItems="center" p={4} mb={2}>
-          <Text color="white" fontSize="28px" fontWeight="bold">
+    <Flex
+      w="100%"
+      h="85vh"
+      p={4}
+      justifyContent="center"
+      alignItems="center"
+      my={8}
+      mt={12}
+      maxH="100vh"
+      color="white"
+    >
+      <Box
+        w="80%"
+        h="85vh"
+        p={6}
+        borderRadius="lg"
+        bgColor="gray.900"
+        boxShadow="lg"
+        border="3px solid"
+        borderColor="teal"
+      >
+        <Flex justifyContent="space-between" alignItems="center" mb={6}>
+          <Text color="white" fontSize="2xl" fontWeight="bold">
             내 토큰
           </Text>
-          <Input
-            placeholder="내 토큰 검색"
-            bgColor="gray.600"
-            maxW="300px"
-            borderColor="gray.700"
-          />
+          <Search width="300px" placeholder="토큰 검색" />
         </Flex>
-        <Divider />
+        <Divider mb={4} borderColor="gray.600" />
         <Grid
           templateColumns="repeat(2, 1fr)"
           gap={4}
           w="100%"
-          overflowY="auto"
-          maxH="750px"
           mt={4}
-          css={{
-            "&::-webkit-scrollbar": {
-              width: "12px",
-            },
-            "&::-webkit-scrollbar-track": {
-              background: "gray.700",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              background: "teal",
-              borderRadius: "6px",
-            },
-            "&::-webkit-scrollbar-thumb:hover": {
-              background: "teal",
-            },
-          }}
+          className="styled-scrollbar"
         >
           {myToken.map((v, i) => (
             <GridItem
               key={i}
               w="95%"
-              h="150px"
               bg="gray.800"
               display="flex"
               alignItems="center"
@@ -178,34 +176,27 @@ const MyPage: FC = () => {
                       {v.name} ({v.symbol})
                     </Text>
                   </Flex>
-                  <Flex alignItems="center" gap={2}>
+                  <Flex alignItems="center" gap={1}>
                     <Text color="teal" fontWeight="bold" fontSize="20px">
                       {`${v.address.substring(0, 8)}...${v.address.substring(
                         v.address.length - 8
                       )}`}
                     </Text>
                     <IconButton
+                      size="md"
+                      colorScheme="teal"
+                      variant="ghost"
                       aria-label="Copy Address"
                       icon={<TbCopy />}
-                      variant="ghost"
-                      size="sm"
-                      color="white"
-                      borderColor="white"
-                      border="1px"
-                      onClick={(e) => {
-                        e.stopPropagation(); // 부모 onClick 방지
-                        handleCopyAddress(v.address);
-                      }}
+                      onClick={() => handleCopyAddress(v.address)}
                     />
                     <Link href={v.link.concat(v.address)} isExternal>
                       <IconButton
                         aria-label="Open Link"
                         icon={<TbExternalLink />}
-                        size="sm"
+                        size="md"
+                        colorScheme="teal"
                         variant="ghost"
-                        color="white"
-                        borderColor="white"
-                        border="1px"
                       />
                     </Link>
                   </Flex>
@@ -214,7 +205,7 @@ const MyPage: FC = () => {
             </GridItem>
           ))}
         </Grid>
-      </Flex>
+      </Box>
     </Flex>
   );
 };

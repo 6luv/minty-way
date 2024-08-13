@@ -18,13 +18,10 @@ import {
   IconButton,
   Image,
   Link,
-  InputGroup,
-  Input,
-  InputRightElement,
   Divider,
 } from "@chakra-ui/react";
-import { FaCopy, FaCaretDown, FaExternalLinkAlt } from "react-icons/fa";
-import { SearchIcon } from "@chakra-ui/icons";
+import { TbCopy, TbExternalLink, TbCaretDownFilled } from "react-icons/tb";
+import Search from "../components/Search";
 
 const Permissions: React.FC = () => {
   const toast = useToast();
@@ -147,64 +144,35 @@ const Permissions: React.FC = () => {
   return (
     <Flex
       w="100%"
-      maxHeight="100vh"
-      mt="100px"
+      h="85vh"
+      p={4}
+      my={8}
+      mt={12}
+      maxH="100vh"
       flexDir="column"
       justifyContent="flex-start"
       alignItems="center"
-      bgColor="gray.900"
+      bgColor="gray.800"
       color="white"
-      p={6}
     >
       <Box
-        w="70%"
+        w="80%"
+        h="85vh"
         p={6}
         borderRadius="lg"
-        bg="gray.800"
+        bg="gray.900"
         boxShadow="lg"
-        border={"2px solid"}
-        borderColor={"teal.900"} // 20240813
+        border="3px solid"
+        borderColor="teal"
       >
         <Flex justifyContent="space-between" alignItems="center" mb={6}>
           <Text fontSize="2xl" fontWeight="bold">
             토큰 권한 관리
           </Text>
-          <InputGroup w="300px">
-            <Input
-              placeholder="토큰 검색"
-              variant="filled"
-              bgColor="gray.700"
-              _hover={{ bgColor: "teal.400" }}
-              _placeholder={{ color: "gray.400" }}
-              _focus={{ bgColor: "gray.600" }}
-              color="gray.400"
-            />
-            <InputRightElement>
-              <IconButton
-                aria-label="Search"
-                icon={<SearchIcon />}
-                variant="ghost"
-                colorScheme="teal"
-              />
-            </InputRightElement>
-          </InputGroup>
+          <Search width="300px" placeholder="토큰 검색" />
         </Flex>
-
         <Divider mb={4} borderColor="gray.600" />
-
-        <Box
-          maxHeight="650px"
-          overflowY="auto"
-          sx={{
-            "&::-webkit-scrollbar": {
-              width: "8px",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              backgroundColor: "teal",
-              borderRadius: "full",
-            },
-          }}
-        >
+        <Box className="styled-scrollbar">
           <Table variant="simple">
             <Thead>
               <Tr>
@@ -250,14 +218,14 @@ const Permissions: React.FC = () => {
                         colorScheme="teal"
                         variant="ghost"
                         aria-label="Copy Address"
-                        icon={<FaCopy />}
+                        icon={<TbCopy />}
                         onClick={() => handleCopyAddress(data.contractAddress)}
                         mr={2}
                       />
                       <Link href={data.link} isExternal>
                         <IconButton
                           aria-label="Open Link"
-                          icon={<FaExternalLinkAlt />}
+                          icon={<TbExternalLink />}
                           variant="ghost"
                           size="sm"
                           colorScheme="teal"
@@ -272,18 +240,14 @@ const Permissions: React.FC = () => {
                         size="sm"
                         colorScheme="teal"
                         variant="solid"
-                        rightIcon={<FaCaretDown />}
+                        rightIcon={<TbCaretDownFilled />}
                         mr={2}
                         isDisabled={!data.permissions.mint}
                         _hover={{ bg: "teal.600" }}
                       >
                         Mint
                       </MenuButton>
-                      <MenuList
-                        bgColor={"gray.700"}
-                        color="white"
-                        // border={"teal"}
-                      >
+                      <MenuList bgColor={"gray.700"} color="white">
                         <MenuItem
                           bgColor={"gray.700"}
                           _hover={{ bg: "teal.600" }}
@@ -310,7 +274,7 @@ const Permissions: React.FC = () => {
                         size="sm"
                         colorScheme="teal"
                         variant="solid"
-                        rightIcon={<FaCaretDown />}
+                        rightIcon={<TbCaretDownFilled />}
                         mr={2}
                         isDisabled={!data.permissions.freeze}
                         _hover={{ bg: "teal.600" }}
@@ -340,7 +304,7 @@ const Permissions: React.FC = () => {
                         size="sm"
                         colorScheme="teal"
                         variant="solid"
-                        rightIcon={<FaCaretDown />}
+                        rightIcon={<TbCaretDownFilled />}
                         isDisabled={!data.permissions.owner}
                         _hover={{ bg: "teal.600" }}
                       >
