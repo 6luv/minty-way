@@ -76,3 +76,7 @@
   background-color: teal;
   border-radius: 9999px;
 }
+
+.slick-slide {
+  text-align: center;
+}
