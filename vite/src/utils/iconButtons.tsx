@@ -9,6 +9,7 @@ import {
   TbBrandDiscord,
   TbFile,
   TbLink,
+  TbArrowBigRight,
 } from "react-icons/tb";
 
 interface CopyAddressButtonProps {
@@ -149,6 +150,23 @@ export const ExternalWebsiterButton: React.FC<ExternalLinkButtonProps> = ({
     <IconButton
       aria-label="Open Website"
       icon={<TbLink size="20px" />}
+      variant="ghost"
+      borderColor="teal"
+      border="1px"
+      size={size}
+      colorScheme="teal"
+    />
+  </Link>
+);
+
+export const ExternalRightArrowButton: React.FC<ExternalLinkButtonProps> = ({
+  href,
+  size,
+}) => (
+  <Link href={href} isExternal>
+    <IconButton
+      aria-label="Open Website"
+      icon={<TbArrowBigRight size="20px" />}
       variant="ghost"
       borderColor="teal"
       border="1px"

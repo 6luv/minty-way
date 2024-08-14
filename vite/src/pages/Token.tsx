@@ -1,4 +1,13 @@
-import { Box, Divider, Flex, Icon, Image, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Divider,
+  Flex,
+  Icon,
+  Image,
+  Progress,
+  Text,
+} from "@chakra-ui/react";
 import { FC } from "react";
 import { useLocation } from "react-router-dom";
 import { TbCircleX, TbCircleCheck } from "react-icons/tb";
@@ -7,6 +16,7 @@ import {
   ExternalDiscordButton,
   ExternalGithubButton,
   ExternalLinkButton,
+  ExternalRightArrowButton,
   ExternalTelegramButton,
   ExternalWebsiterButton,
   ExternalWhitepaperButton,
@@ -152,7 +162,7 @@ const Token: FC = () => {
             </Flex>
           </Box>
           <Flex gap={6} alignItems="center">
-            <Flex flexDir="column">
+            <Flex flexDir="column" gap={1}>
               <Flex
                 flexDir="column"
                 justifyContent="center"
@@ -238,7 +248,70 @@ const Token: FC = () => {
           borderColor="teal"
           flexDir="column"
         >
-          <Box>dd</Box>
+          <Flex alignItems="center" justifyContent="space-between" mb={4}>
+            <Text fontSize="24px" fontWeight="bold">
+              프리세일
+            </Text>
+            <ExternalRightArrowButton href="https://presale" size="md" />
+          </Flex>
+          <Divider borderColor="gray.600" />
+          <Flex
+            flexDir="column"
+            h="100%"
+            gap={8}
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Flex flexDir="column" alignItems="center">
+              <Text fontSize="28px" fontWeight="bold" mt={4}>
+                진행중
+              </Text>
+              <Flex justifyContent="center" gap={4} mt={4}>
+                <Box bgColor="teal" p={4} borderRadius="xl">
+                  <Text fontWeight="bold" fontSize="20px">
+                    01
+                  </Text>
+                </Box>
+                <Box bgColor="teal" p={4} borderRadius="xl">
+                  <Text fontWeight="bold" fontSize="20px">
+                    32
+                  </Text>
+                </Box>
+                <Box bgColor="teal" p={4} borderRadius="xl">
+                  <Text fontWeight="bold" fontSize="20px">
+                    43
+                  </Text>
+                </Box>
+                <Box bgColor="teal" p={4} borderRadius="xl">
+                  <Text fontWeight="bold" fontSize="20px">
+                    21
+                  </Text>
+                </Box>
+              </Flex>
+            </Flex>
+            <Flex
+              justifyContent="center"
+              alignItems="center"
+              flexDir="column"
+              mt={4}
+              w="100%"
+            >
+              <Progress
+                value={80}
+                colorScheme="teal"
+                w="75%"
+                borderRadius="md"
+              />
+              <Flex justifyContent="space-between" w="75%" mt={2}>
+                <Text fontSize="14px" color="white" fontWeight="bold">
+                  0%
+                </Text>
+                <Text fontSize="14px" color="white" fontWeight="bold">
+                  100%
+                </Text>
+              </Flex>
+            </Flex>
+          </Flex>
         </Flex>
         <Flex
           h="40vh"
