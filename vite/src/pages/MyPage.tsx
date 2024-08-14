@@ -14,9 +14,11 @@ import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
 import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
+import { useNavigate } from "react-router-dom";
 
 const MyPage: FC = () => {
   const { showToast } = useToastNotification();
+  const navigate = useNavigate();
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -25,6 +27,10 @@ const MyPage: FC = () => {
       "컨트랙트 주소가 클립보드에 복사되었습니다.",
       "success"
     );
+  };
+
+  const onClickToken = (token: IToken) => {
+    navigate(`/token/${token.contractAddress}`, { state: token });
   };
 
   return (
@@ -85,6 +91,7 @@ const MyPage: FC = () => {
                 justifyContent="flex-start"
                 p={4}
                 _hover={{ bgColor: "hoverColor" }}
+                onClick={() => onClickToken(v)}
               >
                 <Image
                   src={v.imageUrl}
@@ -105,9 +112,10 @@ const MyPage: FC = () => {
                     </Text>
                     <CopyAddressButton
                       address={v.contractAddress}
+                      size="sm"
                       onCopy={handleCopyAddress}
                     />
-                    <ExternalLinkButton href={v.link} />
+                    <ExternalLinkButton href={v.link} size="sm" />
                   </Flex>
                 </Flex>
               </Button>

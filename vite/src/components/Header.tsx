@@ -43,7 +43,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
       top={0}
       left={0}
       w="full"
-      h={16}
+      h="6vh"
       justifyContent="space-between"
       alignItems="center"
       fontWeight="bold"

@@ -1,0 +1,321 @@
+import { Box, Divider, Flex, Icon, Image, Text } from "@chakra-ui/react";
+import { FC } from "react";
+import { useLocation } from "react-router-dom";
+import { TbCircleX } from "react-icons/tb";
+import {
+  CopyAddressButton,
+  ExternalDiscordButton,
+  ExternalGithubButton,
+  ExternalLinkButton,
+  ExternalTelegramButton,
+  ExternalWebsiterButton,
+  ExternalWhitepaperButton,
+  ExternalXButton,
+} from "../utils/iconButtons";
+import useToastNotification from "../hooks/useToastNotification";
+import HolderPieChart from "../components/HolderPieChart";
+import HolderAreaChart from "../components/HolderAreaChart";
+
+const Token: FC = () => {
+  const location = useLocation();
+  const token = location.state;
+  const { showToast } = useToastNotification();
+
+  const handleCopyAddress = (address: string) => {
+    navigator.clipboard.writeText(address);
+    showToast(
+      "주소 복사됨",
+      "컨트랙트 주소가 클립보드에 복사되었습니다.",
+      "success"
+    );
+  };
+
+  return (
+    <Flex
+      w="100%"
+      h="85vh"
+      p={4}
+      justifyContent="center"
+      alignItems="center"
+      my={8}
+      mt={12}
+      maxH="100vh"
+      color="white"
+      gap={8}
+    >
+      <Flex
+        w="50%"
+        h="82vh"
+        borderRadius="lg"
+        bgColor="boxColor"
+        boxShadow="lg"
+        border="3px solid"
+        borderColor="teal"
+        flexDir="column"
+        position="relative"
+      >
+        <Flex
+          flexDir="column"
+          justifyContent="center"
+          alignItems="center"
+          position="relative"
+        >
+          <Image
+            position="absolute"
+            top={-12}
+            src={token.imageUrl}
+            alt={token.tokenName}
+            border="4px"
+            borderColor="teal"
+            borderRadius="full"
+            w="120px"
+            h="120px"
+          />
+          <Text fontWeight="bold" fontSize="24px" mt={20}>
+            {token.tokenName}
+          </Text>
+          <Text fontWeight="bold" fontSize="18px">
+            symbol
+          </Text>
+        </Flex>
+        <Box position="absolute" top={4} right={8}>
+          <ExternalLinkButton href={token.link} size="md" />
+        </Box>
+        <Flex
+          gap={2}
+          justifyContent="end"
+          mr={8}
+          position="absolute"
+          top={4}
+          left={8}
+        >
+          <ExternalGithubButton href="https://github.com" size="sm" />
+          <ExternalXButton href="https://x.com/" size="sm" />
+          <ExternalTelegramButton href="https://web.telegram.org/" size="sm" />
+          <ExternalDiscordButton href="https://discord.com/" size="sm" />
+          <ExternalWhitepaperButton href="https://google.com" size="sm" />
+          <ExternalWebsiterButton href="https://google.com/" size="sm" />
+        </Flex>
+        <Divider mt={4} borderColor="gray.600" />
+        <Flex
+          flexDir="column"
+          h="100%"
+          alignItems="center"
+          justifyContent="center"
+          gap={4}
+          p={8}
+        >
+          <Box
+            w="100%"
+            bgColor="gray.800"
+            p={4}
+            border="2px"
+            borderColor="teal"
+            borderRadius="md"
+            mt={4}
+          >
+            <Text fontWeight="bold" fontSize="20px" mb={2}>
+              토큰 주소
+            </Text>
+            <Flex alignItems="center" justifyContent="space-between">
+              <Text fontWeight="bold" fontSize="24px">
+                {token.contractAddress}
+              </Text>
+              <CopyAddressButton
+                address={token.contractAddress}
+                size="sm"
+                onCopy={handleCopyAddress}
+              />
+            </Flex>
+          </Box>
+          <Box
+            w="100%"
+            bgColor="gray.800"
+            p={4}
+            border="2px"
+            borderColor="teal"
+            borderRadius="md"
+            mt={4}
+          >
+            <Text fontWeight="bold" fontSize="20px" mb={2}>
+              Owner 주소
+            </Text>
+            <Flex alignItems="center" justifyContent="space-between">
+              <Text fontWeight="bold" fontSize="24px">
+                {"0x3Af9E6986077D98d5cC492046460F8FCc629DF31"}
+              </Text>
+              <CopyAddressButton
+                address={token.contractAddress}
+                size="sm"
+                onCopy={handleCopyAddress}
+              />
+            </Flex>
+          </Box>
+          <Flex gap={6} alignItems="center">
+            <Flex flexDir="column">
+              <Flex
+                flexDir="column"
+                justifyContent="center"
+                w="270px"
+                h="125px"
+                bgColor="gray.800"
+                p={4}
+                border="2px"
+                borderColor="teal"
+                borderRadius="md"
+                mt={4}
+              >
+                <Text fontWeight="bold" fontSize="20px" mb={2}>
+                  발행량
+                </Text>
+                <Text fontWeight="bold" fontSize="24px">
+                  5,423,123
+                </Text>
+              </Flex>
+              <Flex
+                flexDir="column"
+                justifyContent="center"
+                w="270px"
+                h="125px"
+                bgColor="gray.800"
+                p={4}
+                border="2px"
+                borderColor="teal"
+                borderRadius="md"
+                mt={4}
+              >
+                <Text fontWeight="bold" fontSize="20px" mb={2}>
+                  최대 발행량
+                </Text>
+                <Text fontWeight="bold" fontSize="24px">
+                  1,000,000,000
+                </Text>
+              </Flex>
+            </Flex>
+            <Box
+              w="270px"
+              h="fit-content"
+              bgColor="gray.800"
+              p={4}
+              border="2px"
+              borderColor="teal"
+              borderRadius="md"
+              mt={4}
+            >
+              <Text fontWeight="bold" fontSize="20px" mb={2}>
+                홀더 비율
+              </Text>
+              <HolderPieChart />
+            </Box>
+            <Box
+              w="270px"
+              h="fit-content"
+              bgColor="gray.800"
+              p={4}
+              border="2px"
+              borderColor="teal"
+              borderRadius="md"
+              mt={4}
+            >
+              <Text fontWeight="bold" fontSize="20px" mb={2}>
+                홀더 수
+              </Text>
+              <Flex w="full" h="200px">
+                <HolderAreaChart />
+              </Flex>
+            </Box>
+          </Flex>
+        </Flex>
+      </Flex>
+      <Flex flexDir="column" w="25%" gap={6}>
+        <Flex
+          h="40vh"
+          p={6}
+          borderRadius="lg"
+          bgColor="boxColor"
+          boxShadow="lg"
+          border="3px solid"
+          borderColor="teal"
+          flexDir="column"
+        >
+          <Box>dd</Box>
+        </Flex>
+        <Flex
+          h="40vh"
+          p={4}
+          borderRadius="lg"
+          bgColor="boxColor"
+          boxShadow="lg"
+          border="3px solid"
+          borderColor="teal"
+          flexDir="column"
+          justifyContent="space-between"
+        >
+          <Text fontWeight="bold" fontSize="24px">
+            토큰 권한
+          </Text>
+          <Divider borderColor="gray.600" />
+          <Flex
+            w="full"
+            bgColor="gray.800"
+            border="2px"
+            borderColor="teal"
+            justifyContent="space-between"
+            borderRadius="md"
+            p={4}
+          >
+            <Flex alignItems="center" gap={2}>
+              <Icon as={TbCircleX} color="red" boxSize="32px" />
+              <Text fontSize="24px" fontWeight="bold" color="white">
+                Mint
+              </Text>
+            </Flex>
+            <Text fontSize="24px" fontWeight="bold" color="white">
+              권한 있음
+            </Text>
+          </Flex>
+          <Flex
+            w="full"
+            bgColor="gray.800"
+            border="2px"
+            borderColor="teal"
+            justifyContent="space-between"
+            borderRadius="md"
+            p={4}
+          >
+            <Flex alignItems="center" gap={2}>
+              <Icon as={TbCircleX} color="red" boxSize="32px" />
+              <Text fontSize="24px" fontWeight="bold" color="white">
+                Owner
+              </Text>
+            </Flex>
+            <Text fontSize="24px" fontWeight="bold" color="white">
+              권한 있음
+            </Text>
+          </Flex>
+          <Flex
+            w="full"
+            bgColor="gray.800"
+            border="2px"
+            borderColor="teal"
+            justifyContent="space-between"
+            borderRadius="md"
+            p={4}
+          >
+            <Flex alignItems="center" gap={2}>
+              <Icon as={TbCircleX} color="green" boxSize="32px" />
+              <Text fontSize="24px" fontWeight="bold" color="white">
+                Freeze
+              </Text>
+            </Flex>
+            <Text fontSize="24px" fontWeight="bold" color="white">
+              권한 없음
+            </Text>
+          </Flex>
+        </Flex>
+      </Flex>
+    </Flex>
+  );
+};
+
+export default Token;

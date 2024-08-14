@@ -122,9 +122,10 @@ const Permissions: React.FC = () => {
                       </Text>
                       <CopyAddressButton
                         address={data.contractAddress}
+                        size="sm"
                         onCopy={handleCopyAddress}
                       />
-                      <ExternalLinkButton href={data.link} />
+                      <ExternalLinkButton href={data.link} size="sm" />
                     </Flex>
                   </Td>
                   <Td textAlign="left">
