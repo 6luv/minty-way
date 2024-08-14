@@ -51,12 +51,12 @@ const NewTokenCard: FC = () => {
                 borderRadius="full"
               />
 
-              <Text fontSize="sm" mt={2} color="white">
+              <Text fontSize="md" mt={2} color="white" fontWeight="bold">
                 {v.tokenName.length > 14
                   ? `${v.tokenName.slice(0, 14)}...`
                   : v.tokenName}{" "}
               </Text>
-              <Text fontSize="sm" color="white">
+              <Text fontSize="sm" color="white" fontWeight="bold">
                 symbol
               </Text>
             </Flex>

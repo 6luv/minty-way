@@ -1,7 +1,7 @@
 import { Box, Divider, Flex, Icon, Image, Text } from "@chakra-ui/react";
 import { FC } from "react";
 import { useLocation } from "react-router-dom";
-import { TbCircleX } from "react-icons/tb";
+import { TbCircleX, TbCircleCheck } from "react-icons/tb";
 import {
   CopyAddressButton,
   ExternalDiscordButton,
@@ -89,12 +89,12 @@ const Token: FC = () => {
           top={4}
           left={8}
         >
-          <ExternalGithubButton href="https://github.com" size="sm" />
-          <ExternalXButton href="https://x.com/" size="sm" />
-          <ExternalTelegramButton href="https://web.telegram.org/" size="sm" />
-          <ExternalDiscordButton href="https://discord.com/" size="sm" />
-          <ExternalWhitepaperButton href="https://google.com" size="sm" />
-          <ExternalWebsiterButton href="https://google.com/" size="sm" />
+          <ExternalGithubButton href="https://github.com" size="md" />
+          <ExternalXButton href="https://x.com/" size="md" />
+          <ExternalTelegramButton href="https://web.telegram.org/" size="md" />
+          <ExternalDiscordButton href="https://discord.com/" size="md" />
+          <ExternalWhitepaperButton href="https://google.com" size="md" />
+          <ExternalWebsiterButton href="https://google.com/" size="md" />
         </Flex>
         <Divider mt={4} borderColor="gray.600" />
         <Flex
@@ -251,10 +251,13 @@ const Token: FC = () => {
           flexDir="column"
           justifyContent="space-between"
         >
-          <Text fontWeight="bold" fontSize="24px">
-            토큰 권한
-          </Text>
-          <Divider borderColor="gray.600" />
+          <Box>
+            <Text fontWeight="bold" fontSize="24px" my={4}>
+              토큰 권한
+            </Text>
+            <Divider borderColor="gray.600" />
+          </Box>
+
           <Flex
             w="full"
             bgColor="gray.800"
@@ -303,7 +306,7 @@ const Token: FC = () => {
             p={4}
           >
             <Flex alignItems="center" gap={2}>
-              <Icon as={TbCircleX} color="green" boxSize="32px" />
+              <Icon as={TbCircleCheck} color="green" boxSize="32px" />
               <Text fontSize="24px" fontWeight="bold" color="white">
                 Freeze
               </Text>

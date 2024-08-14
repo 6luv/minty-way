@@ -22,7 +22,7 @@ const Search: FC<SearchProps> = ({ width, placeholder }) => {
         _hover={{ bgColor: "gray.600" }}
         _placeholder={{ color: "gray.400" }}
         _focus={{ bgColor: "gray.600", borderColor: "teal" }}
-        color="gray.400"
+        color="white"
       />
       <InputRightElement>
         <IconButton

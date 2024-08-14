@@ -34,7 +34,7 @@ export const CopyAddressButton: React.FC<CopyAddressButtonProps> = ({
     aria-label="Copy Address"
     borderColor="teal"
     border="1px"
-    icon={<TbCopy />}
+    icon={<TbCopy size="20px" />}
     onClick={() => onCopy(address)}
   />
 );
@@ -46,7 +46,7 @@ export const ExternalLinkButton: React.FC<ExternalLinkButtonProps> = ({
   <Link href={href} isExternal>
     <IconButton
       aria-label="Open Link"
-      icon={<TbExternalLink />}
+      icon={<TbExternalLink size="20px" />}
       variant="ghost"
       borderColor="teal"
       border="1px"
@@ -63,7 +63,7 @@ export const ExternalGithubButton: React.FC<ExternalLinkButtonProps> = ({
   <Link href={href} isExternal>
     <IconButton
       aria-label="Open Github"
-      icon={<TbBrandGithub />}
+      icon={<TbBrandGithub size="20px" />}
       variant="ghost"
       borderColor="teal"
       border="1px"
@@ -80,7 +80,7 @@ export const ExternalXButton: React.FC<ExternalLinkButtonProps> = ({
   <Link href={href} isExternal>
     <IconButton
       aria-label="Open X"
-      icon={<TbBrandX />}
+      icon={<TbBrandX size="20px" />}
       variant="ghost"
       borderColor="teal"
       border="1px"
@@ -97,7 +97,7 @@ export const ExternalTelegramButton: React.FC<ExternalLinkButtonProps> = ({
   <Link href={href} isExternal>
     <IconButton
       aria-label="Open Telegram"
-      icon={<TbBrandTelegram />}
+      icon={<TbBrandTelegram size="20px" />}
       variant="ghost"
       borderColor="teal"
       border="1px"
@@ -114,7 +114,7 @@ export const ExternalDiscordButton: React.FC<ExternalLinkButtonProps> = ({
   <Link href={href} isExternal>
     <IconButton
       aria-label="Open Discord"
-      icon={<TbBrandDiscord />}
+      icon={<TbBrandDiscord size="20px" />}
       variant="ghost"
       borderColor="teal"
       border="1px"
@@ -131,7 +131,7 @@ export const ExternalWhitepaperButton: React.FC<ExternalLinkButtonProps> = ({
   <Link href={href} isExternal>
     <IconButton
       aria-label="Open Whitepaper"
-      icon={<TbFile />}
+      icon={<TbFile size="20px" />}
       variant="ghost"
       borderColor="teal"
       border="1px"
@@ -148,7 +148,7 @@ export const ExternalWebsiterButton: React.FC<ExternalLinkButtonProps> = ({
   <Link href={href} isExternal>
     <IconButton
       aria-label="Open Website"
-      icon={<TbLink />}
+      icon={<TbLink size="20px" />}
       variant="ghost"
       borderColor="teal"
       border="1px"

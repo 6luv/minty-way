@@ -83,13 +83,19 @@ const Permissions: React.FC = () => {
           <Table variant="simple">
             <Thead>
               <Tr>
-                <Th w="25%" fontSize="md" color="gray.400">
+                <Th w="25%" fontSize="md" fontWeight="bold" color="gray.400">
                   토큰 이름
                 </Th>
-                <Th w="35%" fontSize="md" color="gray.400">
+                <Th w="35%" fontSize="md" fontWeight="bold" color="gray.400">
                   컨트랙트 주소
                 </Th>
-                <Th w="40%" textAlign="left" fontSize="md" color="gray.400">
+                <Th
+                  w="40%"
+                  textAlign="left"
+                  fontSize="md"
+                  fontWeight="bold"
+                  color="gray.400"
+                >
                   권한 변경
                 </Th>
               </Tr>
@@ -117,7 +123,12 @@ const Permissions: React.FC = () => {
                   </Td>
                   <Td>
                     <Flex alignItems="center">
-                      <Text mr={2} wordBreak="break-all" color="teal.300">
+                      <Text
+                        mr={2}
+                        wordBreak="break-all"
+                        color="teal.300"
+                        fontWeight="bold"
+                      >
                         {truncateAddress(data.contractAddress)}
                       </Text>
                       <CopyAddressButton
