@@ -5,126 +5,69 @@ import {
   Grid,
   GridItem,
   Image,
-  Input,
   Text,
+  Box,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
+import { FC } from "react";
+import Search from "../components/Search";
+import { truncateAddress } from "../utils/formatting";
+import useToastNotification from "../hooks/useToastNotification";
+import dummyData from "../data/dummyData.json";
+import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 
 const MyPage: FC = () => {
-  const [myToken, setMyToken] = useState<IMyToken[]>([]);
+  const { showToast } = useToastNotification();
 
-  const tempMyToken = () => {
-    setMyToken([
-      ...myToken,
-      {
-        image: "../public/coin.png",
-        name: "Name1",
-        symbol: "Symbol1",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name2",
-        symbol: "Symbol2",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name3",
-        symbol: "Symbol3",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name4",
-        symbol: "Symbol4",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name5",
-        symbol: "Symbol5",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name6",
-        symbol: "Symbol6",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name7",
-        symbol: "Symbol7",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name8",
-        symbol: "Symbol8",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name9",
-        symbol: "Symbol9",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-      {
-        image: "../public/coin.png",
-        name: "Name10",
-        symbol: "Symbol10",
-        address: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-      },
-    ]);
+  const handleCopyAddress = (address: string) => {
+    navigator.clipboard.writeText(address);
+    showToast(
+      "주소 복사됨",
+      "컨트랙트 주소가 클립보드에 복사되었습니다.",
+      "success"
+    );
   };
 
-  useEffect(() => tempMyToken(), []);
-
   return (
-    <Flex w="100%" h="85vh" p={4} justifyContent="center" my={8} mt={12}>
-      <Flex bgColor="gray.700" flexDir="column" w="80%" p={4} borderRadius="md">
-        <Flex justifyContent="space-between" alignItems="center" p={4} mb={2}>
-          <Text color="white" fontSize="28px" fontWeight="bold">
+    <Flex
+      w="100%"
+      h="85vh"
+      p={4}
+      justifyContent="center"
+      alignItems="center"
+      my={8}
+      mt={12}
+      maxH="100vh"
+      color="white"
+    >
+      <Box
+        w="80%"
+        h="82vh"
+        p={6}
+        borderRadius="lg"
+        bgColor="boxColor"
+        boxShadow="lg"
+        border="3px solid"
+        borderColor="teal"
+      >
+        <Flex justifyContent="space-between" alignItems="center" mb={6}>
+          <Text color="white" fontSize="2xl" fontWeight="bold">
             내 토큰
           </Text>
-          <Input
-            placeholder="내 토큰 검색"
-            bgColor="gray.600"
-            maxW="300px"
-            borderColor="gray.700"
-          />
+          <Search width="300px" placeholder="토큰 검색" />
         </Flex>
-        <Divider />
+        <Divider mb={4} borderColor="gray.600" />
         <Grid
           templateColumns="repeat(2, 1fr)"
           gap={4}
           w="100%"
-          overflowY="auto"
-          maxH="750px"
           mt={4}
-          css={{
-            "&::-webkit-scrollbar": {
-              width: "12px",
-            },
-            "&::-webkit-scrollbar-track": {
-              background: "gray.700",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              background: "teal",
-              borderRadius: "6px",
-            },
-            "&::-webkit-scrollbar-thumb:hover": {
-              background: "teal",
-            },
-          }}
+          className="styled-scrollbar"
         >
-          {myToken.map((v, i) => (
+          {dummyData.map((v, i) => (
             <GridItem
               key={i}
               w="95%"
-              h="150px"
-              bg="gray.800"
+              bg="backgroundColor"
               display="flex"
               alignItems="center"
               borderRadius="md"
@@ -135,32 +78,43 @@ const MyPage: FC = () => {
               <Button
                 w="100%"
                 h="100%"
-                bg="gray.800"
+                bg="backgroundColor"
                 border="none"
                 display="flex"
                 alignItems="center"
                 justifyContent="flex-start"
                 p={4}
-                _hover={{ bgColor: "gray.700" }}
+                _hover={{ bgColor: "hoverColor" }}
               >
-                <Image src={v.image} alt="coin" w="70px" m={4} />
+                <Image
+                  src={v.imageUrl}
+                  alt="coin"
+                  w="70px"
+                  m={4}
+                  borderRadius="full"
+                />
                 <Flex flexDir="column">
                   <Flex>
                     <Text color="white" fontWeight="bold" fontSize="24px">
-                      {v.name} ({v.symbol})
+                      {v.tokenName} (symbol)
                     </Text>
                   </Flex>
-                  <Text color="teal" fontWeight="bold" fontSize="20px">
-                    {`${v.address.substring(0, 8)}...${v.address.substring(
-                      v.address.length - 8
-                    )}`}
-                  </Text>
+                  <Flex alignItems="center" gap={2} mt={2}>
+                    <Text color="teal" fontWeight="bold" fontSize="20px">
+                      {truncateAddress(v.contractAddress)}
+                    </Text>
+                    <CopyAddressButton
+                      address={v.contractAddress}
+                      onCopy={handleCopyAddress}
+                    />
+                    <ExternalLinkButton href={v.link} />
+                  </Flex>
                 </Flex>
               </Button>
             </GridItem>
           ))}
         </Grid>
-      </Flex>
+      </Box>
     </Flex>
   );
 };

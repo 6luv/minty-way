@@ -194,22 +194,22 @@ const Multi: FC = () => {
                          width={600}
                          placement="top"
                          aria-label='A tooltip'>
-                          <Button ml="4" variant="ghost" borderColor="brand.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>excel ?</Button>
+                          <Button ml="4" variant="ghost" borderColor="teal.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>excel ?</Button>
                         </Tooltip>
                         <Tooltip
                          label={<Box><Image width="300px" h="100px" src={multisenderTxt}/><Text fontSize={21}>지갑주소 , 보내는 수량</Text></Box>} 
                          width={600}
                          placement="top"
                          aria-label='A tooltip'>
-                          <Button ml="4" variant="ghost" borderColor="brand.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>txt ?</Button>
+                          <Button ml="4" variant="ghost" borderColor="teal.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>txt ?</Button>
                         </Tooltip>
                         {excelValue? 
-                        <Button ml="4" w="16" onClick={() => {setIsTextareaDisable(false);setExcelValue("")}} variant="ghost" borderColor="brand.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>수정</Button> :
+                        <Button ml="4" w="16" onClick={() => {setIsTextareaDisable(false);setExcelValue("")}} variant="ghost" borderColor="teal.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>수정</Button> :
                         <></>
                         }
                     </Flex>
                     
-                    <Button onClick={checkFormat} borderColor="brand.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
+                    <Button onClick={checkFormat} borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
                         <TbSend size="20"/>
                         <Text ml="1" _hover="teal.400">전송하기</Text>
                     </Button>
