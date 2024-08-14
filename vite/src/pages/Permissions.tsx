@@ -122,7 +122,7 @@ const Permissions: React.FC = () => {
                     </Flex>
                   </Td>
                   <Td>
-                    <Flex alignItems="center">
+                    <Flex alignItems="center" gap={1}>
                       <Text
                         mr={2}
                         wordBreak="break-all"

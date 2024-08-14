@@ -1,6 +1,5 @@
 import {
   Box,
-  Button,
   Divider,
   Flex,
   Icon,
@@ -240,7 +239,7 @@ const Token: FC = () => {
       <Flex flexDir="column" w="25%" gap={6}>
         <Flex
           h="40vh"
-          p={6}
+          p={4}
           borderRadius="lg"
           bgColor="boxColor"
           boxShadow="lg"
@@ -324,12 +323,18 @@ const Token: FC = () => {
           flexDir="column"
           justifyContent="space-between"
         >
-          <Box>
-            <Text fontWeight="bold" fontSize="24px" my={4}>
-              토큰 권한
-            </Text>
+          <Flex flexDir="column">
+            <Flex alignItems="center" justifyContent="space-between" mb={4}>
+              <Text fontSize="24px" fontWeight="bold">
+                토큰 권한
+              </Text>
+              <ExternalRightArrowButton
+                href={`${window.location.origin}/permissions`}
+                size="md"
+              />
+            </Flex>
             <Divider borderColor="gray.600" />
-          </Box>
+          </Flex>
 
           <Flex
             w="full"

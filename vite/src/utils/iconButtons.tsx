@@ -163,7 +163,7 @@ export const ExternalRightArrowButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
 }) => (
-  <Link href={href} isExternal>
+  <Link href={href}>
     <IconButton
       aria-label="Open Website"
       icon={<TbArrowBigRight size="20px" />}
