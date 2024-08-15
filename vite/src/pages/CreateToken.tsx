@@ -12,14 +12,23 @@ import {
 import { FC, useState } from "react";
 import CreateTokenModal from "../components/CreateTokenModal";
 import templateData from "../data/templateData.json";
+import useToastNotification from "../hooks/useToastNotification";
+import { useOutletContext } from "react-router-dom";
+import { OutletContext } from "../components/Layout";
 
 const CreateToken: FC = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [selectedTemplateIndex, setSelectedTemplateIndex] = useState<number>(0);
+  const { signer } = useOutletContext<OutletContext>();
+  const { showToast } = useToastNotification();
 
-  const handleCreateClick = () => {
+  const handleCreateToken = () => {
+    if (!signer) {
+      showToast("지갑 연결 후 이용해주세요.", "", "error");
+      return;
+    }
+
     if (selectedTemplateIndex !== null) {
-      // alert(`선택된 템플릿: ${templates[selectedTemplateIndex].template}`);
       onOpen();
     } else {
       alert("템플릿이 선택되지 않았습니다.");
@@ -62,7 +71,7 @@ const CreateToken: FC = () => {
             bgColor="teal"
             w="170px"
             _hover={{ bgColor: "teal.400" }}
-            onClick={handleCreateClick}
+            onClick={handleCreateToken}
           >
             <Text color="white" fontWeight="bold" fontSize="20px">
               생성
