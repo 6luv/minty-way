@@ -19,7 +19,11 @@ const Layout: FC = () => {
       <Flex flexDir="column" flex={1} ml={{ base: 0, md: 240 }}>
         <Header signer={signer} setSigner={setSigner} />
         <Box flex={1} mt={16}>
-          <Outlet />
+          <Outlet
+            context={{
+              signer,
+            }}
+          />
         </Box>
       </Flex>
     </Flex>

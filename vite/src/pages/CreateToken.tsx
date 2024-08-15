@@ -6,47 +6,21 @@ import {
   Grid,
   GridItem,
   Text,
+  useDisclosure,
   VStack,
 } from "@chakra-ui/react";
 import { FC, useState } from "react";
-
-const templates = [
-  {
-    image: "/coin.png",
-    template: "밈 토큰",
-    properties: [{ key: "supply 제한", description: "supply 설명" }],
-  },
-  {
-    image: "/coin.png",
-    template: "기본 토큰",
-    properties: [
-      { key: "supply 제한 없음", description: "supply 설명" },
-      { key: "ownership", description: "ownership 설명" },
-      { key: "mintable", description: "mintable 설명" },
-      { key: "burnable", description: "burnable 설명" },
-    ],
-  },
-  {
-    image: "/coin.png",
-    template: "토큰",
-    properties: [
-      { key: "supply 제한 없음", description: "supply 설명" },
-      { key: "ownership", description: "ownership 설명" },
-      { key: "mintable", description: "mintable 설명" },
-      { key: "burnable", description: "burnable 설명" },
-      { key: "추가 기능", description: "추가 기능 설명" },
-    ],
-  },
-];
+import CreateTokenModal from "../components/CreateTokenModal";
+import templateData from "../data/templateData.json";
 
 const CreateToken: FC = () => {
-  const [selectedTemplateIndex, setSelectedTemplateIndex] = useState<
-    number | null
-  >(null);
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const [selectedTemplateIndex, setSelectedTemplateIndex] = useState<number>(0);
 
   const handleCreateClick = () => {
     if (selectedTemplateIndex !== null) {
-      alert(`선택된 템플릿: ${templates[selectedTemplateIndex].template}`);
+      // alert(`선택된 템플릿: ${templates[selectedTemplateIndex].template}`);
+      onOpen();
     } else {
       alert("템플릿이 선택되지 않았습니다.");
     }
@@ -115,7 +89,7 @@ const CreateToken: FC = () => {
         </Grid>
         <Divider mb={8} borderColor="white" />
         <Flex flexDir="column" gap={8}>
-          {templates.map((v, i) => (
+          {templateData.map((v, i) => (
             <Box
               key={i}
               w="full"
@@ -136,6 +110,9 @@ const CreateToken: FC = () => {
                   <VStack h="full" justifyContent="center">
                     <Text fontSize="2xl" fontWeight="bold" color="white">
                       {v.template}
+                    </Text>
+                    <Text fontSize="lg" fontWeight="bold">
+                      {v.price}
                     </Text>
                   </VStack>
                 </GridItem>
@@ -199,6 +176,11 @@ const CreateToken: FC = () => {
           ))}
         </Flex>
       </Box>
+      <CreateTokenModal
+        isOpen={isOpen}
+        onClose={onClose}
+        templateIndex={selectedTemplateIndex}
+      />
     </Flex>
   );
 };

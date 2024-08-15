@@ -21,3 +21,13 @@ interface IToken {
   imageUrl: string;
   link: string;
 }
+
+interface ITemplate {
+  image: string;
+  template: string;
+  price: string;
+  properties: {
+    key: string;
+    description: string;
+  };
+}

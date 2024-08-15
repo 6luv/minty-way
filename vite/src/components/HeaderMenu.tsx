@@ -9,7 +9,7 @@ import {
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import { Dispatch, FC, SetStateAction } from "react";
 import { JsonRpcSigner } from "ethers";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 interface HeaderMenuProps {
   text: string;
@@ -18,9 +18,11 @@ interface HeaderMenuProps {
 }
 
 const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem, setSigner }) => {
+  const navigator = useNavigate();
   const onClickMetamaskLogout = () => {
     setSigner(null);
     localStorage.removeItem("isLogin");
+    navigator("/");
   };
 
   return (
