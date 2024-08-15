@@ -1,9 +1,11 @@
 import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
 import { FC, useState } from "react";
 import NewTokenCard from "../components/NewTokenCard";
+import { useNavigate } from "react-router-dom";
 
 const Home: FC = () => {
   const [imageSrc, setImageSrc] = useState("../public/token_create.webp");
+  const navigator = useNavigate();
 
   return (
     <Flex w="100%" h="94vh" flexDir="column" bgColor="backgroundColor">
@@ -53,6 +55,7 @@ const Home: FC = () => {
             _active={{ transform: "scale(0.95)" }}
             onMouseOver={() => setImageSrc("../public/token_create2.webp")}
             onMouseOut={() => setImageSrc("../public/token_create.webp")}
+            onClick={() => navigator("/createToken")}
           >
             <Image
               src={imageSrc}
