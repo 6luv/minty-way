@@ -60,10 +60,13 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
         borderColor="teal"
         borderRadius="xl"
       >
-        <ModalHeader fontSize="32px" color="white" textAlign="center">
-          {templateData[templateIndex].template}
-        </ModalHeader>
-        <ModalCloseButton color="teal" size="xl" />
+        <Flex flexDir="column">
+          <ModalHeader fontSize="32px" color="white" textAlign="center">
+            {templateData[templateIndex].template}
+          </ModalHeader>
+          <ModalCloseButton mt={4} mr={2} color="teal" fontSize="28px" />
+        </Flex>
+
         <Divider mb={4} borderColor="gray.600" />
         <ModalBody>
           <Flex flexDir="column" gap={4}>
