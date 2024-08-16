@@ -31,3 +31,18 @@ interface ITemplate {
     description: string;
   };
 }
+
+interface IMyToken {
+  balance: string;
+  decimals: number;
+  logo: string;
+  name: string;
+  percentage_relative_to_total_supply: number;
+  possible_spam: boolean;
+  symbol: string;
+  thumbnail: string;
+  token_address: string;
+  total_supply: string;
+  total_supply_formatted: string;
+  verified_contract: boolean;
+}

@@ -5,7 +5,7 @@ import Layout from "./components/Layout";
 import Permissions from "./pages/Permissions";
 import Multi from "./pages/Multi";
 import MyPage from "./pages/MyPage";
-import Token from "./pages/Token";
+import TokenDetail from "./pages/TokenDetail";
 import CreateToken from "./pages/CreateToken";
 
 const App: FC = () => {
@@ -18,7 +18,7 @@ const App: FC = () => {
           <Route path="/permissions" element={<Permissions />} />
           <Route path="/multi" element={<Multi />} />
           <Route path="/my-page" element={<MyPage />} />
-          <Route path="/token/:contractAddress" element={<Token />} />
+          <Route path="/token/:contractAddress" element={<TokenDetail />} />
         </Route>
       </Routes>
     </BrowserRouter>

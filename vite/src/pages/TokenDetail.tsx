@@ -25,7 +25,7 @@ import useToastNotification from "../hooks/useToastNotification";
 import HolderPieChart from "../components/HolderPieChart";
 import HolderAreaChart from "../components/HolderAreaChart";
 
-const Token: FC = () => {
+const TokenDetail: FC = () => {
   const location = useLocation();
   const token = location.state;
   const { showToast } = useToastNotification();
@@ -72,8 +72,8 @@ const Token: FC = () => {
           <Image
             position="absolute"
             top={-12}
-            src={token.imageUrl}
-            alt={token.tokenName}
+            src={token.logo}
+            alt={token.name}
             border="4px"
             borderColor="teal"
             borderRadius="full"
@@ -81,14 +81,14 @@ const Token: FC = () => {
             h="120px"
           />
           <Text fontWeight="bold" fontSize="24px" mt={20}>
-            {token.tokenName}
+            {token.name}
           </Text>
           <Text fontWeight="bold" fontSize="18px">
-            symbol
+            {Number(token.balance).toLocaleString()} {token.symbol}
           </Text>
         </Flex>
         <Box position="absolute" top={4} right={8}>
-          <ExternalLinkButton href={token.link} size="md" />
+          <ExternalLinkButton href={token.token_address} size="md" />
         </Box>
         <Flex
           gap={2}
@@ -128,10 +128,10 @@ const Token: FC = () => {
             </Text>
             <Flex alignItems="center" justifyContent="space-between">
               <Text fontWeight="bold" fontSize="24px">
-                {token.contractAddress}
+                {token.token_address}
               </Text>
               <CopyAddressButton
-                address={token.contractAddress}
+                address={token.token_address}
                 size="sm"
                 onCopy={handleCopyAddress}
               />
@@ -399,4 +399,4 @@ const Token: FC = () => {
   );
 };
 
-export default Token;
+export default TokenDetail;

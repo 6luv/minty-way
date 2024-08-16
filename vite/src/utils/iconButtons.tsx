@@ -1,5 +1,5 @@
 import { IconButton, Link } from "@chakra-ui/react";
-import React from "react";
+import React, { MouseEvent } from "react";
 import {
   TbCopy,
   TbExternalLink,
@@ -27,36 +27,52 @@ export const CopyAddressButton: React.FC<CopyAddressButtonProps> = ({
   address,
   size,
   onCopy,
-}) => (
-  <IconButton
-    size={size}
-    colorScheme="teal"
-    variant="ghost"
-    aria-label="Copy Address"
-    borderColor="teal"
-    border="1px"
-    icon={<TbCopy size="20px" />}
-    onClick={() => onCopy(address)}
-  />
-);
+}) => {
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    onCopy(address);
+  };
+
+  return (
+    <IconButton
+      size={size}
+      colorScheme="teal"
+      variant="ghost"
+      aria-label="Copy Address"
+      borderColor="teal"
+      border="1px"
+      icon={<TbCopy size="20px" />}
+      onClick={handleClick}
+    />
+  );
+};
 
 export const ExternalLinkButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
-}) => (
-  <Link href={href} isExternal>
-    <IconButton
-      aria-label="Open Link"
-      icon={<TbExternalLink size="20px" />}
-      variant="ghost"
-      borderColor="teal"
-      border="1px"
-      size={size}
-      colorScheme="teal"
-    />
-  </Link>
-);
+}) => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.stopPropagation();
+  };
 
+  return (
+    <Link
+      href={`https://sepolia.etherscan.io/address/${href}`}
+      isExternal
+      onClick={handleClick}
+    >
+      <IconButton
+        aria-label="Open Link"
+        icon={<TbExternalLink size="20px" />}
+        variant="ghost"
+        borderColor="teal"
+        border="1px"
+        size={size}
+        colorScheme="teal"
+      />
+    </Link>
+  );
+};
 export const ExternalGithubButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
