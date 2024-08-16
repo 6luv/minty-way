@@ -1,0 +1,435 @@
+import {
+  Box,
+  Button,
+  Divider,
+  Flex,
+  Grid,
+  GridItem,
+  IconButton,
+  Image,
+  Input,
+  InputGroup,
+  InputRightElement,
+  Progress,
+  Step,
+  StepDescription,
+  StepIcon,
+  StepIndicator,
+  StepNumber,
+  Stepper,
+  StepSeparator,
+  StepStatus,
+  StepTitle,
+  Text,
+  useSteps,
+} from "@chakra-ui/react";
+import { FC } from "react";
+import { useLocation } from "react-router-dom";
+import {
+  ExternalDiscordButton,
+  ExternalGithubButton,
+  ExternalTelegramButton,
+  ExternalWebsiterButton,
+  ExternalWhitepaperButton,
+  ExternalXButton,
+} from "../utils/iconButtons";
+
+const steps = [
+  { title: "티켓 구매", description: "2024-08-12" },
+  { title: "스냅샷", description: "2024-08-31" },
+  { title: "Lottery", description: "2024-09-30" },
+  { title: "Redemption", description: "2024-10-11" },
+];
+
+const PresaleDetail: FC = () => {
+  const location = useLocation();
+  const presale = location.state;
+
+  const { activeStep } = useSteps({
+    index: 2,
+    count: steps.length,
+  });
+
+  return (
+    <Flex
+      w="100%"
+      h="85vh"
+      p={4}
+      justifyContent="center"
+      alignItems="center"
+      my={8}
+      mt={12}
+      maxH="100vh"
+      color="white"
+      gap={8}
+    >
+      <Flex
+        w="50%"
+        h="82vh"
+        borderRadius="lg"
+        bgColor="boxColor"
+        boxShadow="lg"
+        border="3px solid"
+        borderColor="teal"
+        flexDir="column"
+        position="relative"
+      >
+        <Flex flexDir="column" justifyContent="center" alignItems="center">
+          <Stepper
+            size="lg"
+            colorScheme="teal"
+            index={activeStep}
+            w="full"
+            p={4}
+          >
+            {steps.map((step, index) => (
+              <Step key={index}>
+                <StepIndicator>
+                  <StepStatus
+                    complete={<StepIcon />}
+                    incomplete={<StepNumber />}
+                    active={<StepNumber />}
+                  />
+                </StepIndicator>
+                <Box flexShrink="0">
+                  <StepTitle>{step.title}</StepTitle>
+                  <StepDescription>{step.description}</StepDescription>
+                </Box>
+                <StepSeparator />
+              </Step>
+            ))}
+          </Stepper>
+          <Divider mb={4} borderColor="gray.600" />
+        </Flex>
+        <Flex
+          flexDir="column"
+          h="100%"
+          alignItems="center"
+          justifyContent="center"
+          gap={4}
+          p={8}
+          className="styled-scrollbar"
+        >
+          <Flex flexDir="column" gap={4}>
+            <Image
+              src={presale.image}
+              alt={presale.name}
+              w="500px"
+              h="auto"
+              objectFit="contain"
+              rounded="lg"
+              mt={20}
+            />
+          </Flex>
+          <Flex
+            flexDir="column"
+            justifyContent="space-between"
+            w="full"
+            gap={8}
+          >
+            <Flex justifyContent="space-between" mt={4}>
+              <Text fontWeight="bold" fontSize="24px">
+                {presale.name}
+              </Text>
+              <Flex gap={2}>
+                <ExternalGithubButton href="https://github.com" size="sm" />
+                <ExternalXButton href="https://x.com/" size="sm" />
+                <ExternalTelegramButton
+                  href="https://web.telegram.org/"
+                  size="sm"
+                />
+                <ExternalDiscordButton href="https://discord.com/" size="sm" />
+                <ExternalWhitepaperButton href="https://google.com" size="sm" />
+                <ExternalWebsiterButton href="https://google.com/" size="sm" />
+              </Flex>
+            </Flex>
+            <Text w="full" fontWeight="bold" fontSize="20px">
+              로렘 입숨 돌로르 시트 아멧, 컨센터 아디핀시스 엘리트. 비바무스
+              라키니아 오디오 비타에 베스틸룸. 섭텐디세 포텐티. 우트 아이드
+              렉투스 아 리굴라 다푸비스 볼루파트. 인테거 논 주스토 오르시.
+            </Text>
+          </Flex>
+          <Divider my={4} borderColor="gray.600" />
+          <Grid
+            w="full"
+            templateColumns="repeat(3, 1fr)"
+            gap={4}
+            justifyContent="center"
+            alignItems="center"
+            h="40vh"
+            mt={4}
+          >
+            <GridItem
+              h="full"
+              border="3px solid"
+              borderColor="gray.600"
+              borderRadius="lg"
+            >
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                블록체인 네트워크
+              </Text>
+              <Divider borderColor="gray.600" />
+              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
+                Ethereum
+              </Text>
+            </GridItem>
+            <GridItem
+              h="full"
+              border="3px solid"
+              borderColor="gray.600"
+              borderRadius="lg"
+            >
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                총 발행량
+              </Text>
+              <Divider borderColor="gray.600" />
+              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
+                1,000,000,000
+              </Text>
+            </GridItem>
+            <GridItem
+              h="full"
+              border="3px solid"
+              borderColor="gray.600"
+              borderRadius="lg"
+            >
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                하드 캡
+              </Text>
+              <Divider borderColor="gray.600" />
+              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
+                $750,000
+              </Text>
+            </GridItem>
+            <GridItem
+              h="full"
+              border="3px solid"
+              borderColor="gray.600"
+              borderRadius="lg"
+            >
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                플랫폼 모집 금액
+              </Text>
+              <Divider borderColor="gray.600" />
+              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
+                $250,000
+              </Text>
+            </GridItem>
+            <GridItem
+              h="full"
+              border="3px solid"
+              borderColor="gray.600"
+              borderRadius="lg"
+            >
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                프로젝트 평가액
+              </Text>
+              <Divider borderColor="gray.600" />
+              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
+                $10,000,000
+              </Text>
+            </GridItem>
+            <GridItem
+              h="full"
+              border="3px solid"
+              borderColor="gray.600"
+              borderRadius="lg"
+            >
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                초기 시가총액
+              </Text>
+              <Divider borderColor="gray.600" />
+              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
+                $709,500
+              </Text>
+            </GridItem>
+          </Grid>
+        </Flex>
+      </Flex>
+      <Flex flexDir="column" w="25%" gap={6}>
+        <Flex
+          h="40vh"
+          p={4}
+          borderRadius="lg"
+          bgColor="boxColor"
+          boxShadow="lg"
+          border="3px solid"
+          borderColor="teal"
+          flexDir="column"
+        >
+          <Flex alignItems="center" justifyContent="space-between" mb={4}>
+            <Text fontSize="24px" fontWeight="bold">
+              프리세일
+            </Text>
+          </Flex>
+          <Divider borderColor="gray.600" />
+          <Flex
+            flexDir="column"
+            h="100%"
+            gap={8}
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Flex flexDir="column" alignItems="center">
+              <Text fontSize="28px" fontWeight="bold" mt={4}>
+                진행중
+              </Text>
+              <Flex justifyContent="center" gap={4} mt={4}>
+                <Box bgColor="teal" p={4} borderRadius="xl">
+                  <Text fontWeight="bold" fontSize="20px">
+                    01
+                  </Text>
+                </Box>
+                <Box bgColor="teal" p={4} borderRadius="xl">
+                  <Text fontWeight="bold" fontSize="20px">
+                    32
+                  </Text>
+                </Box>
+                <Box bgColor="teal" p={4} borderRadius="xl">
+                  <Text fontWeight="bold" fontSize="20px">
+                    43
+                  </Text>
+                </Box>
+                <Box bgColor="teal" p={4} borderRadius="xl">
+                  <Text fontWeight="bold" fontSize="20px">
+                    21
+                  </Text>
+                </Box>
+              </Flex>
+            </Flex>
+            <Flex
+              justifyContent="center"
+              alignItems="center"
+              flexDir="column"
+              mt={4}
+              w="100%"
+            >
+              <Progress
+                value={80}
+                colorScheme="teal"
+                w="75%"
+                borderRadius="md"
+              />
+              <Flex justifyContent="space-between" w="75%" mt={2}>
+                <Text fontSize="14px" color="white" fontWeight="bold">
+                  0%
+                </Text>
+                <Text fontSize="14px" color="white" fontWeight="bold">
+                  100%
+                </Text>
+              </Flex>
+            </Flex>
+            <Flex>
+              <InputGroup w={60}>
+                <Input
+                  placeholder="티켓 수"
+                  variant="filled"
+                  bgColor="gray.700"
+                  _hover={{ bgColor: "gray.600" }}
+                  _placeholder={{ color: "gray.400" }}
+                  _focus={{ bgColor: "gray.600", borderColor: "teal" }}
+                  color="white"
+                />
+              </InputGroup>
+              <Button colorScheme="teal">구매</Button>
+            </Flex>
+          </Flex>
+        </Flex>
+        <Grid
+          templateColumns="repeat(2, 1fr)"
+          gap={8}
+          justifyContent="center"
+          alignItems="center"
+          h="40vh"
+        >
+          <GridItem
+            h="full"
+            border="3px solid"
+            borderColor="teal"
+            borderRadius="lg"
+          >
+            <Text fontWeight="bold" fontSize="18px" p={2}>
+              출시 가격
+            </Text>
+            <Divider mb={4} borderColor="gray.600" />
+            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+              0.01 USDC
+            </Text>
+          </GridItem>
+          <GridItem
+            h="full"
+            border="3px solid"
+            borderColor="teal"
+            borderRadius="lg"
+          >
+            <Text fontWeight="bold" fontSize="18px" p={2}>
+              총 모금액
+            </Text>
+            <Divider mb={4} borderColor="gray.600" />
+            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+              250,000
+            </Text>
+          </GridItem>
+          <GridItem
+            h="full"
+            border="3px solid"
+            borderColor="teal"
+            borderRadius="lg"
+          >
+            <Text fontWeight="bold" fontSize="18px" p={2}>
+              총 발행량
+            </Text>
+            <Divider mb={4} borderColor="gray.600" />
+            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+              25,000,000
+            </Text>
+          </GridItem>
+          <GridItem
+            h="full"
+            border="3px solid"
+            borderColor="teal"
+            borderRadius="lg"
+          >
+            <Text fontWeight="bold" fontSize="18px" p={2}>
+              총 당첨 티켓 수
+            </Text>
+            <Divider mb={4} borderColor="gray.600" />
+            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+              1,000
+            </Text>
+          </GridItem>
+          <GridItem
+            h="full"
+            border="3px solid"
+            borderColor="teal"
+            borderRadius="lg"
+          >
+            <Text fontWeight="bold" fontSize="18px" p={2}>
+              티켓 당 교환 금액
+            </Text>
+            <Divider mb={4} borderColor="gray.600" />
+            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+              250 USDC
+            </Text>
+          </GridItem>
+          <GridItem
+            h="full"
+            border="3px solid"
+            borderColor="teal"
+            borderRadius="lg"
+          >
+            <Text fontWeight="bold" fontSize="18px" p={2}>
+              총 참가자 수
+            </Text>
+            <Divider mb={4} borderColor="gray.600" />
+            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+              85,645
+            </Text>
+          </GridItem>
+        </Grid>
+      </Flex>
+    </Flex>
+  );
+};
+
+export default PresaleDetail;

@@ -8,6 +8,7 @@ import MyPage from "./pages/MyPage";
 import TokenDetail from "./pages/TokenDetail";
 import CreateToken from "./pages/CreateToken";
 import Presale from "./pages/Presale";
+import PresaleDetail from "./pages/PresaleDetail";
 
 const App: FC = () => {
   return (
@@ -21,6 +22,7 @@ const App: FC = () => {
           <Route path="/my-page" element={<MyPage />} />
           <Route path="/token/:contractAddress" element={<TokenDetail />} />
           <Route path="/presale" element={<Presale />} />
+          <Route path="/presale/:presaleName" element={<PresaleDetail />} />
         </Route>
       </Routes>
     </BrowserRouter>
