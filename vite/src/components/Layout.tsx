@@ -8,10 +8,13 @@ import Sidebar from "./Sidebar";
 export interface OutletContext {
   signer: JsonRpcSigner | null;
   setSigner: Dispatch<SetStateAction<JsonRpcSigner | null>>;
+  presaleList: IPresale[];
+  setPresaleList: Dispatch<SetStateAction<IPresale[]>>;
 }
 
 const Layout: FC = () => {
   const [signer, setSigner] = useState<JsonRpcSigner | null>(null);
+  const [presaleList, setPresaleList] = useState<IPresale[]>([]);
 
   return (
     <Flex minH="100vh" flexDir="column" bgColor="backgroundColor">
@@ -22,6 +25,8 @@ const Layout: FC = () => {
           <Outlet
             context={{
               signer,
+              presaleList,
+              setPresaleList,
             }}
           />
         </Box>

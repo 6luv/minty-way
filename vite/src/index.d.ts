@@ -46,3 +46,35 @@ interface IMyToken {
   total_supply_formatted: string;
   verified_contract: boolean;
 }
+
+interface IProjectInfo {
+  network: string;
+  totalSupply: string;
+  hardCap: string;
+  platformRaise: string;
+  projectValuation: string;
+  initialMarketCap: string;
+}
+
+interface ITicketInfo {
+  launchPrice: string;
+  totalAmount: string;
+  totalIssued: string;
+  totalWinningTickets: string;
+  redemptionAmount: string;
+  totalParticipants: number;
+}
+
+interface IPresale {
+  name: string;
+  description: string;
+  image: string | ArrayBuffer | null | undefined;
+  subscriptionStartTime: string;
+  snapshotStartTime: string;
+  snapshotEndTime: string;
+  lotteryStartTime: string;
+  lotteryEndTime: string;
+  redemptionTime: string;
+  projectInfo: IProjectInfo;
+  ticketInfo: ITicketInfo;
+}

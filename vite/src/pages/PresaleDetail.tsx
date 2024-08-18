@@ -5,11 +5,9 @@ import {
   Flex,
   Grid,
   GridItem,
-  IconButton,
   Image,
   Input,
   InputGroup,
-  InputRightElement,
   Progress,
   Step,
   StepDescription,
@@ -33,17 +31,30 @@ import {
   ExternalWhitepaperButton,
   ExternalXButton,
 } from "../utils/iconButtons";
-
-const steps = [
-  { title: "티켓 구매", description: "2024-08-12" },
-  { title: "스냅샷", description: "2024-08-31" },
-  { title: "Lottery", description: "2024-09-30" },
-  { title: "Redemption", description: "2024-10-11" },
-];
+import { formatDateInKorean } from "../utils/formatDateInKorean";
 
 const PresaleDetail: FC = () => {
   const location = useLocation();
   const presale = location.state;
+
+  const steps = [
+    {
+      title: "구독",
+      date: formatDateInKorean(presale.subscriptionStartTime),
+    },
+    {
+      title: "스냅샷",
+      date: formatDateInKorean(presale.snapshotStartTime),
+    },
+    {
+      title: "추첨",
+      date: formatDateInKorean(presale.lotteryStartTime),
+    },
+    {
+      title: "토큰 분배",
+      date: formatDateInKorean(presale.redemptionTime),
+    },
+  ];
 
   const { activeStep } = useSteps({
     index: 2,
@@ -92,8 +103,16 @@ const PresaleDetail: FC = () => {
                   />
                 </StepIndicator>
                 <Box flexShrink="0">
-                  <StepTitle>{step.title}</StepTitle>
-                  <StepDescription>{step.description}</StepDescription>
+                  <StepTitle>
+                    <Text fontWeight="bold" color="white">
+                      {step.title}
+                    </Text>
+                  </StepTitle>
+                  <StepDescription>
+                    <Text fontWeight="bold" color="white" fontSize="12px">
+                      {step.date}
+                    </Text>
+                  </StepDescription>
                 </Box>
                 <StepSeparator />
               </Step>
@@ -144,9 +163,7 @@ const PresaleDetail: FC = () => {
               </Flex>
             </Flex>
             <Text w="full" fontWeight="bold" fontSize="20px">
-              로렘 입숨 돌로르 시트 아멧, 컨센터 아디핀시스 엘리트. 비바무스
-              라키니아 오디오 비타에 베스틸룸. 섭텐디세 포텐티. 우트 아이드
-              렉투스 아 리굴라 다푸비스 볼루파트. 인테거 논 주스토 오르시.
+              {presale.description}
             </Text>
           </Flex>
           <Divider my={4} borderColor="gray.600" />
@@ -170,7 +187,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                Ethereum
+                {presale.projectInfo.network}
               </Text>
             </GridItem>
             <GridItem
@@ -184,7 +201,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                1,000,000,000
+                {presale.projectInfo.totalSupply}
               </Text>
             </GridItem>
             <GridItem
@@ -198,7 +215,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                $750,000
+                ${presale.projectInfo.hardCap}
               </Text>
             </GridItem>
             <GridItem
@@ -212,7 +229,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                $250,000
+                ${presale.projectInfo.platformRaise}
               </Text>
             </GridItem>
             <GridItem
@@ -226,7 +243,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                $10,000,000
+                ${presale.projectInfo.projectValuation}
               </Text>
             </GridItem>
             <GridItem
@@ -240,7 +257,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                $709,500
+                ${presale.projectInfo.initialMarketCap}
               </Text>
             </GridItem>
           </Grid>
@@ -353,7 +370,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              0.01 USDC
+              {presale.ticketInfo.launchPrice} USDC
             </Text>
           </GridItem>
           <GridItem
@@ -367,7 +384,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              250,000
+              {presale.ticketInfo.totalAmount}
             </Text>
           </GridItem>
           <GridItem
@@ -381,7 +398,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              25,000,000
+              {presale.ticketInfo.totalIssued}
             </Text>
           </GridItem>
           <GridItem
@@ -395,7 +412,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              1,000
+              {presale.ticketInfo.totalWinningTickets}
             </Text>
           </GridItem>
           <GridItem
@@ -409,7 +426,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              250 USDC
+              {presale.ticketInfo.redemptionAmount} USDC
             </Text>
           </GridItem>
           <GridItem
@@ -423,7 +440,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              85,645
+              {presale.ticketInfo.totalParticipants}
             </Text>
           </GridItem>
         </Grid>

@@ -9,51 +9,15 @@ import {
 } from "@chakra-ui/react";
 import { FC } from "react";
 import Search from "../components/Search";
-import { useNavigate } from "react-router-dom";
-
-const presaleInfo = [
-  {
-    name: "presale_1",
-    start: "2024-08-16",
-    end: "2024-09-01",
-    image: "/presale/1.png",
-  },
-  {
-    name: "presale_2",
-    start: "2024-08-20",
-    end: "2024-09-05",
-    image: "/presale/2.png",
-  },
-  {
-    name: "presale_3",
-    start: "2024-08-14",
-    end: "2024-09-12",
-    image: "/presale/3.png",
-  },
-  {
-    name: "presale_4",
-    start: "2024-08-16",
-    end: "2024-09-01",
-    image: "/presale/1.png",
-  },
-  {
-    name: "presale_5",
-    start: "2024-08-20",
-    end: "2024-09-05",
-    image: "/presale/2.png",
-  },
-  {
-    name: "presale_6",
-    start: "2024-08-14",
-    end: "2024-09-12",
-    image: "/presale/3.png",
-  },
-];
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { OutletContext } from "../components/Layout";
+import { formatDateInKorean } from "../utils/formatDateInKorean";
 
 const Presale: FC = () => {
+  const { presaleList } = useOutletContext<OutletContext>();
   const navigator = useNavigate();
 
-  const handlePresaleClick = (presale: any) => {
+  const handlePresaleClick = (presale: IPresale) => {
     navigator(`/presale/${presale.name}`, { state: presale });
   };
 
@@ -95,7 +59,7 @@ const Presale: FC = () => {
           alignItems="center"
           className="styled-scrollbar"
         >
-          {presaleInfo.map((v, i) => (
+          {presaleList.map((v, i) => (
             <GridItem key={i} w="100%" h="auto">
               <Flex
                 flexDir="column"
@@ -110,7 +74,7 @@ const Presale: FC = () => {
                 _hover={{ bgColor: "gray.800", borderColor: "teal" }}
               >
                 <Image
-                  src={v.image}
+                  src={typeof v.image === "string" ? v.image : undefined}
                   alt={v.name}
                   w="full"
                   h="200px"
@@ -126,7 +90,7 @@ const Presale: FC = () => {
                     시작 시간
                   </Text>
                   <Text fontWeight="bold" fontSize="18px">
-                    {v.start}
+                    {formatDateInKorean(v.subscriptionStartTime)}
                   </Text>
                 </Flex>
                 <Flex justifyContent="space-between" w="100%" mt={2}>
@@ -134,7 +98,7 @@ const Presale: FC = () => {
                     종료 시간
                   </Text>
                   <Text fontWeight="bold" fontSize="18px">
-                    {v.end}
+                    {formatDateInKorean(v.redemptionTime)}
                   </Text>
                 </Flex>
               </Flex>
