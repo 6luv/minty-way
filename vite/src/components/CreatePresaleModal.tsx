@@ -80,6 +80,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const handleSubscriptionStartTimeChange = (date: string) => {
     setSubscriptionStartTime(date);
+    setSnapshotStartTime(date);
     setSubscriptionStartTimePickerOpen(false);
   };
 
@@ -89,6 +90,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const handleSnapshotStartTimeChange = (date: string) => {
     setSnapshotStartTime(date);
+    setSnapshotEndTime(date);
     setSnapshotStartTimePickerOpen(false);
   };
 
@@ -98,6 +100,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const handleSnapshotEndTimeChange = (date: string) => {
     setSnapshotEndTime(date);
+    setLotteryStartTime(date);
     setSnapshotEndTimePickerOpen(false);
   };
 
@@ -107,6 +110,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const handleLotteryStartTimeChange = (date: string) => {
     setLotteryStartTime(date);
+    setLotteryEndTime(date);
     setLotteryStartTimePickerOpen(false);
   };
 
@@ -116,6 +120,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const handleLotteryEndTimeChange = (date: string) => {
     setLotteryEndTime(date);
+    setRedemptionTime(date);
     setLotteryEndTimePickerOpen(false);
   };
 
@@ -312,6 +317,8 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
               pickerOpen={subscriptionStartTimePickerOpen}
               onClickPicker={handleSubscriptionStartTimeClick}
               onClosePicker={() => setSubscriptionStartTimePickerOpen(false)}
+              minDate={new Date()}
+              minTime={new Date()}
             />
             <DatePickerInput
               label="스냅샷 시작 시간"
@@ -320,6 +327,8 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
               pickerOpen={snapshotStartTimePickerOpen}
               onClickPicker={handleSnapshotStartTimeClick}
               onClosePicker={() => setSnapshotStartTimePickerOpen(false)}
+              minDate={new Date(subscriptionStartTime)}
+              minTime={new Date(subscriptionStartTime)}
             />
             <DatePickerInput
               label="스냅샷 종료 시간"
@@ -328,6 +337,8 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
               pickerOpen={snapshotEndTimePickerOpen}
               onClickPicker={handleSnapshotEndTimeClick}
               onClosePicker={() => setSnapshotEndTimePickerOpen(false)}
+              minDate={new Date(snapshotStartTime)}
+              minTime={new Date(snapshotStartTime)}
             />
           </Flex>
           <Flex justifyContent="center" gap={2}>
@@ -338,6 +349,8 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
               pickerOpen={lotteryStartTimePickerOpen}
               onClickPicker={handleLotteryStartTimeClick}
               onClosePicker={() => setLotteryStartTimePickerOpen(false)}
+              minDate={new Date(snapshotEndTime)}
+              minTime={new Date(snapshotEndTime)}
             />
             <DatePickerInput
               label="추첨 종료 시간"
@@ -346,6 +359,8 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
               pickerOpen={lotteryEndTimePickerOpen}
               onClickPicker={handleLotteryEndTimeClick}
               onClosePicker={() => setLotteryEndTimePickerOpen(false)}
+              minDate={new Date(lotteryStartTime)}
+              minTime={new Date(lotteryStartTime)}
             />
             <DatePickerInput
               label="토큰 분배 시간"
@@ -354,6 +369,8 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
               pickerOpen={redemptionTimePickerOpen}
               onClickPicker={handleRedemptionTimeClick}
               onClosePicker={() => setRedemptionTimePickerOpen(false)}
+              minDate={new Date(lotteryEndTime)}
+              minTime={new Date(lotteryEndTime)}
             />
           </Flex>
           <Flex justifyContent="center" gap={2}>

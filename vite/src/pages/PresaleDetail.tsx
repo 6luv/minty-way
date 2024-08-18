@@ -21,7 +21,7 @@ import {
   Text,
   useSteps,
 } from "@chakra-ui/react";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   ExternalDiscordButton,
@@ -36,6 +36,7 @@ import { formatDateInKorean } from "../utils/formatDateInKorean";
 const PresaleDetail: FC = () => {
   const location = useLocation();
   const presale = location.state;
+  const [step, setStep] = useState<number>(0);
 
   const steps = [
     {
@@ -57,9 +58,95 @@ const PresaleDetail: FC = () => {
   ];
 
   const { activeStep } = useSteps({
-    index: 2,
+    index: step,
     count: steps.length,
   });
+
+  const [timeLeft, setTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+  const [currentPhase, setCurrentPhase] = useState("subscription"); // 현재 단계 (구독, 스냅샷, 추첨)
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const now = new Date();
+
+      const subscriptionStartTime = new Date(presale.subscriptionStartTime);
+      const snapshotEndTime = new Date(presale.snapshotEndTime);
+      const lotteryStartTime = new Date(presale.lotteryStartTime);
+      const lotteryEndTime = new Date(presale.lotteryEndTime);
+      const redemptionTime = new Date(presale.redemptionTime);
+
+      let targetDate;
+
+      if (now < subscriptionStartTime) {
+        targetDate = subscriptionStartTime;
+        setCurrentPhase("subscription");
+      } else if (now >= subscriptionStartTime && now < snapshotEndTime) {
+        targetDate = snapshotEndTime;
+        setCurrentPhase("snapshot");
+        setStep(1);
+      } else if (now >= snapshotEndTime && now < lotteryStartTime) {
+        targetDate = lotteryStartTime;
+        setCurrentPhase("lottery");
+        setStep(2);
+      } else if (now >= lotteryStartTime && now < lotteryEndTime) {
+        targetDate = lotteryEndTime;
+        setCurrentPhase("lotteryIng");
+      } else if (now >= lotteryEndTime && now < redemptionTime) {
+        targetDate = redemptionTime;
+        setCurrentPhase("redemption");
+        setStep(3);
+      } else {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        return;
+      }
+
+      const difference = targetDate.getTime() - now.getTime();
+
+      if (difference > 0) {
+        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((difference / (1000 * 60)) % 60);
+        const seconds = Math.floor((difference / 1000) % 60);
+
+        setTimeLeft({ days, hours, minutes, seconds });
+      } else {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+      }
+    };
+
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    return () => clearInterval(timer);
+  }, [
+    presale.subscriptionStartTime,
+    presale.snapshotEndTime,
+    presale.lotteryStartTime,
+    presale.lotteryEndTime,
+    presale.redemptionTime,
+  ]);
+
+  const getPhaseText = () => {
+    switch (currentPhase) {
+      case "subscription":
+        return "구독 시작 전";
+      case "snapshot":
+        return "마지막 스냅샷";
+      case "lottery":
+        return "추첨 시작 전";
+      case "lotteryIng":
+        return "추첨 진행중";
+      case "redemption":
+        return "토큰 분배 전";
+      default:
+        setStep(4);
+        return "프리세일이 종료되었습니다.";
+    }
+  };
 
   return (
     <Flex
@@ -201,7 +288,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                {presale.projectInfo.totalSupply}
+                {Number(presale.projectInfo.totalSupply).toLocaleString()}
               </Text>
             </GridItem>
             <GridItem
@@ -215,7 +302,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                ${presale.projectInfo.hardCap}
+                ${Number(presale.projectInfo.hardCap).toLocaleString()}
               </Text>
             </GridItem>
             <GridItem
@@ -229,7 +316,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                ${presale.projectInfo.platformRaise}
+                ${Number(presale.projectInfo.platformRaise).toLocaleString()}
               </Text>
             </GridItem>
             <GridItem
@@ -243,7 +330,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                ${presale.projectInfo.projectValuation}
+                ${Number(presale.projectInfo.projectValuation).toLocaleString()}
               </Text>
             </GridItem>
             <GridItem
@@ -257,7 +344,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                ${presale.projectInfo.initialMarketCap}
+                ${Number(presale.projectInfo.initialMarketCap).toLocaleString()}
               </Text>
             </GridItem>
           </Grid>
@@ -289,27 +376,27 @@ const PresaleDetail: FC = () => {
           >
             <Flex flexDir="column" alignItems="center">
               <Text fontSize="28px" fontWeight="bold" mt={4}>
-                진행중
+                {getPhaseText()}
               </Text>
               <Flex justifyContent="center" gap={4} mt={4}>
-                <Box bgColor="teal" p={4} borderRadius="xl">
-                  <Text fontWeight="bold" fontSize="20px">
-                    01
+                <Box bgColor="teal" p={4} borderRadius="xl" w={16} h={16}>
+                  <Text fontWeight="bold" fontSize="24px" textAlign="center">
+                    {timeLeft.days}
                   </Text>
                 </Box>
-                <Box bgColor="teal" p={4} borderRadius="xl">
-                  <Text fontWeight="bold" fontSize="20px">
-                    32
+                <Box bgColor="teal" p={4} borderRadius="xl" w={16} h={16}>
+                  <Text fontWeight="bold" fontSize="24px" textAlign="center">
+                    {timeLeft.hours}
                   </Text>
                 </Box>
-                <Box bgColor="teal" p={4} borderRadius="xl">
-                  <Text fontWeight="bold" fontSize="20px">
-                    43
+                <Box bgColor="teal" p={4} borderRadius="xl" w={16} h={16}>
+                  <Text fontWeight="bold" fontSize="24px" textAlign="center">
+                    {timeLeft.minutes}
                   </Text>
                 </Box>
-                <Box bgColor="teal" p={4} borderRadius="xl">
-                  <Text fontWeight="bold" fontSize="20px">
-                    21
+                <Box bgColor="teal" p={4} borderRadius="xl" w={16} h={16}>
+                  <Text fontWeight="bold" fontSize="24px" textAlign="center">
+                    {timeLeft.seconds}
                   </Text>
                 </Box>
               </Flex>
@@ -365,12 +452,17 @@ const PresaleDetail: FC = () => {
             borderColor="teal"
             borderRadius="lg"
           >
-            <Text fontWeight="bold" fontSize="18px" p={2}>
-              출시 가격
-            </Text>
+            <Flex justifyContent="space-between" alignItems="center">
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                출시 가격
+              </Text>
+              <Text fontWeight="bold" fontSize="18px" color="gray.500" p={2}>
+                USDC
+              </Text>
+            </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {presale.ticketInfo.launchPrice} USDC
+              {Number(presale.ticketInfo.launchPrice).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -384,7 +476,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {presale.ticketInfo.totalAmount}
+              {Number(presale.ticketInfo.totalAmount).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -398,7 +490,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {presale.ticketInfo.totalIssued}
+              {Number(presale.ticketInfo.totalIssued).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -412,7 +504,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {presale.ticketInfo.totalWinningTickets}
+              {Number(presale.ticketInfo.totalWinningTickets).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -421,12 +513,17 @@ const PresaleDetail: FC = () => {
             borderColor="teal"
             borderRadius="lg"
           >
-            <Text fontWeight="bold" fontSize="18px" p={2}>
-              티켓 당 교환 금액
-            </Text>
+            <Flex justifyContent="space-between" alignItems="center">
+              <Text fontWeight="bold" fontSize="16px" p={2}>
+                티켓 당 교환 금액
+              </Text>
+              <Text fontWeight="bold" fontSize="18px" color="gray.500" p={2}>
+                USDC
+              </Text>
+            </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {presale.ticketInfo.redemptionAmount} USDC
+              {Number(presale.ticketInfo.redemptionAmount).toLocaleString()}{" "}
             </Text>
           </GridItem>
           <GridItem

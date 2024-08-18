@@ -10,6 +10,8 @@ interface DatePickerInputProps {
   pickerOpen: boolean;
   onClickPicker: () => void;
   onClosePicker: () => void;
+  minDate: Date;
+  minTime: Date;
 }
 
 const DatePickerInput: FC<DatePickerInputProps> = ({
@@ -19,6 +21,8 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
   pickerOpen,
   onClickPicker,
   onClosePicker,
+  minDate,
+  minTime,
 }) => {
   return (
     <Flex flexDir="column" color="white" p={4} w="41%">
@@ -46,7 +50,8 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
           }}
           dateFormat="yyyy년 MM월 dd일 hh:mm aa"
           shouldCloseOnSelect
-          minDate={new Date()}
+          minDate={minDate}
+          minTime={minTime}
           timeInputLabel="시간"
           showTimeInput
           open={pickerOpen}
