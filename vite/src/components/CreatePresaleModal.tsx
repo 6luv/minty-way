@@ -63,15 +63,16 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     useState<boolean>(false);
 
   const [description, setDescription] = useState<string>("");
-  const [hardCap, setHardCap] = useState<string>("");
-  const [platformRaise, setPlatformRaise] = useState<string>("");
-  const [projectValuation, setProjectValuation] = useState<string>("");
-  const [initialMarketCap, setInitialMarketCap] = useState<string>("");
-  const [launchPrice, setLaunchPrice] = useState<string>("");
-  const [totalAmount, setTotalAmount] = useState<string>("");
-  const [totalIssued, setTotalIssued] = useState<string>("");
-  const [totalWinningTickets, setTotalWinningTickets] = useState<string>("");
-  const [redemptionAmount, setRedemptionAmount] = useState<string>("");
+  const [hardCap, setHardCap] = useState<number>(0);
+  const [platformRaise, setPlatformRaise] = useState<number>(0);
+  const [projectValuation, setProjectValuation] = useState<number>(0);
+  const [initialMarketCap, setInitialMarketCap] = useState<number>(0);
+
+  const [launchPrice, setLaunchPrice] = useState<number>(0);
+  const [totalAmount, setTotalAmount] = useState<number>(0);
+  const [totalIssued, setTotalIssued] = useState<number>(0);
+  const [totalWinningTickets, setTotalWinningTickets] = useState<number>(0);
+  const [redemptionAmount, setRedemptionAmount] = useState<number>(0);
   const [totalParticipants, setTotalParticipants] = useState<number>(0);
 
   const handleSubscriptionStartTimeClick = () => {
@@ -153,6 +154,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const onClickCreatePresale = () => {
     const newPresale: IPresale = {
+      tokenAddress: token.token_address,
       name: token.name,
       description,
       image: selectedImage,
@@ -436,8 +438,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="하드캡"
-                value={hardCap}
-                onChange={(e) => setHardCap(e.target.value)}
+                onChange={(e) => setHardCap(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -458,8 +459,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="플랫폼 모집 금액"
-                value={platformRaise}
-                onChange={(e) => setPlatformRaise(e.target.value)}
+                onChange={(e) => setPlatformRaise(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -484,8 +484,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="프로젝트 평가액"
-                value={projectValuation}
-                onChange={(e) => setProjectValuation(e.target.value)}
+                onChange={(e) => setProjectValuation(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -510,8 +509,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="초기 시가총액"
-                value={initialMarketCap}
-                onChange={(e) => setInitialMarketCap(e.target.value)}
+                onChange={(e) => setInitialMarketCap(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -532,8 +530,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="출시 가격"
-                value={launchPrice}
-                onChange={(e) => setLaunchPrice(e.target.value)}
+                onChange={(e) => setLaunchPrice(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -558,8 +555,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="총 모금액"
-                value={totalAmount}
-                onChange={(e) => setTotalAmount(e.target.value)}
+                onChange={(e) => setTotalAmount(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -584,8 +580,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="발행량"
-                value={totalIssued}
-                onChange={(e) => setTotalIssued(e.target.value)}
+                onChange={(e) => setTotalIssued(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -606,8 +601,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="총 당첨 티켓 수"
-                value={totalWinningTickets}
-                onChange={(e) => setTotalWinningTickets(e.target.value)}
+                onChange={(e) => setTotalWinningTickets(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -632,8 +626,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="티켓 당 교환 금액"
-                value={redemptionAmount}
-                onChange={(e) => setRedemptionAmount(e.target.value)}
+                onChange={(e) => setRedemptionAmount(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",

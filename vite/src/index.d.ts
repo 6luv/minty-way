@@ -33,7 +33,7 @@ interface ITemplate {
 }
 
 interface IMyToken {
-  balance: string;
+  balance: number;
   decimals: number;
   logo: string;
   name: string;
@@ -42,30 +42,31 @@ interface IMyToken {
   symbol: string;
   thumbnail: string;
   token_address: string;
-  total_supply: string;
+  total_supply: number;
   total_supply_formatted: string;
   verified_contract: boolean;
 }
 
 interface IProjectInfo {
   network: string;
-  totalSupply: string;
-  hardCap: string;
-  platformRaise: string;
-  projectValuation: string;
-  initialMarketCap: string;
+  totalSupply: number;
+  hardCap: number;
+  platformRaise: number;
+  projectValuation: number;
+  initialMarketCap: number;
 }
 
 interface ITicketInfo {
-  launchPrice: string;
-  totalAmount: string;
-  totalIssued: string;
-  totalWinningTickets: string;
-  redemptionAmount: string;
+  launchPrice: number;
+  totalAmount: number;
+  totalIssued: number;
+  totalWinningTickets: number;
+  redemptionAmount: number;
   totalParticipants: number;
 }
 
 interface IPresale {
+  tokenAddress: string;
   name: string;
   description: string;
   image: string | ArrayBuffer | null | undefined;

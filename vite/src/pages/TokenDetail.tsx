@@ -9,8 +9,8 @@ import {
   Text,
   useDisclosure,
 } from "@chakra-ui/react";
-import { FC } from "react";
-import { useLocation, useOutlet, useOutletContext } from "react-router-dom";
+import { FC, useEffect, useState } from "react";
+import { useLocation, useOutletContext } from "react-router-dom";
 import { TbCircleX, TbCircleCheck } from "react-icons/tb";
 import {
   CopyAddressButton,
@@ -33,8 +33,9 @@ const TokenDetail: FC = () => {
   const location = useLocation();
   const token = location.state;
   const { showToast } = useToastNotification();
-  const { presaleList, setPresaleList } = useOutletContext<OutletContext>();
+  const { presaleList } = useOutletContext<OutletContext>();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -45,7 +46,16 @@ const TokenDetail: FC = () => {
     );
   };
 
-  const isTokenInPresale = presaleList.includes(token.token_address);
+  useEffect(() => {
+    setHasTokenAddress(
+      presaleList.some(
+        (presale) => presale.tokenAddress === token.token_address
+      )
+    );
+    console.log(presaleList);
+  }, [presaleList]);
+
+  useEffect(() => console.log(hasTokenAddress), [hasTokenAddress]);
 
   return (
     <>
@@ -273,7 +283,7 @@ const TokenDetail: FC = () => {
               justifyContent="center"
               alignItems="center"
             >
-              {isTokenInPresale ? (
+              {hasTokenAddress ? (
                 <>
                   <Flex flexDir="column" alignItems="center">
                     <Text fontSize="28px" fontWeight="bold" mt={4}>

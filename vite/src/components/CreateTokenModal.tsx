@@ -27,8 +27,8 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   onClose,
   templateIndex,
 }) => {
-  const [initialSupply, setInitialSupply] = useState<number | "">("");
-  const [totalSupply, setTotalSupply] = useState<number | "">("");
+  const [initialSupply, setInitialSupply] = useState<number | "">(0);
+  const [totalSupply, setTotalSupply] = useState<number | "">(0);
   const { signer } = useOutletContext<OutletContext>();
   const [tokenOwner, setTokenOwner] = useState<string | undefined>(
     signer?.address
@@ -45,8 +45,8 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   }, [signer]);
 
   const handleClose = () => {
-    setInitialSupply("");
-    setTotalSupply("");
+    setInitialSupply(0);
+    setTotalSupply(0);
     onClose();
     setTokenOwner(signer?.address);
   };
@@ -130,7 +130,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   placeholder="토큰 초기 발행량"
                   h="50px"
                   color="white"
-                  value={initialSupply}
                   onChange={(e) => {
                     const value = Number(e.target.value) || "";
                     setInitialSupply(value);
@@ -162,7 +161,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   placeholder="총 토큰 발행량"
                   h="50px"
                   color="white"
-                  value={totalSupply}
+                  value={totalSupply === 0 ? "" : totalSupply}
                   onChange={(e) => {
                     if (templateIndex !== 0) {
                       setTotalSupply(Number(e.target.value) || "");
