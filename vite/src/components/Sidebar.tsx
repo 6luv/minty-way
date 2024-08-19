@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 
 const Sidebar = () => {
   const linkItems = [
-    { name: "토큰 생성", path: "/" },
+    { name: "토큰 생성", path: "/createToken" },
     { name: "토큰 관리", path: "/permissions" },
     { name: "다중 전송", path: "/multi" },
-    { name: "프리세일", path: "/" },
+    { name: "프리세일", path: "/presale" },
   ];
 
   return (
@@ -14,7 +14,7 @@ const Sidebar = () => {
       w="60"
       pos="fixed"
       h="full"
-      bg="gray.800"
+      bgColor="backgroundColor"
       color="white"
       p={4}
       borderRightColor="white"
@@ -28,7 +28,7 @@ const Sidebar = () => {
           p={4}
           mb={2}
           borderRadius="md"
-          _hover={{ bg: "gray.900" }}
+          _hover={{ bg: "hoverColor" }}
           key={link.name}
           justify="center"
         >

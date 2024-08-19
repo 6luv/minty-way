@@ -10,111 +10,22 @@ import {
   Tr,
   Th,
   Td,
-  useToast,
   Menu,
   MenuButton,
   MenuList,
   MenuItem,
-  IconButton,
   Image,
-  Link,
-  InputGroup,
-  Input,
-  InputRightElement,
   Divider,
 } from "@chakra-ui/react";
-import { FaCopy, FaCaretDown, FaExternalLinkAlt } from "react-icons/fa";
-import { SearchIcon } from "@chakra-ui/icons";
+import { TbCaretDownFilled } from "react-icons/tb";
+import Search from "../components/Search";
+import { truncateAddress } from "../utils/formatting";
+import useToastNotification from "../hooks/useToastNotification";
+import dummyData from "../data/dummyData.json";
+import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 
 const Permissions: React.FC = () => {
-  const toast = useToast();
-
-  const dummyData = [
-    {
-      tokenName: "Compound",
-      contractAddress: "0xc00e94cb662c3520282e6f5717214004a7f26888",
-      permissions: { mint: true, freeze: false, owner: true },
-      imageUrl: "./coins/compound.png",
-      link: "https://etherscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888",
-    },
-    {
-      tokenName: "Curve",
-      contractAddress: "0xD533a949740bb3306d119CC777fa900bA034cd52",
-      permissions: { mint: false, freeze: false, owner: false },
-      imageUrl: "./coins/curve.png",
-      link: "https://etherscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52",
-    },
-    {
-      tokenName: "LidoFinance",
-      contractAddress: "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-      permissions: { mint: false, freeze: true, owner: true },
-      imageUrl: "./coins/ldo.png",
-      link: "https://etherscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-    },
-    {
-      tokenName: "Neiro Ethereum",
-      contractAddress: "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-      permissions: { mint: true, freeze: true, owner: true },
-      imageUrl: "./coins/Neiro.png",
-      link: "https://etherscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-    },
-    {
-      tokenName: "Compound",
-      contractAddress: "0xc00e94cb662c3520282e6f5717214004a7f26888",
-      permissions: { mint: true, freeze: false, owner: true },
-      imageUrl: "./coins/compound.png",
-      link: "https://etherscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888",
-    },
-    {
-      tokenName: "Curve",
-      contractAddress: "0xD533a949740bb3306d119CC777fa900bA034cd52",
-      permissions: { mint: false, freeze: false, owner: false },
-      imageUrl: "./coins/curve.png",
-      link: "https://etherscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52",
-    },
-    {
-      tokenName: "LidoFinance",
-      contractAddress: "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-      permissions: { mint: false, freeze: true, owner: true },
-      imageUrl: "./coins/ldo.png",
-      link: "https://etherscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-    },
-    {
-      tokenName: "Neiro Ethereum",
-      contractAddress: "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-      permissions: { mint: true, freeze: true, owner: true },
-      imageUrl: "./coins/Neiro.png",
-      link: "https://etherscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-    },
-    {
-      tokenName: "Compound",
-      contractAddress: "0xc00e94cb662c3520282e6f5717214004a7f26888",
-      permissions: { mint: true, freeze: false, owner: true },
-      imageUrl: "./coins/compound.png",
-      link: "https://etherscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888",
-    },
-    {
-      tokenName: "Curve",
-      contractAddress: "0xD533a949740bb3306d119CC777fa900bA034cd52",
-      permissions: { mint: false, freeze: false, owner: false },
-      imageUrl: "./coins/curve.png",
-      link: "https://etherscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52",
-    },
-    {
-      tokenName: "LidoFinance",
-      contractAddress: "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-      permissions: { mint: false, freeze: true, owner: true },
-      imageUrl: "./coins/ldo.png",
-      link: "https://etherscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32",
-    },
-    {
-      tokenName: "Neiro Ethereum",
-      contractAddress: "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-      permissions: { mint: true, freeze: true, owner: true },
-      imageUrl: "./coins/Neiro.png",
-      link: "https://etherscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
-    },
-  ];
+  const { showToast } = useToastNotification();
 
   const handleMintAction = (action: string, tokenName: string) => {
     console.log(`${action} mint for ${tokenName}`);
@@ -130,98 +41,68 @@ const Permissions: React.FC = () => {
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
-    toast({
-      title: "주소 복사됨",
-      description: "컨트랙트 주소가 클립보드에 복사되었습니다.",
-      status: "success",
-      duration: 1000,
-      isClosable: true,
-      position: "top-right",
-    });
-  };
-
-  const truncateAddress = (address: string) => {
-    return `${address.slice(0, 5)}...${address.slice(-4)}`;
+    showToast(
+      "주소 복사됨",
+      "컨트랙트 주소가 클립보드에 복사되었습니다.",
+      "success"
+    );
   };
 
   return (
     <Flex
       w="100%"
-      maxHeight="100vh"
-      mt="100px"
+      h="85vh"
+      p={4}
+      my={8}
+      mt={12}
+      maxH="100vh"
       flexDir="column"
       justifyContent="flex-start"
       alignItems="center"
-      bgColor="gray.900"
+      bgColor="backgroundColor"
       color="white"
-      p={6}
     >
       <Box
-        w="70%"
+        w="80%"
+        h="85vh"
         p={6}
         borderRadius="lg"
-        bg="gray.800"
+        bg="boxColor"
         boxShadow="lg"
-        border={"2px solid"}
-        borderColor={"teal.900"} // 20240813
+        border="3px solid"
+        borderColor="teal"
       >
         <Flex justifyContent="space-between" alignItems="center" mb={6}>
           <Text fontSize="2xl" fontWeight="bold">
             토큰 권한 관리
           </Text>
-          <InputGroup w="300px">
-            <Input
-              placeholder="토큰 검색"
-              variant="filled"
-              bgColor="gray.700"
-              _hover={{ bgColor: "teal.400" }}
-              _placeholder={{ color: "gray.400" }}
-              _focus={{ bgColor: "gray.600" }}
-              color="gray.400"
-            />
-            <InputRightElement>
-              <IconButton
-                aria-label="Search"
-                icon={<SearchIcon />}
-                variant="ghost"
-                colorScheme="teal"
-              />
-            </InputRightElement>
-          </InputGroup>
+          <Search width="300px" placeholder="토큰 검색" />
         </Flex>
-
         <Divider mb={4} borderColor="gray.600" />
-
-        <Box
-          maxHeight="650px"
-          overflowY="auto"
-          sx={{
-            "&::-webkit-scrollbar": {
-              width: "8px",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              backgroundColor: "teal",
-              borderRadius: "full",
-            },
-          }}
-        >
+        <Box className="styled-scrollbar">
           <Table variant="simple">
             <Thead>
               <Tr>
-                <Th w="25%" fontSize="md" color="gray.400">
+                <Th w="25%" fontSize="md" fontWeight="bold" color="gray.400">
                   토큰 이름
                 </Th>
-                <Th w="35%" fontSize="md" color="gray.400">
+                <Th w="35%" fontSize="md" fontWeight="bold" color="gray.400">
                   컨트랙트 주소
                 </Th>
-                <Th w="40%" textAlign="left" fontSize="md" color="gray.400">
+                <Th
+                  w="40%"
+                  textAlign="left"
+                  fontSize="md"
+                  fontWeight="bold"
+                  color="gray.400"
+                >
                   권한 변경
                 </Th>
               </Tr>
             </Thead>
             <Tbody>
               {dummyData.map((data, index) => (
-                <Tr key={index} _hover={{ bg: "gray.700" }}>
+                <Tr key={index} _hover={{ bg: "hoverColor" }}>
                   <Td>
                     <Flex alignItems="center">
                       <Image
@@ -241,28 +122,21 @@ const Permissions: React.FC = () => {
                     </Flex>
                   </Td>
                   <Td>
-                    <Flex alignItems="center">
-                      <Text mr={2} wordBreak="break-all" color="teal.300">
+                    <Flex alignItems="center" gap={1}>
+                      <Text
+                        mr={2}
+                        wordBreak="break-all"
+                        color="teal.300"
+                        fontWeight="bold"
+                      >
                         {truncateAddress(data.contractAddress)}
                       </Text>
-                      <IconButton
+                      <CopyAddressButton
+                        address={data.contractAddress}
                         size="sm"
-                        colorScheme="teal"
-                        variant="ghost"
-                        aria-label="Copy Address"
-                        icon={<FaCopy />}
-                        onClick={() => handleCopyAddress(data.contractAddress)}
-                        mr={2}
+                        onCopy={handleCopyAddress}
                       />
-                      <Link href={data.link} isExternal>
-                        <IconButton
-                          aria-label="Open Link"
-                          icon={<FaExternalLinkAlt />}
-                          variant="ghost"
-                          size="sm"
-                          colorScheme="teal"
-                        />
-                      </Link>
+                      <ExternalLinkButton href={data.link} size="sm" />
                     </Flex>
                   </Td>
                   <Td textAlign="left">
@@ -272,18 +146,14 @@ const Permissions: React.FC = () => {
                         size="sm"
                         colorScheme="teal"
                         variant="solid"
-                        rightIcon={<FaCaretDown />}
+                        rightIcon={<TbCaretDownFilled />}
                         mr={2}
                         isDisabled={!data.permissions.mint}
                         _hover={{ bg: "teal.600" }}
                       >
                         Mint
                       </MenuButton>
-                      <MenuList
-                        bgColor={"gray.700"}
-                        color="white"
-                        // border={"teal"}
-                      >
+                      <MenuList bgColor={"gray.700"} color="white">
                         <MenuItem
                           bgColor={"gray.700"}
                           _hover={{ bg: "teal.600" }}
@@ -310,7 +180,7 @@ const Permissions: React.FC = () => {
                         size="sm"
                         colorScheme="teal"
                         variant="solid"
-                        rightIcon={<FaCaretDown />}
+                        rightIcon={<TbCaretDownFilled />}
                         mr={2}
                         isDisabled={!data.permissions.freeze}
                         _hover={{ bg: "teal.600" }}
@@ -340,7 +210,7 @@ const Permissions: React.FC = () => {
                         size="sm"
                         colorScheme="teal"
                         variant="solid"
-                        rightIcon={<FaCaretDown />}
+                        rightIcon={<TbCaretDownFilled />}
                         isDisabled={!data.permissions.owner}
                         _hover={{ bg: "teal.600" }}
                       >

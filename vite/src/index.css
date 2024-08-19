@@ -62,3 +62,36 @@
 .slick-next:before {
   color: white;
 }
+
+.styled-scrollbar {
+  max-height: 750px;
+  overflow-y: auto;
+}
+
+.styled-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.styled-scrollbar::-webkit-scrollbar-thumb {
+  background-color: teal;
+  border-radius: 9999px;
+}
+
+.slick-slide {
+  text-align: center;
+}
+
+.datepicker {
+  background-color: #171923;
+  width: fit-content;
+  height: 100%;
+  text-align: left;
+  padding-left: 16px;
+  justify-content: center;
+  align-items: center;
+  font-size: 18px;
+  font-weight: bold;
+  pointer-events: none;
+  outline: none;
+  box-shadow: none;
+}

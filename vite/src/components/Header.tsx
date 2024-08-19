@@ -1,8 +1,10 @@
-import { Button, Flex, Input, Text } from "@chakra-ui/react";
+import { Button, Flex, Text } from "@chakra-ui/react";
 import { Dispatch, FC, SetStateAction, useEffect } from "react";
-import HeaderNav from "./HeaderNav";
+import HeaderMenu from "./HeaderMenu";
 import { JsonRpcSigner, ethers } from "ethers";
 import { TbZoom } from "react-icons/tb";
+import Search from "./Search";
+import { truncateAddress } from "../utils/formatting";
 
 interface HeaderProps {
   signer: JsonRpcSigner | null;
@@ -30,6 +32,8 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
     const localIsLogin = localStorage.getItem("isLogin");
     if (localIsLogin === "true") {
       getSigner();
+    } else {
+      localStorage.removeItem("isLogin");
     }
   }, []);
 
@@ -39,7 +43,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
       top={0}
       left={0}
       w="full"
-      h={16}
+      h="6vh"
       justifyContent="space-between"
       alignItems="center"
       fontWeight="bold"
@@ -55,43 +59,31 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
           textAlign="center"
           alignSelf="center"
           color="white"
+          fontWeight="bold"
         >
           Minty Way
         </Text>
-        <Input
-          bgColor="gray.700"
-          placeholder="검색"
-          size="md"
-          color="white"
-          fontWeight="bold"
-          fontSize="18px"
-          w={360}
-          borderColor="gray.700"
-          _focus={{ bgColor: "gray.600", borderColor: "teal" }}
-        />
+        <Search width="400px" placeholder="검색" />
         <Flex position="absolute" top={2} right={2}>
           <TbZoom color="teal" size="24px" />
         </Flex>
       </Flex>
       <Flex>
         {signer ? (
-          <HeaderNav
-            text={`${signer.address.substring(
-              0,
-              5
-            )}...${signer.address.substring(signer.address.length - 4)}`}
+          <HeaderMenu
+            text={truncateAddress(signer.address)}
             menuItem={["마이페이지", "로그아웃"]}
+            setSigner={setSigner}
           />
         ) : (
           <Button
-            mr={2}
             p={0}
             bgColor="teal"
             w="170px"
             _hover={{ bgColor: "teal.400" }}
             onClick={onClickMetamaskLogin}
           >
-            <Text className="styled-text" color="white">
+            <Text color="white" fontWeight="bold">
               지갑 연결
             </Text>
           </Button>
