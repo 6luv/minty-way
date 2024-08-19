@@ -22,32 +22,36 @@ interface CreatePresaleModalProps {
   isOpen: boolean;
   onClose: () => void;
   token: IMyToken;
+  onPresaleCreated: (presale: IPresale) => void;
 }
 
 const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
   isOpen,
   onClose,
   token,
+  onPresaleCreated,
 }) => {
-  const { presaleList, setPresaleList } = useOutletContext<OutletContext>();
-  const [subscriptionStartTime, setSubscriptionStartTime] = useState<string>(
-    new Date().toDateString()
+  const { presaleList } = useOutletContext<OutletContext>();
+  const [subscriptionStartTime, setSubscriptionStartTime] = useState<number>(
+    Number(new Date())
   );
-  const [snapshotStartTime, setSnapshotStartTime] = useState<string>(
-    new Date().toDateString()
+  const [snapshotStartTime, setSnapshotStartTime] = useState<number>(
+    Number(new Date())
   );
-  const [snapshotEndTime, setSnapshotEndTime] = useState<string>(
-    new Date().toDateString()
+  const [snapshotEndTime, setSnapshotEndTime] = useState<number>(
+    Number(new Date())
   );
-  const [lotteryStartTime, setLotteryStartTime] = useState<string>(
-    new Date().toDateString()
+  const [lotteryStartTime, setLotteryStartTime] = useState<number>(
+    Number(new Date())
   );
-  const [lotteryEndTime, setLotteryEndTime] = useState<string>(
-    new Date().toDateString()
+  const [lotteryEndTime, setLotteryEndTime] = useState<number>(
+    Number(new Date())
   );
-  const [redemptionTime, setRedemptionTime] = useState<string>(
-    new Date().toDateString()
+  const [redemptionTime, setRedemptionTime] = useState<number>(
+    Number(new Date())
   );
+
+  useEffect(() => console.log(subscriptionStartTime), [subscriptionStartTime]);
 
   const [subscriptionStartTimePickerOpen, setSubscriptionStartTimePickerOpen] =
     useState<boolean>(false);
@@ -79,7 +83,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     setSubscriptionStartTimePickerOpen(true);
   };
 
-  const handleSubscriptionStartTimeChange = (date: string) => {
+  const handleSubscriptionStartTimeChange = (date: number) => {
     setSubscriptionStartTime(date);
     setSnapshotStartTime(date);
     setSubscriptionStartTimePickerOpen(false);
@@ -89,7 +93,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     setSnapshotStartTimePickerOpen(true);
   };
 
-  const handleSnapshotStartTimeChange = (date: string) => {
+  const handleSnapshotStartTimeChange = (date: number) => {
     setSnapshotStartTime(date);
     setSnapshotEndTime(date);
     setSnapshotStartTimePickerOpen(false);
@@ -99,7 +103,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     setSnapshotEndTimePickerOpen(true);
   };
 
-  const handleSnapshotEndTimeChange = (date: string) => {
+  const handleSnapshotEndTimeChange = (date: number) => {
     setSnapshotEndTime(date);
     setLotteryStartTime(date);
     setSnapshotEndTimePickerOpen(false);
@@ -109,7 +113,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     setLotteryStartTimePickerOpen(true);
   };
 
-  const handleLotteryStartTimeChange = (date: string) => {
+  const handleLotteryStartTimeChange = (date: number) => {
     setLotteryStartTime(date);
     setLotteryEndTime(date);
     setLotteryStartTimePickerOpen(false);
@@ -119,7 +123,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     setLotteryEndTimePickerOpen(true);
   };
 
-  const handleLotteryEndTimeChange = (date: string) => {
+  const handleLotteryEndTimeChange = (date: number) => {
     setLotteryEndTime(date);
     setRedemptionTime(date);
     setLotteryEndTimePickerOpen(false);
@@ -129,7 +133,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     setRedemptionTimePickerOpen(true);
   };
 
-  const handleRedemptionTimeChange = (date: string) => {
+  const handleRedemptionTimeChange = (date: number) => {
     setRedemptionTime(date);
     setRedemptionTimePickerOpen(false);
   };
@@ -152,7 +156,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     }
   };
 
-  const onClickCreatePresale = () => {
+  const onClickCreatePresale = async () => {
     const newPresale: IPresale = {
       tokenAddress: token.token_address,
       name: token.name,
@@ -181,7 +185,18 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
         totalParticipants,
       },
     };
-    setPresaleList([...presaleList, newPresale]);
+
+    // try {
+    //   const presaleManagerAddress = await deployPresaleContract();
+    //   console.log(
+    //     `Presale Manager deployed at address: ${presaleManagerAddress}`
+    //   );
+    // } catch (error) {
+    //   console.error("Error deploying Presale Manager:", error);
+    // }
+
+    onPresaleCreated(newPresale);
+    // setPresaleList([...presaleList, newPresale]);
     onClose();
   };
 

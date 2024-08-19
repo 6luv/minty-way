@@ -10,11 +10,14 @@ export interface OutletContext {
   setSigner: Dispatch<SetStateAction<JsonRpcSigner | null>>;
   presaleList: IPresale[];
   setPresaleList: Dispatch<SetStateAction<IPresale[]>>;
+  step: number;
+  setStep: Dispatch<SetStateAction<number>>;
 }
 
 const Layout: FC = () => {
   const [signer, setSigner] = useState<JsonRpcSigner | null>(null);
   const [presaleList, setPresaleList] = useState<IPresale[]>([]);
+  const [step, setStep] = useState<number>(0);
 
   return (
     <Flex minH="100vh" flexDir="column" bgColor="backgroundColor">
@@ -27,6 +30,8 @@ const Layout: FC = () => {
               signer,
               presaleList,
               setPresaleList,
+              step,
+              setStep,
             }}
           />
         </Box>

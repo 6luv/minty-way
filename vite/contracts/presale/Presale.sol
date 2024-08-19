@@ -13,12 +13,12 @@ contract Presale {
         address tokenAddress;
         uint launchPrice;
         uint redemptionAmount;
-        string subscriptionStartTime;
-        string snapshotStartTime;
-        string snapshotEndTime;
-        string lotteryStartTime;
-        string lotteryEndTime;
-        string redemptionTime;
+        uint subscriptionStartTime;
+        uint snapshotStartTime;
+        uint snapshotEndTime;
+        uint lotteryStartTime;
+        uint lotteryEndTime;
+        uint redemptionTime;
     }
 
     constructor (
@@ -26,12 +26,12 @@ contract Presale {
         address _tokenAddress, 
         uint _launchPrice, 
         uint _redemptionAmount, 
-        string memory _subscriptionStartTime, 
-        string memory _snapshotStartTime, 
-        string memory _snapshotEndTime, 
-        string memory _lotteryStartTime, 
-        string memory _lotteryEndTime,
-        string memory _redemptionTime) {
+        uint _subscriptionStartTime, 
+        uint _snapshotStartTime, 
+        uint _snapshotEndTime, 
+        uint _lotteryStartTime, 
+        uint _lotteryEndTime,
+        uint _redemptionTime) {
         presaleInfo = PresaleInfo({
             tokenAddress: _tokenAddress, 
             launchPrice: _launchPrice,

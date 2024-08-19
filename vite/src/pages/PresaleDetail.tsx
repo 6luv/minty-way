@@ -8,7 +8,6 @@ import {
   Image,
   Input,
   InputGroup,
-  Progress,
   Step,
   StepDescription,
   StepIcon,
@@ -21,8 +20,8 @@ import {
   Text,
   useSteps,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { FC } from "react";
+import { useLocation, useOutletContext } from "react-router-dom";
 import {
   ExternalDiscordButton,
   ExternalGithubButton,
@@ -31,29 +30,126 @@ import {
   ExternalWhitepaperButton,
   ExternalXButton,
 } from "../utils/iconButtons";
+import PresaleStatus from "../components/PresaleStatus";
+import { usePresaleTimer } from "../hooks/usePresaleTimer";
+import { OutletContext } from "../components/Layout";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
+// import { formatDateInKorean } from "../utils/formatDateInKorean";
 
 const PresaleDetail: FC = () => {
   const location = useLocation();
   const presale = location.state;
-  const [step, setStep] = useState<number>(0);
+  const { step } = useOutletContext<OutletContext>();
+  // const [step, setStep] = useState<number>(0);
 
+  // const [timeLeft, setTimeLeft] = useState({
+  //   days: 0,
+  //   hours: 0,
+  //   minutes: 0,
+  //   seconds: 0,
+  // });
+  // const [currentPhase, setCurrentPhase] = useState("subscription"); // 현재 단계 (구독, 스냅샷, 추첨)
+
+  // useEffect(() => {
+  //   const calculateTimeLeft = () => {
+  //     const now = new Date();
+
+  //     const subscriptionStartTime = new Date(presale.subscriptionStartTime);
+  //     const snapshotEndTime = new Date(presale.snapshotEndTime);
+  //     const lotteryStartTime = new Date(presale.lotteryStartTime);
+  //     const lotteryEndTime = new Date(presale.lotteryEndTime);
+  //     const redemptionTime = new Date(presale.redemptionTime);
+
+  //     let targetDate;
+
+  //     if (now < subscriptionStartTime) {
+  //       targetDate = subscriptionStartTime;
+  //       setCurrentPhase("subscription");
+  //     } else if (now >= subscriptionStartTime && now < snapshotEndTime) {
+  //       targetDate = snapshotEndTime;
+  //       setCurrentPhase("snapshot");
+  //       setStep(1);
+  //     } else if (now >= snapshotEndTime && now < lotteryStartTime) {
+  //       targetDate = lotteryStartTime;
+  //       setCurrentPhase("lottery");
+  //       setStep(2);
+  //     } else if (now >= lotteryStartTime && now < lotteryEndTime) {
+  //       targetDate = lotteryEndTime;
+  //       setCurrentPhase("lotteryIng");
+  //     } else if (now >= lotteryEndTime && now < redemptionTime) {
+  //       targetDate = redemptionTime;
+  //       setCurrentPhase("redemption");
+  //       setStep(3);
+  //     } else {
+  //       setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  //       return;
+  //     }
+
+  //     const difference = targetDate.getTime() - now.getTime();
+
+  //     if (difference > 0) {
+  //       const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+  //       const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+  //       const minutes = Math.floor((difference / (1000 * 60)) % 60);
+  //       const seconds = Math.floor((difference / 1000) % 60);
+
+  //       setTimeLeft({ days, hours, minutes, seconds });
+  //     } else {
+  //       setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  //     }
+  //   };
+
+  //   const timer = setInterval(calculateTimeLeft, 1000);
+
+  //   return () => clearInterval(timer);
+  // }, [
+  //   presale.subscriptionStartTime,
+  //   presale.snapshotEndTime,
+  //   presale.lotteryStartTime,
+  //   presale.lotteryEndTime,
+  //   presale.redemptionTime,
+  // ]);
+
+  // const getPhaseText = () => {
+  //   switch (currentPhase) {
+  //     case "subscription":
+  //       return "구독 시작 전";
+  //     case "snapshot":
+  //       return "마지막 스냅샷";
+  //     case "lottery":
+  //       return "추첨 시작 전";
+  //     case "lotteryIng":
+  //       return "추첨 진행중";
+  //     case "redemption":
+  //       return "토큰 분배 전";
+  //     default:
+  //       setStep(4);
+  //       return "프리세일이 종료되었습니다.";
+  //   }
+  // };
   const steps = [
     {
       title: "구독",
-      date: formatDateInKorean(presale.subscriptionStartTime),
+      StartTime: formatDateInKorean(presale.subscriptionStartTime),
     },
     {
       title: "스냅샷",
-      date: formatDateInKorean(presale.snapshotStartTime),
+      StartTime: formatDateInKorean(presale.snapshotStartTime),
+      EndTime: formatDateInKorean(presale.snapshotEndTime),
+    },
+    {
+      title: "티켓 구매",
+      StartTime: formatDateInKorean(presale.snapshotStartTime),
+      EndTime: formatDateInKorean(presale.lotteryStartTime),
     },
     {
       title: "추첨",
-      date: formatDateInKorean(presale.lotteryStartTime),
+      StartTime: formatDateInKorean(presale.lotteryStartTime),
+      EndTime: formatDateInKorean(presale.lotteryEndTime),
     },
     {
       title: "토큰 분배",
-      date: formatDateInKorean(presale.redemptionTime),
+      StartTime: formatDateInKorean(presale.redemptionTime),
     },
   ];
 
@@ -61,92 +157,6 @@ const PresaleDetail: FC = () => {
     index: step,
     count: steps.length,
   });
-
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  });
-  const [currentPhase, setCurrentPhase] = useState("subscription"); // 현재 단계 (구독, 스냅샷, 추첨)
-
-  useEffect(() => {
-    const calculateTimeLeft = () => {
-      const now = new Date();
-
-      const subscriptionStartTime = new Date(presale.subscriptionStartTime);
-      const snapshotEndTime = new Date(presale.snapshotEndTime);
-      const lotteryStartTime = new Date(presale.lotteryStartTime);
-      const lotteryEndTime = new Date(presale.lotteryEndTime);
-      const redemptionTime = new Date(presale.redemptionTime);
-
-      let targetDate;
-
-      if (now < subscriptionStartTime) {
-        targetDate = subscriptionStartTime;
-        setCurrentPhase("subscription");
-      } else if (now >= subscriptionStartTime && now < snapshotEndTime) {
-        targetDate = snapshotEndTime;
-        setCurrentPhase("snapshot");
-        setStep(1);
-      } else if (now >= snapshotEndTime && now < lotteryStartTime) {
-        targetDate = lotteryStartTime;
-        setCurrentPhase("lottery");
-        setStep(2);
-      } else if (now >= lotteryStartTime && now < lotteryEndTime) {
-        targetDate = lotteryEndTime;
-        setCurrentPhase("lotteryIng");
-      } else if (now >= lotteryEndTime && now < redemptionTime) {
-        targetDate = redemptionTime;
-        setCurrentPhase("redemption");
-        setStep(3);
-      } else {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-        return;
-      }
-
-      const difference = targetDate.getTime() - now.getTime();
-
-      if (difference > 0) {
-        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-        const minutes = Math.floor((difference / (1000 * 60)) % 60);
-        const seconds = Math.floor((difference / 1000) % 60);
-
-        setTimeLeft({ days, hours, minutes, seconds });
-      } else {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-      }
-    };
-
-    const timer = setInterval(calculateTimeLeft, 1000);
-
-    return () => clearInterval(timer);
-  }, [
-    presale.subscriptionStartTime,
-    presale.snapshotEndTime,
-    presale.lotteryStartTime,
-    presale.lotteryEndTime,
-    presale.redemptionTime,
-  ]);
-
-  const getPhaseText = () => {
-    switch (currentPhase) {
-      case "subscription":
-        return "구독 시작 전";
-      case "snapshot":
-        return "마지막 스냅샷";
-      case "lottery":
-        return "추첨 시작 전";
-      case "lotteryIng":
-        return "추첨 진행중";
-      case "redemption":
-        return "토큰 분배 전";
-      default:
-        setStep(4);
-        return "프리세일이 종료되었습니다.";
-    }
-  };
 
   return (
     <Flex
@@ -162,7 +172,7 @@ const PresaleDetail: FC = () => {
       gap={8}
     >
       <Flex
-        w="50%"
+        w="60%"
         h="82vh"
         borderRadius="lg"
         bgColor="boxColor"
@@ -172,7 +182,12 @@ const PresaleDetail: FC = () => {
         flexDir="column"
         position="relative"
       >
-        <Flex flexDir="column" justifyContent="center" alignItems="center">
+        <Flex
+          w="100%"
+          flexDir="column"
+          justifyContent="center"
+          alignItems="center"
+        >
           <Stepper
             size="lg"
             colorScheme="teal"
@@ -197,7 +212,10 @@ const PresaleDetail: FC = () => {
                   </StepTitle>
                   <StepDescription>
                     <Text fontWeight="bold" color="white" fontSize="12px">
-                      {step.date}
+                      {step.StartTime}
+                    </Text>
+                    <Text fontWeight="bold" color="white" fontSize="12px">
+                      {step.EndTime}
                     </Text>
                   </StepDescription>
                 </Box>
@@ -367,7 +385,22 @@ const PresaleDetail: FC = () => {
             </Text>
           </Flex>
           <Divider borderColor="gray.600" />
-          <Flex
+          <Flex>
+            <PresaleStatus presale={presale} />
+            <InputGroup w={60}>
+              <Input
+                placeholder="티켓 수"
+                variant="filled"
+                bgColor="gray.700"
+                _hover={{ bgColor: "gray.600" }}
+                _placeholder={{ color: "gray.400" }}
+                _focus={{ bgColor: "gray.600", borderColor: "teal" }}
+                color="white"
+              />
+            </InputGroup>
+            <Button colorScheme="teal">구매</Button>
+          </Flex>
+          {/* <Flex
             flexDir="column"
             h="100%"
             gap={8}
@@ -401,28 +434,6 @@ const PresaleDetail: FC = () => {
                 </Box>
               </Flex>
             </Flex>
-            <Flex
-              justifyContent="center"
-              alignItems="center"
-              flexDir="column"
-              mt={4}
-              w="100%"
-            >
-              <Progress
-                value={80}
-                colorScheme="teal"
-                w="75%"
-                borderRadius="md"
-              />
-              <Flex justifyContent="space-between" w="75%" mt={2}>
-                <Text fontSize="14px" color="white" fontWeight="bold">
-                  0%
-                </Text>
-                <Text fontSize="14px" color="white" fontWeight="bold">
-                  100%
-                </Text>
-              </Flex>
-            </Flex>
             <Flex>
               <InputGroup w={60}>
                 <Input
@@ -437,7 +448,7 @@ const PresaleDetail: FC = () => {
               </InputGroup>
               <Button colorScheme="teal">구매</Button>
             </Flex>
-          </Flex>
+          </Flex> */}
         </Flex>
         <Grid
           templateColumns="repeat(2, 1fr)"

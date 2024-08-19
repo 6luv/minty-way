@@ -70,12 +70,12 @@ interface IPresale {
   name: string;
   description: string;
   image: string | ArrayBuffer | null | undefined;
-  subscriptionStartTime: string;
-  snapshotStartTime: string;
-  snapshotEndTime: string;
-  lotteryStartTime: string;
-  lotteryEndTime: string;
-  redemptionTime: string;
+  subscriptionStartTime: number;
+  snapshotStartTime: number;
+  snapshotEndTime: number;
+  lotteryStartTime: number;
+  lotteryEndTime: number;
+  redemptionTime: number;
   projectInfo: IProjectInfo;
   ticketInfo: ITicketInfo;
 }

@@ -8,6 +8,7 @@ import {
   Progress,
   Text,
   useDisclosure,
+  useSteps,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import { useLocation, useOutletContext } from "react-router-dom";
@@ -28,14 +29,16 @@ import HolderPieChart from "../components/HolderPieChart";
 import HolderAreaChart from "../components/HolderAreaChart";
 import { OutletContext } from "../components/Layout";
 import CreatePresaleModal from "../components/CreatePresaleModal";
+import PresaleStatus from "../components/PresaleStatus";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
   const token = location.state;
   const { showToast } = useToastNotification();
-  const { presaleList } = useOutletContext<OutletContext>();
+  const { presaleList, setPresaleList } = useOutletContext<OutletContext>();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
+  const [presale, setPresale] = useState<IPresale | null>();
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -47,15 +50,28 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
-    setHasTokenAddress(
-      presaleList.some(
-        (presale) => presale.tokenAddress === token.token_address
-      )
+    const foundPresale = presaleList.find(
+      (presale) => presale.tokenAddress === token.token_address
     );
-    console.log(presaleList);
-  }, [presaleList]);
+
+    if (foundPresale) {
+      setPresale(foundPresale);
+      setHasTokenAddress(true);
+    } else {
+      setPresale(null);
+      setHasTokenAddress(false);
+    }
+
+    console.log(presale);
+  }, []);
 
   useEffect(() => console.log(hasTokenAddress), [hasTokenAddress]);
+
+  const updatePresaleList = (newPresale: IPresale) => {
+    setPresaleList((prevList) => [...prevList, newPresale]);
+    setPresale(newPresale);
+    setHasTokenAddress(true);
+  };
 
   return (
     <>
@@ -284,57 +300,7 @@ const TokenDetail: FC = () => {
               alignItems="center"
             >
               {hasTokenAddress ? (
-                <>
-                  <Flex flexDir="column" alignItems="center">
-                    <Text fontSize="28px" fontWeight="bold" mt={4}>
-                      진행중
-                    </Text>
-                    <Flex justifyContent="center" gap={4} mt={4}>
-                      <Box bgColor="teal" p={4} borderRadius="xl">
-                        <Text fontWeight="bold" fontSize="20px">
-                          01
-                        </Text>
-                      </Box>
-                      <Box bgColor="teal" p={4} borderRadius="xl">
-                        <Text fontWeight="bold" fontSize="20px">
-                          32
-                        </Text>
-                      </Box>
-                      <Box bgColor="teal" p={4} borderRadius="xl">
-                        <Text fontWeight="bold" fontSize="20px">
-                          43
-                        </Text>
-                      </Box>
-                      <Box bgColor="teal" p={4} borderRadius="xl">
-                        <Text fontWeight="bold" fontSize="20px">
-                          21
-                        </Text>
-                      </Box>
-                    </Flex>
-                  </Flex>
-                  <Flex
-                    justifyContent="center"
-                    alignItems="center"
-                    flexDir="column"
-                    mt={4}
-                    w="100%"
-                  >
-                    <Progress
-                      value={80}
-                      colorScheme="teal"
-                      w="75%"
-                      borderRadius="md"
-                    />
-                    <Flex justifyContent="space-between" w="75%" mt={2}>
-                      <Text fontSize="14px" color="white" fontWeight="bold">
-                        0%
-                      </Text>
-                      <Text fontSize="14px" color="white" fontWeight="bold">
-                        100%
-                      </Text>
-                    </Flex>
-                  </Flex>
-                </>
+                <PresaleStatus presale={presale} />
               ) : (
                 <Flex flexDir="column" alignItems="center" gap={4}>
                   <Text fontSize="28px" fontWeight="bold">
@@ -437,7 +403,12 @@ const TokenDetail: FC = () => {
           </Flex>
         </Flex>
       </Flex>
-      <CreatePresaleModal isOpen={isOpen} onClose={onClose} token={token} />
+      <CreatePresaleModal
+        isOpen={isOpen}
+        onClose={onClose}
+        token={token}
+        onPresaleCreated={updatePresaleList}
+      />
     </>
   );
 };

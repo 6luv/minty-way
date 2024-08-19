@@ -11,7 +11,6 @@ import { FC } from "react";
 import Search from "../components/Search";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
-import { formatDateInKorean } from "../utils/formatDateInKorean";
 
 const Presale: FC = () => {
   const { presaleList } = useOutletContext<OutletContext>();
@@ -85,22 +84,6 @@ const Presale: FC = () => {
                 <Text fontWeight="bold" fontSize="28px" textAlign="center">
                   {v.name}
                 </Text>
-                <Flex justifyContent="space-between" w="100%" mt={2}>
-                  <Text fontWeight="bold" fontSize="18px">
-                    시작 시간
-                  </Text>
-                  <Text fontWeight="bold" fontSize="18px">
-                    {formatDateInKorean(v.subscriptionStartTime)}
-                  </Text>
-                </Flex>
-                <Flex justifyContent="space-between" w="100%" mt={2}>
-                  <Text fontWeight="bold" fontSize="18px">
-                    종료 시간
-                  </Text>
-                  <Text fontWeight="bold" fontSize="18px">
-                    {formatDateInKorean(v.redemptionTime)}
-                  </Text>
-                </Flex>
               </Flex>
             </GridItem>
           ))}
