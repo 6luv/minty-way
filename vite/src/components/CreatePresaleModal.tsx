@@ -301,6 +301,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
               <Textarea
                 fontWeight="bold"
                 fontSize="20px"
+                placeholder="프로젝트에 대한 설명을 적어주세요."
                 onChange={(e) => setDescription(e.target.value)}
                 _focus={{
                   border: "2px solid",
