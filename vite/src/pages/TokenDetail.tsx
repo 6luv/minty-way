@@ -5,10 +5,8 @@ import {
   Flex,
   Icon,
   Image,
-  Progress,
   Text,
   useDisclosure,
-  useSteps,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import { useLocation, useOutletContext } from "react-router-dom";
@@ -304,7 +302,7 @@ const TokenDetail: FC = () => {
               ) : (
                 <Flex flexDir="column" alignItems="center" gap={4}>
                   <Text fontSize="28px" fontWeight="bold">
-                    시작전
+                    미진행
                   </Text>
                   <Button
                     bgColor="teal"

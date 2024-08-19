@@ -3,12 +3,15 @@ import { useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 
 interface Presale {
-  subscriptionStartTime: string;
-  snapshotStartTime: string;
-  snapshotEndTime: string;
-  lotteryStartTime: string;
-  lotteryEndTime: string;
-  redemptionTime: string;
+  subscriptionStartTime: number;
+  subscriptionEndTime: number;
+  snapshotStartTime: number;
+  snapshotEndTime: number;
+  ticketStartTime: number;
+  ticketEndTime: number;
+  lotteryStartTime: number;
+  lotteryEndTime: number;
+  redemptionTime: number;
 }
 
 export const usePresaleTimer = (presale: Presale) => {
@@ -20,14 +23,17 @@ export const usePresaleTimer = (presale: Presale) => {
     minutes: 0,
     seconds: 0,
   });
-  const [currentPhase, setCurrentPhase] = useState<string>("subscription"); // 현재 단계
+  const [currentPhase, setCurrentPhase] = useState<string>("subscription");
 
   useEffect(() => {
     const calculateTimeLeft = () => {
       const now = new Date();
 
       const subscriptionStartTime = new Date(presale.subscriptionStartTime);
+      const subscriptionEndTime = new Date(presale.subscriptionEndTime);
       const snapshotEndTime = new Date(presale.snapshotEndTime);
+      const ticketStartTime = new Date(presale.ticketStartTime);
+      const ticketEndTime = new Date(presale.ticketEndTime);
       const lotteryStartTime = new Date(presale.lotteryStartTime);
       const lotteryEndTime = new Date(presale.lotteryEndTime);
       const redemptionTime = new Date(presale.redemptionTime);
@@ -36,24 +42,31 @@ export const usePresaleTimer = (presale: Presale) => {
 
       if (now < subscriptionStartTime) {
         targetDate = subscriptionStartTime;
+        setCurrentPhase("preSubscription");
+      } else if (now >= subscriptionStartTime && now < subscriptionEndTime) {
+        targetDate = subscriptionEndTime;
         setCurrentPhase("subscription");
-      } else if (now >= subscriptionStartTime && now < snapshotEndTime) {
+      } else if (now >= subscriptionEndTime && now < snapshotEndTime) {
         targetDate = snapshotEndTime;
         setCurrentPhase("snapshot");
-        setStep(1);
-      } else if (now >= snapshotEndTime && now < lotteryStartTime) {
+      } else if (now >= snapshotEndTime && now < ticketStartTime) {
+        targetDate = ticketStartTime;
+        setCurrentPhase("preTicket");
+      } else if (now >= ticketStartTime && now < ticketEndTime) {
+        targetDate = ticketEndTime;
+        setCurrentPhase("ticket");
+      } else if (now >= ticketEndTime && now < lotteryStartTime) {
         targetDate = lotteryStartTime;
-        setCurrentPhase("lottery");
-        setStep(2);
+        setCurrentPhase("preLottery");
       } else if (now >= lotteryStartTime && now < lotteryEndTime) {
         targetDate = lotteryEndTime;
-        setCurrentPhase("lotteryIng");
+        setCurrentPhase("lottery");
       } else if (now >= lotteryEndTime && now < redemptionTime) {
         targetDate = redemptionTime;
         setCurrentPhase("redemption");
-        setStep(3);
       } else {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        setCurrentPhase("end");
         return;
       }
 
@@ -84,21 +97,49 @@ export const usePresaleTimer = (presale: Presale) => {
 
   const getPhaseText = () => {
     switch (currentPhase) {
-      case "subscription":
+      case "preSubscription":
         return "구독 시작 전";
+      case "subscription":
+        return "구독 진행 중";
       case "snapshot":
-        return "마지막 스냅샷";
-      case "lottery":
+        return "마지막 스냅샷 전";
+      case "preTicket":
+        return "티켓 구매 전";
+      case "ticket":
+        return "티켓 구매 중";
+      case "preLottery":
         return "추첨 시작 전";
-      case "lotteryIng":
-        return "추첨 진행중";
+      case "lottery":
+        return "추첨 진행 중";
       case "redemption":
         return "토큰 분배 전";
-      default:
-        setStep(4);
-        return "프리세일이 종료되었습니다.";
+      case "end":
+        return "토큰 분배 / ETH 환불";
     }
   };
+
+  useEffect(() => {
+    switch (currentPhase) {
+      case "preSubscription":
+        setStep(0);
+        break;
+      case "snapshot":
+        setStep(1);
+        break;
+      case "preTicket":
+        setStep(2);
+        break;
+      case "preLottery":
+        setStep(3);
+        break;
+      case "redemption":
+        setStep(4);
+        break;
+      case "end":
+        setStep(5);
+        break;
+    }
+  }, [currentPhase, setStep]);
 
   return { setStep, timeLeft, getPhaseText };
 };

@@ -17,6 +17,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
 import { OutletContext } from "./Layout";
 import { useOutletContext } from "react-router-dom";
+import useToastNotification from "../hooks/useToastNotification";
 
 interface CreatePresaleModalProps {
   isOpen: boolean;
@@ -32,13 +33,24 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
   onPresaleCreated,
 }) => {
   const { presaleList } = useOutletContext<OutletContext>();
+  const { showToast } = useToastNotification();
+
   const [subscriptionStartTime, setSubscriptionStartTime] = useState<number>(
+    Number(new Date())
+  );
+  const [subscriptionEndTime, setSubscriptionEndTime] = useState<number>(
     Number(new Date())
   );
   const [snapshotStartTime, setSnapshotStartTime] = useState<number>(
     Number(new Date())
   );
   const [snapshotEndTime, setSnapshotEndTime] = useState<number>(
+    Number(new Date())
+  );
+  const [ticketStartTime, setTicketStartTime] = useState<number>(
+    Number(new Date())
+  );
+  const [ticketEndTime, setTicketEndTime] = useState<number>(
     Number(new Date())
   );
   const [lotteryStartTime, setLotteryStartTime] = useState<number>(
@@ -55,9 +67,15 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const [subscriptionStartTimePickerOpen, setSubscriptionStartTimePickerOpen] =
     useState<boolean>(false);
+  const [subscriptionEndTimePickerOpen, setSubscriptionEndTimePickerOpen] =
+    useState<boolean>(false);
   const [snapshotStartTimePickerOpen, setSnapshotStartTimePickerOpen] =
     useState<boolean>(false);
   const [snapshotEndTimePickerOpen, setSnapshotEndTimePickerOpen] =
+    useState<boolean>(false);
+  const [ticketStartTimePickerOpen, setTicketStartTimePickerOpen] =
+    useState<boolean>(false);
+  const [ticketEndTimePickerOpen, setTicketEndTimePickerOpen] =
     useState<boolean>(false);
   const [lotteryStartTimePickerOpen, setLotteryStartTimePickerOpen] =
     useState<boolean>(false);
@@ -85,8 +103,18 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const handleSubscriptionStartTimeChange = (date: number) => {
     setSubscriptionStartTime(date);
-    setSnapshotStartTime(date);
+    setSubscriptionEndTime(date);
     setSubscriptionStartTimePickerOpen(false);
+  };
+
+  const handleSubscriptionEndTimeClick = () => {
+    setSubscriptionEndTimePickerOpen(true);
+  };
+
+  const handleSubscriptionEndTimeChange = (date: number) => {
+    setSubscriptionEndTime(date);
+    setSnapshotEndTime(date);
+    setSubscriptionEndTimePickerOpen(false);
   };
 
   const handleSnapshotStartTimeClick = () => {
@@ -105,8 +133,28 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 
   const handleSnapshotEndTimeChange = (date: number) => {
     setSnapshotEndTime(date);
-    setLotteryStartTime(date);
+    setTicketStartTime(date);
     setSnapshotEndTimePickerOpen(false);
+  };
+
+  const handleTicketStartTimeClick = () => {
+    setTicketStartTimePickerOpen(true);
+  };
+
+  const handleTicketStartTimeChange = (date: number) => {
+    setTicketStartTime(date);
+    setTicketEndTime(date);
+    setTicketStartTimePickerOpen(false);
+  };
+
+  const handleTicketEndTimeClick = () => {
+    setTicketEndTimePickerOpen(true);
+  };
+
+  const handleTicketEndTimeChange = (date: number) => {
+    setTicketEndTime(date);
+    setLotteryStartTime(date);
+    setTicketEndTimePickerOpen(false);
   };
 
   const handleLotteryStartTimeClick = () => {
@@ -157,14 +205,34 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
   };
 
   const onClickCreatePresale = async () => {
+    if (
+      !description ||
+      !selectedImage ||
+      hardCap <= 0 ||
+      platformRaise <= 0 ||
+      projectValuation <= 0 ||
+      initialMarketCap <= 0 ||
+      launchPrice <= 0 ||
+      totalAmount <= 0 ||
+      totalIssued <= 0 ||
+      totalWinningTickets <= 0 ||
+      redemptionAmount <= 0
+    ) {
+      showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
+      return;
+    }
+
     const newPresale: IPresale = {
       tokenAddress: token.token_address,
       name: token.name,
       description,
       image: selectedImage,
       subscriptionStartTime,
+      subscriptionEndTime,
       snapshotStartTime,
       snapshotEndTime,
+      ticketStartTime,
+      ticketEndTime,
       lotteryStartTime,
       lotteryEndTime,
       redemptionTime,

@@ -71,8 +71,11 @@ interface IPresale {
   description: string;
   image: string | ArrayBuffer | null | undefined;
   subscriptionStartTime: number;
+  subscriptionEndTime: number;
   snapshotStartTime: number;
   snapshotEndTime: number;
+  ticketStartTime: number;
+  ticketEndTime: number;
   lotteryStartTime: number;
   lotteryEndTime: number;
   redemptionTime: number;
