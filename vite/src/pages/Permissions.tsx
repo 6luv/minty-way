@@ -148,7 +148,7 @@ const Permissions: React.FC = () => {
     <Flex
       w="100%"
       maxHeight="100vh"
-      // mt="100px"
+      mt="100px"
       flexDir="column"
       justifyContent="flex-start"
       alignItems="center"
