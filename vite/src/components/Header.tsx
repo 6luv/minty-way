@@ -5,6 +5,7 @@ import { JsonRpcSigner, ethers } from "ethers";
 import { TbZoom } from "react-icons/tb";
 import Search from "./Search";
 import { truncateAddress } from "../utils/formatting";
+import { useNavigate } from "react-router-dom";
 
 interface HeaderProps {
   signer: JsonRpcSigner | null;
@@ -12,6 +13,8 @@ interface HeaderProps {
 }
 
 const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
+  const navigator = useNavigate();
+
   const getSigner = async () => {
     if (!window.ethereum) return;
 
@@ -53,16 +56,19 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
       px={4}
     >
       <Flex gap={2} position="relative">
-        <Text
+        <Button
+          bgColor="backgroundColor"
           w={220}
           fontSize="20px"
           textAlign="center"
           alignSelf="center"
           color="white"
           fontWeight="bold"
+          _hover={{ bgColor: "backgroundColor" }}
+          onClick={() => navigator("/")}
         >
           Minty Way
-        </Text>
+        </Button>
         <Search width="400px" placeholder="검색" />
         <Flex position="absolute" top={2} right={2}>
           <TbZoom color="teal" size="24px" />
