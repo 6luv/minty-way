@@ -18,6 +18,7 @@ import DatePickerInput from "./DatePickerInput";
 import { OutletContext } from "./Layout";
 import { useOutletContext } from "react-router-dom";
 import useToastNotification from "../hooks/useToastNotification";
+import { deployPresaleManager } from "../scripts/deployPresaleContract";
 
 interface CreatePresaleModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
 }) => {
   const { presaleList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
+  const [loading, setLoading] = useState<boolean>(false);
 
   const [subscriptionStartTime, setSubscriptionStartTime] = useState<number>(
     Number(new Date())
@@ -254,14 +256,14 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
       },
     };
 
-    // try {
-    //   const presaleManagerAddress = await deployPresaleContract();
-    //   console.log(
-    //     `Presale Manager deployed at address: ${presaleManagerAddress}`
-    //   );
-    // } catch (error) {
-    //   console.error("Error deploying Presale Manager:", error);
-    // }
+    try {
+      const presaleManagerAddress = await deployPresaleManager();
+      console.log(
+        `Presale Manager deployed at address: ${presaleManagerAddress}`
+      );
+    } catch (error) {
+      console.error("Error deploying Presale Manager:", error);
+    }
 
     onPresaleCreated(newPresale);
     // setPresaleList([...presaleList, newPresale]);
