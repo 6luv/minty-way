@@ -8,15 +8,15 @@ import Sidebar from "./Sidebar";
 export interface OutletContext {
   signer: JsonRpcSigner | null;
   setSigner: Dispatch<SetStateAction<JsonRpcSigner | null>>;
-  presaleList: IPresale[];
-  setPresaleList: Dispatch<SetStateAction<IPresale[]>>;
+  launchpadList: ILaunchpad[];
+  setLaunchpadList: Dispatch<SetStateAction<ILaunchpad[]>>;
   step: number;
   setStep: Dispatch<SetStateAction<number>>;
 }
 
 const Layout: FC = () => {
   const [signer, setSigner] = useState<JsonRpcSigner | null>(null);
-  const [presaleList, setPresaleList] = useState<IPresale[]>([]);
+  const [launchpadList, setLaunchpadList] = useState<ILaunchpad[]>([]);
   const [step, setStep] = useState<number>(0);
 
   return (
@@ -28,8 +28,8 @@ const Layout: FC = () => {
           <Outlet
             context={{
               signer,
-              presaleList,
-              setPresaleList,
+              launchpadList,
+              setLaunchpadList,
               step,
               setStep,
             }}

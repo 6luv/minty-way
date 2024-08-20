@@ -12,19 +12,19 @@ import Search from "../components/Search";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 
-const Presale: FC = () => {
-  const { presaleList, setPresaleList } = useOutletContext<OutletContext>();
+const Launchpad: FC = () => {
+  const { launchpadList, setLaunchpadList } = useOutletContext<OutletContext>();
   const navigator = useNavigate();
 
-  const handlePresaleClick = (tokenAddress: string) => {
-    navigator(`/presale-detail/${tokenAddress}`, { state: tokenAddress });
+  const handleLaunchpadClick = (tokenAddress: string) => {
+    navigator(`/launchpad-detail/${tokenAddress}`, { state: tokenAddress });
   };
 
   useEffect(() => {
-    const storedPresaleList = JSON.parse(
-      localStorage.getItem("presaleList") || "[]"
+    const storedLaunchpadList = JSON.parse(
+      localStorage.getItem("launchpadList") || "[]"
     );
-    setPresaleList(storedPresaleList);
+    setLaunchpadList(storedLaunchpadList);
   }, []);
 
   return (
@@ -53,9 +53,9 @@ const Presale: FC = () => {
       >
         <Flex justifyContent="space-between" alignItems="center" mb={6}>
           <Text fontSize="2xl" fontWeight="bold">
-            프리세일
+            런치패드
           </Text>
-          <Search width="300px" placeholder="프리세일 검색" />
+          <Search width="300px" placeholder="런치패드 검색" />
         </Flex>
         <Divider mb={4} borderColor="gray.600" />
         <Grid
@@ -65,7 +65,7 @@ const Presale: FC = () => {
           alignItems="center"
           className="styled-scrollbar"
         >
-          {presaleList.map((v, i) => (
+          {launchpadList.map((v, i) => (
             <GridItem key={i} w="100%" h="auto">
               <Flex
                 flexDir="column"
@@ -76,7 +76,7 @@ const Presale: FC = () => {
                 cursor="pointer"
                 border="2px solid"
                 borderColor="white"
-                onClick={() => handlePresaleClick(v.tokenAddress)}
+                onClick={() => handleLaunchpadClick(v.tokenAddress)}
                 _hover={{ bgColor: "gray.800", borderColor: "teal" }}
               >
                 <Image
@@ -100,4 +100,4 @@ const Presale: FC = () => {
   );
 };
 
-export default Presale;
+export default Launchpad;

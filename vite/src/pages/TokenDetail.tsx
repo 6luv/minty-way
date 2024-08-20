@@ -26,17 +26,17 @@ import useToastNotification from "../hooks/useToastNotification";
 import HolderPieChart from "../components/HolderPieChart";
 import HolderAreaChart from "../components/HolderAreaChart";
 import { OutletContext } from "../components/Layout";
-import CreatePresaleModal from "../components/CreatePresaleModal";
-import PresaleStatus from "../components/PresaleStatus";
+import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
+import LaunchpadStatus from "../components/LaunchpadStatus";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
   const token = location.state;
   const { showToast } = useToastNotification();
-  const { presaleList, setPresaleList } = useOutletContext<OutletContext>();
+  const { launchpadList, setLaunchpadList } = useOutletContext<OutletContext>();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
-  const [presale, setPresale] = useState<IPresale | null>();
+  const [launchpad, setLaunchpad] = useState<ILaunchpad | null>();
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -48,26 +48,26 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
-    const foundPresale = presaleList.find(
-      (presale) => presale.tokenAddress === token.token_address
+    const foundLaunchpad = launchpadList.find(
+      (launchpad) => launchpad.tokenAddress === token.token_address
     );
 
-    if (foundPresale) {
-      setPresale(foundPresale);
+    if (foundLaunchpad) {
+      setLaunchpad(foundLaunchpad);
       setHasTokenAddress(true);
     } else {
-      setPresale(null);
+      setLaunchpad(null);
       setHasTokenAddress(false);
     }
 
-    console.log(presale);
+    console.log(launchpad);
   }, []);
 
   useEffect(() => console.log(hasTokenAddress), [hasTokenAddress]);
 
-  const updatePresaleList = (newPresale: IPresale) => {
-    setPresaleList([...presaleList, newPresale]);
-    setPresale(newPresale);
+  const updateLaunchpadList = (newLaunchpad: ILaunchpad) => {
+    setLaunchpadList([...launchpadList, newLaunchpad]);
+    setLaunchpad(newLaunchpad);
     setHasTokenAddress(true);
   };
 
@@ -285,9 +285,9 @@ const TokenDetail: FC = () => {
           >
             <Flex alignItems="center" justifyContent="space-between" mb={4}>
               <Text fontSize="24px" fontWeight="bold">
-                프리세일
+                런치패드
               </Text>
-              <ExternalRightArrowButton href="https://presale" size="md" />
+              <ExternalRightArrowButton href="https://launchpad" size="md" />
             </Flex>
             <Divider borderColor="gray.600" />
             <Flex
@@ -298,7 +298,7 @@ const TokenDetail: FC = () => {
               alignItems="center"
             >
               {hasTokenAddress ? (
-                <PresaleStatus presale={presale} />
+                <LaunchpadStatus launchpad={launchpad} />
               ) : (
                 <Flex flexDir="column" alignItems="center" gap={4}>
                   <Text fontSize="28px" fontWeight="bold">
@@ -310,7 +310,7 @@ const TokenDetail: FC = () => {
                     onClick={onOpen}
                   >
                     <Text fontSize="28px" fontWeight="bold" color="white" p={4}>
-                      프리세일 생성
+                      런치패드 생성
                     </Text>
                   </Button>
                 </Flex>
@@ -401,11 +401,11 @@ const TokenDetail: FC = () => {
           </Flex>
         </Flex>
       </Flex>
-      <CreatePresaleModal
+      <CreateLaunchpadModal
         isOpen={isOpen}
         onClose={onClose}
         token={token}
-        onPresaleCreated={updatePresaleList}
+        onLaunchpadCreated={updateLaunchpadList}
       />
     </>
   );

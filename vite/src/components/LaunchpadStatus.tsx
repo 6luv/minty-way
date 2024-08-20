@@ -1,13 +1,13 @@
 import { FC } from "react";
 import { Box, Flex, Text } from "@chakra-ui/react";
-import { usePresaleTimer } from "../hooks/usePresaleTimer";
+import { useLaunchpadTimer } from "../hooks/useLaunchpadTimer";
 
-interface PresaleStatusProps {
-  presale: any;
+interface LaunchpadStatusProps {
+  launchpad: any;
 }
 
-const PresaleStatus: FC<PresaleStatusProps> = ({ presale }) => {
-  const { timeLeft, getPhaseText } = usePresaleTimer(presale);
+const LaunchpadStatus: FC<LaunchpadStatusProps> = ({ launchpad }) => {
+  const { timeLeft, getPhaseText } = useLaunchpadTimer(launchpad);
 
   return (
     <Flex
@@ -48,4 +48,4 @@ const PresaleStatus: FC<PresaleStatusProps> = ({ presale }) => {
   );
 };
 
-export default PresaleStatus;
+export default LaunchpadStatus;

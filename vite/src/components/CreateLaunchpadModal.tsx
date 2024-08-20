@@ -18,22 +18,21 @@ import DatePickerInput from "./DatePickerInput";
 import { OutletContext } from "./Layout";
 import { useOutletContext } from "react-router-dom";
 import useToastNotification from "../hooks/useToastNotification";
-import { deployPresale } from "../scripts/deployPresaleContract";
 
-interface CreatePresaleModalProps {
+interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
   token: IMyToken;
-  onPresaleCreated: (presale: IPresale) => void;
+  onLaunchpadCreated: (launchpad: ILaunchpad) => void;
 }
 
-const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
+const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   isOpen,
   onClose,
   token,
-  onPresaleCreated,
+  onLaunchpadCreated,
 }) => {
-  const { presaleList } = useOutletContext<OutletContext>();
+  const { launchpadList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -287,7 +286,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     }
   };
 
-  const onClickCreatePresale = async () => {
+  const onClickCreateLaunchpad = async () => {
     if (
       !description ||
       !selectedImage ||
@@ -305,7 +304,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
       return;
     }
 
-    const newPresale: IPresale = {
+    const newLaunchpad: ILaunchpad = {
       tokenAddress: token.token_address,
       name: token.name,
       description,
@@ -343,16 +342,16 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     //   console.error("Error deploying Presale Manager:", error);
     // }
 
-    const storedPresaleList = JSON.parse(
-      localStorage.getItem("presaleList") || "[]"
+    const storedLaunchpadList = JSON.parse(
+      localStorage.getItem("launchpadList") || "[]"
     );
-    const updatedPresaleList = [...storedPresaleList, newPresale];
-    localStorage.setItem("presaleList", JSON.stringify(updatedPresaleList));
-    onPresaleCreated(newPresale);
+    const updatedLaunchpadList = [...storedLaunchpadList, newLaunchpad];
+    localStorage.setItem("launchpadList", JSON.stringify(updatedLaunchpadList));
+    onLaunchpadCreated(newLaunchpad);
     onClose();
   };
 
-  useEffect(() => console.log(presaleList), [presaleList]);
+  useEffect(() => console.log(launchpadList), [launchpadList]);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="6xl" isCentered>
@@ -368,7 +367,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
         <ModalBody>
           <Flex flexDir="column">
             <ModalHeader fontSize="32px" color="white" textAlign="center">
-              프리세일 생성
+              런치패드 생성
             </ModalHeader>
             <ModalCloseButton mt={4} mr={2} color="teal" fontSize="28px" />
           </Flex>
@@ -462,7 +461,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
             <Flex flexDir="column" color="white" p={4} w="full">
               <Flex h="40px" justifyContent="start" alignItems="center">
                 <Text fontWeight="bold" fontSize="20px">
-                  프리세일 설명
+                  프로젝트 설명
                 </Text>
               </Flex>
               <Textarea
@@ -781,10 +780,10 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
             bgColor="teal"
             _hover={{ bgColor: "teal.400" }}
             w="93%"
-            onClick={onClickCreatePresale}
+            onClick={onClickCreateLaunchpad}
           >
             <Text color="white" fontSize="20px" fontWeight="bold">
-              프리세일 생성
+              런치패드 생성
             </Text>
           </Button>
         </Flex>
@@ -793,4 +792,4 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
   );
 };
 
-export default CreatePresaleModal;
+export default CreateLaunchpadModal;

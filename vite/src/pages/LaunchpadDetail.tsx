@@ -31,52 +31,52 @@ import {
   ExternalWhitepaperButton,
   ExternalXButton,
 } from "../utils/iconButtons";
-import PresaleStatus from "../components/PresaleStatus";
+import LaunchpadStatus from "../components/LaunchpadStatus";
 import { OutletContext } from "../components/Layout";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
 
-const PresaleDetail: FC = () => {
-  const { presaleList } = useOutletContext<OutletContext>();
+const LaunchpadDetail: FC = () => {
+  const { launchpadList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
   const location = useLocation();
   const tokenAddress = location.state;
   const { step } = useOutletContext<OutletContext>();
-  const presale = presaleList.find((p) => p.tokenAddress === tokenAddress);
+  const launchpad = launchpadList.find((l) => l.tokenAddress === tokenAddress);
 
   const { activeStep } = useSteps({
     index: step,
     count: 5,
   });
 
-  if (!presale) {
-    console.error("해당 토큰 주소에 대한 프리세일 정보를 찾을 수 없습니다.");
-    return <div>프리세일 정보를 찾을 수 없습니다.</div>;
+  if (!launchpad) {
+    console.error("해당 토큰 주소에 대한 런치패드 정보를 찾을 수 없습니다.");
+    return <div>런치패드 정보를 찾을 수 없습니다.</div>;
   }
 
   const steps = [
     {
       title: "구독",
-      StartTime: formatDateInKorean(presale.subscriptionStartTime),
-      EndTime: formatDateInKorean(presale.subscriptionEndTime),
+      StartTime: formatDateInKorean(launchpad.subscriptionStartTime),
+      EndTime: formatDateInKorean(launchpad.subscriptionEndTime),
     },
     {
       title: "스냅샷",
-      StartTime: formatDateInKorean(presale.snapshotTime),
+      StartTime: formatDateInKorean(launchpad.snapshotTime),
     },
     {
       title: "티켓 구매",
-      StartTime: formatDateInKorean(presale.ticketStartTime),
-      EndTime: formatDateInKorean(presale.ticketEndTime),
+      StartTime: formatDateInKorean(launchpad.ticketStartTime),
+      EndTime: formatDateInKorean(launchpad.ticketEndTime),
     },
     {
       title: "추첨",
-      StartTime: formatDateInKorean(presale.lotteryStartTime),
-      EndTime: formatDateInKorean(presale.lotteryEndTime),
+      StartTime: formatDateInKorean(launchpad.lotteryStartTime),
+      EndTime: formatDateInKorean(launchpad.lotteryEndTime),
     },
     {
       title: "토큰 분배",
-      StartTime: formatDateInKorean(presale.redemptionTime),
+      StartTime: formatDateInKorean(launchpad.redemptionTime),
     },
   ];
 
@@ -167,8 +167,8 @@ const PresaleDetail: FC = () => {
         >
           <Flex flexDir="column" gap={4} mt={32}>
             <Image
-              src={presale.image}
-              alt={presale.name}
+              src={launchpad.image}
+              alt={launchpad.name}
               w="600px"
               h="auto"
               objectFit="contain"
@@ -184,7 +184,7 @@ const PresaleDetail: FC = () => {
           >
             <Flex justifyContent="space-between" mt={4}>
               <Text fontWeight="bold" fontSize="24px">
-                {presale.name}
+                {launchpad.name}
               </Text>
               <Flex gap={2}>
                 <ExternalGithubButton href="https://github.com" size="sm" />
@@ -199,7 +199,7 @@ const PresaleDetail: FC = () => {
               </Flex>
             </Flex>
             <Text w="full" fontWeight="bold" fontSize="20px">
-              {presale.description}
+              {launchpad.description}
             </Text>
           </Flex>
           <Divider my={4} borderColor="gray.600" />
@@ -218,10 +218,10 @@ const PresaleDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {presale.tokenAddress}
+                  {launchpad.tokenAddress}
                 </Text>
                 <CopyAddressButton
-                  address={presale.tokenAddress}
+                  address={launchpad.tokenAddress}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -241,10 +241,10 @@ const PresaleDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {presale.tokenAddress}
+                  {launchpad.tokenAddress}
                 </Text>
                 <CopyAddressButton
-                  address={presale.tokenAddress}
+                  address={launchpad.tokenAddress}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -271,7 +271,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                {presale.projectInfo.network}
+                {launchpad.projectInfo.network}
               </Text>
             </GridItem>
             <GridItem
@@ -285,7 +285,7 @@ const PresaleDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                {Number(presale.projectInfo.totalSupply).toLocaleString()}
+                {Number(launchpad.projectInfo.totalSupply).toLocaleString()}
               </Text>
             </GridItem>
           </Grid>
@@ -304,7 +304,7 @@ const PresaleDetail: FC = () => {
         >
           <Flex alignItems="center" justifyContent="space-between" mb={4}>
             <Text fontSize="24px" fontWeight="bold">
-              프리세일
+              런치패드
             </Text>
           </Flex>
           <Divider borderColor="gray.600" />
@@ -315,7 +315,7 @@ const PresaleDetail: FC = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <PresaleStatus presale={presale} />
+            <LaunchpadStatus launchpad={launchpad} />
             <InputGroup w={60}>
               <Input
                 placeholder="티켓 수"
@@ -352,7 +352,7 @@ const PresaleDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(presale.ticketInfo.launchPrice).toLocaleString()}
+              {Number(launchpad.ticketInfo.launchPrice).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -366,7 +366,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(presale.ticketInfo.totalAmount).toLocaleString()}
+              {Number(launchpad.ticketInfo.totalAmount).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -380,7 +380,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(presale.ticketInfo.totalIssued).toLocaleString()}
+              {Number(launchpad.ticketInfo.totalIssued).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -394,7 +394,9 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(presale.ticketInfo.totalWinningTickets).toLocaleString()}
+              {Number(
+                launchpad.ticketInfo.totalWinningTickets
+              ).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -410,7 +412,7 @@ const PresaleDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(presale.ticketInfo.redemptionAmount).toLocaleString()}{" "}
+              {Number(launchpad.ticketInfo.redemptionAmount).toLocaleString()}{" "}
             </Text>
           </GridItem>
           <GridItem
@@ -424,7 +426,7 @@ const PresaleDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {presale.ticketInfo.totalParticipants}
+              {launchpad.ticketInfo.totalParticipants}
             </Text>
           </GridItem>
         </Grid>
@@ -433,4 +435,4 @@ const PresaleDetail: FC = () => {
   );
 };
 
-export default PresaleDetail;
+export default LaunchpadDetail;

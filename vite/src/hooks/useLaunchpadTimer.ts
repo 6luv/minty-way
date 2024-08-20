@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 
-interface Presale {
+interface Launchpad {
   subscriptionStartTime: number;
   subscriptionEndTime: number;
   snapshotStartTime: number;
@@ -14,7 +14,7 @@ interface Presale {
   redemptionTime: number;
 }
 
-export const usePresaleTimer = (presale: Presale) => {
+export const useLaunchpadTimer = (launchpad: Launchpad) => {
   const { setStep } = useOutletContext<OutletContext>();
 
   const [timeLeft, setTimeLeft] = useState({
@@ -29,14 +29,14 @@ export const usePresaleTimer = (presale: Presale) => {
     const calculateTimeLeft = () => {
       const now = new Date();
 
-      const subscriptionStartTime = new Date(presale.subscriptionStartTime);
-      const subscriptionEndTime = new Date(presale.subscriptionEndTime);
-      const snapshotEndTime = new Date(presale.snapshotEndTime);
-      const ticketStartTime = new Date(presale.ticketStartTime);
-      const ticketEndTime = new Date(presale.ticketEndTime);
-      const lotteryStartTime = new Date(presale.lotteryStartTime);
-      const lotteryEndTime = new Date(presale.lotteryEndTime);
-      const redemptionTime = new Date(presale.redemptionTime);
+      const subscriptionStartTime = new Date(launchpad.subscriptionStartTime);
+      const subscriptionEndTime = new Date(launchpad.subscriptionEndTime);
+      const snapshotEndTime = new Date(launchpad.snapshotEndTime);
+      const ticketStartTime = new Date(launchpad.ticketStartTime);
+      const ticketEndTime = new Date(launchpad.ticketEndTime);
+      const lotteryStartTime = new Date(launchpad.lotteryStartTime);
+      const lotteryEndTime = new Date(launchpad.lotteryEndTime);
+      const redemptionTime = new Date(launchpad.redemptionTime);
 
       let targetDate;
 
@@ -88,11 +88,11 @@ export const usePresaleTimer = (presale: Presale) => {
 
     return () => clearInterval(timer);
   }, [
-    presale.subscriptionStartTime,
-    presale.snapshotEndTime,
-    presale.lotteryStartTime,
-    presale.lotteryEndTime,
-    presale.redemptionTime,
+    launchpad.subscriptionStartTime,
+    launchpad.snapshotEndTime,
+    launchpad.lotteryStartTime,
+    launchpad.lotteryEndTime,
+    launchpad.redemptionTime,
   ]);
 
   const getPhaseText = () => {

@@ -65,7 +65,7 @@ interface ITicketInfo {
   totalParticipants: number;
 }
 
-interface IPresale {
+interface ILaunchpad {
   tokenAddress: string;
   name: string;
   description: string;

@@ -1,7 +1,7 @@
 import { ethers } from "ethers";
 import presaleData from "../../artifacts/contracts/presale/Presale.sol/Presale.json" assert { type: "json" };
 
-export async function deployPresale(presaleInfo: IPresale) {
+export async function deployPresale(presaleInfo: ILaunchpad) {
   const provider = new ethers.JsonRpcProvider("https://arb1.arbitrum.io/rpc");
   const wallet = new ethers.Wallet(
     import.meta.env.VITE_ARBITRUM_PRIVATE_KEY,
