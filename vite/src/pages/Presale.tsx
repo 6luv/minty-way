@@ -7,18 +7,25 @@ import {
   Image,
   Text,
 } from "@chakra-ui/react";
-import { FC } from "react";
+import { FC, useEffect } from "react";
 import Search from "../components/Search";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 
 const Presale: FC = () => {
-  const { presaleList } = useOutletContext<OutletContext>();
+  const { presaleList, setPresaleList } = useOutletContext<OutletContext>();
   const navigator = useNavigate();
 
-  const handlePresaleClick = (presale: IPresale) => {
-    navigator(`/presale/${presale.name}`, { state: presale });
+  const handlePresaleClick = (tokenAddress: string) => {
+    navigator(`/presale-detail/${tokenAddress}`, { state: tokenAddress });
   };
+
+  useEffect(() => {
+    const storedPresaleList = JSON.parse(
+      localStorage.getItem("presaleList") || "[]"
+    );
+    setPresaleList(storedPresaleList);
+  }, []);
 
   return (
     <Flex
@@ -69,7 +76,7 @@ const Presale: FC = () => {
                 cursor="pointer"
                 border="2px solid"
                 borderColor="white"
-                onClick={() => handlePresaleClick(v)}
+                onClick={() => handlePresaleClick(v.tokenAddress)}
                 _hover={{ bgColor: "gray.800", borderColor: "teal" }}
               >
                 <Image

@@ -23,6 +23,7 @@ import {
 import { FC } from "react";
 import { useLocation, useOutletContext } from "react-router-dom";
 import {
+  CopyAddressButton,
   ExternalDiscordButton,
   ExternalGithubButton,
   ExternalTelegramButton,
@@ -33,11 +34,25 @@ import {
 import PresaleStatus from "../components/PresaleStatus";
 import { OutletContext } from "../components/Layout";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
+import useToastNotification from "../hooks/useToastNotification";
 
 const PresaleDetail: FC = () => {
+  const { presaleList } = useOutletContext<OutletContext>();
+  const { showToast } = useToastNotification();
   const location = useLocation();
-  const presale = location.state;
+  const tokenAddress = location.state;
   const { step } = useOutletContext<OutletContext>();
+  const presale = presaleList.find((p) => p.tokenAddress === tokenAddress);
+
+  const { activeStep } = useSteps({
+    index: step,
+    count: 5,
+  });
+
+  if (!presale) {
+    console.error("해당 토큰 주소에 대한 프리세일 정보를 찾을 수 없습니다.");
+    return <div>프리세일 정보를 찾을 수 없습니다.</div>;
+  }
 
   const steps = [
     {
@@ -47,8 +62,7 @@ const PresaleDetail: FC = () => {
     },
     {
       title: "스냅샷",
-      StartTime: formatDateInKorean(presale.snapshotStartTime),
-      EndTime: formatDateInKorean(presale.snapshotEndTime),
+      StartTime: formatDateInKorean(presale.snapshotTime),
     },
     {
       title: "티켓 구매",
@@ -66,10 +80,14 @@ const PresaleDetail: FC = () => {
     },
   ];
 
-  const { activeStep } = useSteps({
-    index: step,
-    count: steps.length,
-  });
+  const handleCopyAddress = (address: string) => {
+    navigator.clipboard.writeText(address);
+    showToast(
+      "주소 복사됨",
+      "컨트랙트 주소가 클립보드에 복사되었습니다.",
+      "success"
+    );
+  };
 
   return (
     <Flex
@@ -147,11 +165,11 @@ const PresaleDetail: FC = () => {
           p={8}
           className="styled-scrollbar"
         >
-          <Flex flexDir="column" gap={4}>
+          <Flex flexDir="column" gap={4} mt={32}>
             <Image
               src={presale.image}
               alt={presale.name}
-              w="500px"
+              w="600px"
               h="auto"
               objectFit="contain"
               rounded="lg"
@@ -185,9 +203,57 @@ const PresaleDetail: FC = () => {
             </Text>
           </Flex>
           <Divider my={4} borderColor="gray.600" />
+          <Flex flexDir="column" w="full">
+            <Box
+              w="100%"
+              bgColor="gray.800"
+              p={4}
+              border="2px"
+              borderColor="teal"
+              borderRadius="md"
+              mt={4}
+            >
+              <Text fontWeight="bold" fontSize="20px" mb={2}>
+                토큰 주소
+              </Text>
+              <Flex alignItems="center" justifyContent="space-between">
+                <Text fontWeight="bold" fontSize="24px">
+                  {presale.tokenAddress}
+                </Text>
+                <CopyAddressButton
+                  address={presale.tokenAddress}
+                  size="sm"
+                  onCopy={handleCopyAddress}
+                />
+              </Flex>
+            </Box>
+            <Box
+              w="100%"
+              bgColor="gray.800"
+              p={4}
+              border="2px"
+              borderColor="teal"
+              borderRadius="md"
+              mt={4}
+            >
+              <Text fontWeight="bold" fontSize="20px" mb={2}>
+                Owner 주소
+              </Text>
+              <Flex alignItems="center" justifyContent="space-between">
+                <Text fontWeight="bold" fontSize="24px">
+                  {presale.tokenAddress}
+                </Text>
+                <CopyAddressButton
+                  address={presale.tokenAddress}
+                  size="sm"
+                  onCopy={handleCopyAddress}
+                />
+              </Flex>
+            </Box>
+          </Flex>
           <Grid
             w="full"
-            templateColumns="repeat(3, 1fr)"
+            templateColumns="repeat(2, 1fr)"
             gap={4}
             justifyContent="center"
             alignItems="center"
@@ -220,62 +286,6 @@ const PresaleDetail: FC = () => {
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
                 {Number(presale.projectInfo.totalSupply).toLocaleString()}
-              </Text>
-            </GridItem>
-            <GridItem
-              h="full"
-              border="3px solid"
-              borderColor="gray.600"
-              borderRadius="lg"
-            >
-              <Text fontWeight="bold" fontSize="18px" p={2}>
-                하드 캡
-              </Text>
-              <Divider borderColor="gray.600" />
-              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                ${Number(presale.projectInfo.hardCap).toLocaleString()}
-              </Text>
-            </GridItem>
-            <GridItem
-              h="full"
-              border="3px solid"
-              borderColor="gray.600"
-              borderRadius="lg"
-            >
-              <Text fontWeight="bold" fontSize="18px" p={2}>
-                플랫폼 모집 금액
-              </Text>
-              <Divider borderColor="gray.600" />
-              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                ${Number(presale.projectInfo.platformRaise).toLocaleString()}
-              </Text>
-            </GridItem>
-            <GridItem
-              h="full"
-              border="3px solid"
-              borderColor="gray.600"
-              borderRadius="lg"
-            >
-              <Text fontWeight="bold" fontSize="18px" p={2}>
-                프로젝트 평가액
-              </Text>
-              <Divider borderColor="gray.600" />
-              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                ${Number(presale.projectInfo.projectValuation).toLocaleString()}
-              </Text>
-            </GridItem>
-            <GridItem
-              h="full"
-              border="3px solid"
-              borderColor="gray.600"
-              borderRadius="lg"
-            >
-              <Text fontWeight="bold" fontSize="18px" p={2}>
-                초기 시가총액
-              </Text>
-              <Divider borderColor="gray.600" />
-              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                ${Number(presale.projectInfo.initialMarketCap).toLocaleString()}
               </Text>
             </GridItem>
           </Grid>
@@ -337,10 +347,7 @@ const PresaleDetail: FC = () => {
           >
             <Flex justifyContent="space-between" alignItems="center">
               <Text fontWeight="bold" fontSize="18px" p={2}>
-                출시 가격
-              </Text>
-              <Text fontWeight="bold" fontSize="18px" color="gray.500" p={2}>
-                USDC
+                토큰 당 가격
               </Text>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
@@ -355,7 +362,7 @@ const PresaleDetail: FC = () => {
             borderRadius="lg"
           >
             <Text fontWeight="bold" fontSize="18px" p={2}>
-              총 모금액
+              토큰 풀
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
@@ -369,7 +376,7 @@ const PresaleDetail: FC = () => {
             borderRadius="lg"
           >
             <Text fontWeight="bold" fontSize="18px" p={2}>
-              총 발행량
+              티켓 당 가격
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
@@ -383,7 +390,7 @@ const PresaleDetail: FC = () => {
             borderRadius="lg"
           >
             <Text fontWeight="bold" fontSize="18px" p={2}>
-              총 당첨 티켓 수
+              당첨 티켓
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
@@ -397,11 +404,8 @@ const PresaleDetail: FC = () => {
             borderRadius="lg"
           >
             <Flex justifyContent="space-between" alignItems="center">
-              <Text fontWeight="bold" fontSize="16px" p={2}>
-                티켓 당 교환 금액
-              </Text>
-              <Text fontWeight="bold" fontSize="18px" color="gray.500" p={2}>
-                USDC
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                총 모금액
               </Text>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
@@ -416,7 +420,7 @@ const PresaleDetail: FC = () => {
             borderRadius="lg"
           >
             <Text fontWeight="bold" fontSize="18px" p={2}>
-              총 참가자 수
+              참여자
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">

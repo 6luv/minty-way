@@ -72,8 +72,7 @@ interface IPresale {
   image: string | ArrayBuffer | null | undefined;
   subscriptionStartTime: number;
   subscriptionEndTime: number;
-  snapshotStartTime: number;
-  snapshotEndTime: number;
+  snapshotTime: number;
   ticketStartTime: number;
   ticketEndTime: number;
   lotteryStartTime: number;
@@ -81,4 +80,15 @@ interface IPresale {
   redemptionTime: number;
   projectInfo: IProjectInfo;
   ticketInfo: ITicketInfo;
+}
+
+interface IDatePicker {
+  label: string;
+  selectedDate: number;
+  onChange: (number) => void;
+  pickerOpen: boolean;
+  onClickPicker: () => void;
+  onClosePicker: () => void;
+  minDate: Date;
+  minTime: Date;
 }

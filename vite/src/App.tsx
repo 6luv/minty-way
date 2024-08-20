@@ -22,7 +22,10 @@ const App: FC = () => {
           <Route path="/my-page" element={<MyPage />} />
           <Route path="/token/:contractAddress" element={<TokenDetail />} />
           <Route path="/presale" element={<Presale />} />
-          <Route path="/presale/:presaleName" element={<PresaleDetail />} />
+          <Route
+            path="/presale-detail/:tokenAddress"
+            element={<PresaleDetail />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>

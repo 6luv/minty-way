@@ -48,44 +48,29 @@ contract Presale {
         presaleManager.addPresale(_tokenAddress, address(this));
     }
 
-    struct Snapshot {
-        uint blockNumber;
-        mapping(address => uint) points;
-    }
-
     PresaleInfo presaleInfo;
     PresaleManager presaleManager;
-    Snapshot snapshot;
 
     mapping(address => uint) ticketAmount;
     mapping(address => bool) public winners;
-    mapping(address => bool) subscriber;
-    address[] users;
+    mapping(address => bool) public nonWinners;
+    mapping(address => uint) scores;
+    address[] buyer;
 
-    function subscription() public {
-        require(!subscriber[msg.sender], unicode"이미 구독 중입니다.");
-        subscriber[msg.sender] = true;
-        users.push(msg.sender);
-    }
-
-    function isSubscribed() public view returns(bool) {
-        return subscriber[msg.sender];
-    }
-
-    // function takeSnapshot() public {
-    //     snapshot.blockNumber = block.number;
-    //     for (uint i = 0; i < users.length; i ++) {
-    //         snapshot.points[users[i]] =    
-    //     }
-    // }
-
-    function purchaseTicket(uint _amount) public payable {
-        require(msg.value * _amount >= presaleInfo.redemptionAmount * _amount, unicode"금액이 부족합니다.");
+    function buyTicket(uint _amount) public payable {
+        require(msg.value >= presaleInfo.redemptionAmount * _amount, unicode"금액이 부족합니다.");
         ticketAmount[msg.sender] += _amount;
+        for (uint i = 0; i < _amount; i ++) {
+            buyer.push(msg.sender);
+        }
     }
 
     function getTicketAmount() public view returns(uint) {
         return ticketAmount[msg.sender];
+    }
+
+    function getBuyer() public view returns(address[] memory) {
+        return buyer;
     }
 
     function getWinners(address[] calldata _winners) public {

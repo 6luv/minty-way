@@ -66,7 +66,7 @@ const TokenDetail: FC = () => {
   useEffect(() => console.log(hasTokenAddress), [hasTokenAddress]);
 
   const updatePresaleList = (newPresale: IPresale) => {
-    setPresaleList((prevList) => [...prevList, newPresale]);
+    setPresaleList([...presaleList, newPresale]);
     setPresale(newPresale);
     setHasTokenAddress(true);
   };
