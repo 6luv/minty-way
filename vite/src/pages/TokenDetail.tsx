@@ -289,7 +289,12 @@ const TokenDetail: FC = () => {
               <Text fontSize="24px" fontWeight="bold">
                 런치패드
               </Text>
-              <ExternalRightArrowButton href="https://launchpad" size="md" />
+              {launchpad && (
+                <ExternalRightArrowButton
+                  href={`/launchpad-detail/${launchpad?.tokenAddress}`}
+                  size="md"
+                />
+              )}
             </Flex>
             <Divider borderColor="gray.600" />
             <Flex

@@ -20,7 +20,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
-import { useLocation, useOutletContext } from "react-router-dom";
+import { useOutletContext, useParams } from "react-router-dom";
 import {
   CopyAddressButton,
   ExternalDiscordButton,
@@ -36,12 +36,28 @@ import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
 
 const LaunchpadDetail: FC = () => {
-  const { launchpadList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
-  const location = useLocation();
-  const tokenAddress = location.state;
-  const launchpad = launchpadList.find((l) => l.tokenAddress === tokenAddress);
+  const { tokenAddress } = useParams<{ tokenAddress: string }>();
+  const [launchpad, setLaunchpad] = useState<ILaunchpad>();
+
   const { step } = useOutletContext<OutletContext>();
+
+  useEffect(() => {
+    const storedLaunchpadList = JSON.parse(
+      localStorage.getItem("launchpadList") || "[]"
+    );
+
+    storedLaunchpadList.find((l: ILaunchpad) => {
+      console.log("launchpad ", l.tokenAddress);
+      console.log("tokenAddress", tokenAddress);
+      const matched =
+        l.tokenAddress.toLocaleLowerCase() ===
+        tokenAddress?.toLocaleLowerCase();
+      if (matched) {
+        setLaunchpad(l);
+      }
+    });
+  }, [tokenAddress]);
 
   const [now, setNow] = useState(Date.now() + 9 * 60 * 60 * 1000);
   const KST_OFFSET = 9 * 60 * 60 * 1000;

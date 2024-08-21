@@ -33,6 +33,7 @@ const Layout: FC = () => {
               setLaunchpadList,
               step,
               setStep,
+              point,
               setPoint,
             }}
           />
