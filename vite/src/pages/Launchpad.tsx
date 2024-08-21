@@ -12,6 +12,7 @@ import Search from "../components/Search";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 import LaunchpadTimer from "../components/LaunchpadTimer";
+import LaunchpadTimerText from "../components/LaunchpadTimerText";
 
 const Launchpad: FC = () => {
   const { launchpadList, setLaunchpadList } = useOutletContext<OutletContext>();
@@ -93,7 +94,7 @@ const Launchpad: FC = () => {
                 <Text fontWeight="bold" fontSize="28px" textAlign="center">
                   {v.name}
                 </Text>
-                <LaunchpadTimer launchpad={v} />
+                <LaunchpadTimerText launchpad={v} />
               </Flex>
             </GridItem>
           ))}
