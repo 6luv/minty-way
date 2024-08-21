@@ -325,7 +325,7 @@ const LaunchpadDetail: FC = () => {
               )}
             {now >= launchpad.ticketStartTime + KST_OFFSET &&
               now < launchpad.ticketEndTime + KST_OFFSET && (
-                <InputGroup w={60}>
+                <InputGroup w="90%" mx={12}>
                   <Input
                     placeholder="티켓 수"
                     variant="filled"
@@ -335,16 +335,24 @@ const LaunchpadDetail: FC = () => {
                     _focus={{ bgColor: "gray.600", borderColor: "teal" }}
                     color="white"
                   />
+                  <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
+                    <Text color="white" fontWeight="bold">
+                      MAX
+                    </Text>
+                  </Button>
                   <Button
                     bgColor="teal"
                     _hover={{ bgColor: "teal.400" }}
                     mb={8}
+                    ml={4}
+                    w={20}
                   >
-                    구매
+                    <Text color="white" fontWeight="bold">
+                      구매
+                    </Text>
                   </Button>
                 </InputGroup>
               )}
-
             {now >= launchpad.redemptionTime + KST_OFFSET && (
               <Flex gap={4}>
                 <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>

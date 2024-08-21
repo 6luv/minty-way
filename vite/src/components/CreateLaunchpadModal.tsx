@@ -34,6 +34,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
 }) => {
   const { launchpadList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
+  const [loading, setLoading] = useState<boolean>(false);
 
   const [subscriptionStartTime, setSubscriptionStartTime] = useState<number>(
     Number(new Date())
@@ -282,6 +283,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   };
 
   const onClickCreateLaunchpad = async () => {
+    setLoading(true);
     if (
       !description ||
       !selectedImage ||
@@ -292,6 +294,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       totalRaisedAmount <= 0
     ) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
+      setLoading(false);
       return;
     }
 
@@ -335,6 +338,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     const updatedLaunchpadList = [...storedLaunchpadList, newLaunchpad];
     localStorage.setItem("launchpadList", JSON.stringify(updatedLaunchpadList));
     onLaunchpadCreated(newLaunchpad);
+    setLoading(false);
     onClose();
   };
 
@@ -672,6 +676,8 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
             _hover={{ bgColor: "teal.400" }}
             w="93%"
             onClick={onClickCreateLaunchpad}
+            isLoading={loading}
+            isDisabled={loading}
           >
             <Text color="white" fontSize="20px" fontWeight="bold">
               런치패드 생성
