@@ -18,9 +18,8 @@ import {
   StepStatus,
   StepTitle,
   Text,
-  useSteps,
 } from "@chakra-ui/react";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { useLocation, useOutletContext } from "react-router-dom";
 import {
   CopyAddressButton,
@@ -31,7 +30,7 @@ import {
   ExternalWhitepaperButton,
   ExternalXButton,
 } from "../utils/iconButtons";
-import LaunchpadStatus from "../components/LaunchpadStatus";
+import LaunchpadTimer from "../components/LaunchpadTimer";
 import { OutletContext } from "../components/Layout";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
@@ -41,13 +40,19 @@ const LaunchpadDetail: FC = () => {
   const { showToast } = useToastNotification();
   const location = useLocation();
   const tokenAddress = location.state;
-  const { step } = useOutletContext<OutletContext>();
   const launchpad = launchpadList.find((l) => l.tokenAddress === tokenAddress);
+  const { step } = useOutletContext<OutletContext>();
 
-  const { activeStep } = useSteps({
-    index: step,
-    count: 5,
-  });
+  const [now, setNow] = useState(Date.now() + 9 * 60 * 60 * 1000);
+  const KST_OFFSET = 9 * 60 * 60 * 1000;
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setNow(Date.now() + KST_OFFSET);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   if (!launchpad) {
     console.error("해당 토큰 주소에 대한 런치패드 정보를 찾을 수 없습니다.");
@@ -119,13 +124,7 @@ const LaunchpadDetail: FC = () => {
           justifyContent="center"
           alignItems="center"
         >
-          <Stepper
-            size="lg"
-            colorScheme="teal"
-            index={activeStep}
-            w="full"
-            p={4}
-          >
+          <Stepper size="lg" colorScheme="teal" index={step} w="full" p={4}>
             {steps.map((step, index) => (
               <Step key={index}>
                 <StepIndicator>
@@ -315,21 +314,51 @@ const LaunchpadDetail: FC = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <LaunchpadStatus launchpad={launchpad} />
-            <InputGroup w={60}>
-              <Input
-                placeholder="티켓 수"
-                variant="filled"
-                bgColor="gray.700"
-                _hover={{ bgColor: "gray.600" }}
-                _placeholder={{ color: "gray.400" }}
-                _focus={{ bgColor: "gray.600", borderColor: "teal" }}
-                color="white"
-              />
-              <Button colorScheme="teal" mb={8}>
-                구매
-              </Button>
-            </InputGroup>
+            <LaunchpadTimer launchpad={launchpad} />
+            {now >= launchpad.subscriptionStartTime + KST_OFFSET &&
+              now < launchpad.subscriptionEndTime + KST_OFFSET && (
+                <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
+                  <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
+                    구독
+                  </Text>
+                </Button>
+              )}
+            {now >= launchpad.ticketStartTime + KST_OFFSET &&
+              now < launchpad.ticketEndTime + KST_OFFSET && (
+                <InputGroup w={60}>
+                  <Input
+                    placeholder="티켓 수"
+                    variant="filled"
+                    bgColor="gray.700"
+                    _hover={{ bgColor: "gray.600" }}
+                    _placeholder={{ color: "gray.400" }}
+                    _focus={{ bgColor: "gray.600", borderColor: "teal" }}
+                    color="white"
+                  />
+                  <Button
+                    bgColor="teal"
+                    _hover={{ bgColor: "teal.400" }}
+                    mb={8}
+                  >
+                    구매
+                  </Button>
+                </InputGroup>
+              )}
+
+            {now >= launchpad.redemptionTime + KST_OFFSET && (
+              <Flex gap={4}>
+                <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
+                  <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
+                    토큰 받기
+                  </Text>
+                </Button>
+                <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
+                  <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
+                    환불 받기
+                  </Text>
+                </Button>
+              </Flex>
+            )}
           </Flex>
         </Flex>
         <Grid
@@ -352,7 +381,7 @@ const LaunchpadDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(launchpad.ticketInfo.launchPrice).toLocaleString()}
+              {Number(launchpad.launchpadInfo.pricePerToken).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -366,7 +395,7 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(launchpad.ticketInfo.totalAmount).toLocaleString()}
+              {Number(launchpad.launchpadInfo.tokenPool).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -380,7 +409,7 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(launchpad.ticketInfo.totalIssued).toLocaleString()}
+              {Number(launchpad.launchpadInfo.pricePerTicket).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -394,9 +423,7 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(
-                launchpad.ticketInfo.totalWinningTickets
-              ).toLocaleString()}
+              {Number(launchpad.launchpadInfo.winningTickets).toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -412,7 +439,9 @@ const LaunchpadDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(launchpad.ticketInfo.redemptionAmount).toLocaleString()}{" "}
+              {Number(
+                launchpad.launchpadInfo.totalRaisedAmount
+              ).toLocaleString()}{" "}
             </Text>
           </GridItem>
           <GridItem
@@ -426,7 +455,7 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {launchpad.ticketInfo.totalParticipants}
+              {launchpad.launchpadInfo.participants}
             </Text>
           </GridItem>
         </Grid>

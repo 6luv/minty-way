@@ -50,19 +50,15 @@ interface IMyToken {
 interface IProjectInfo {
   network: string;
   totalSupply: number;
-  hardCap: number;
-  platformRaise: number;
-  projectValuation: number;
-  initialMarketCap: number;
 }
 
-interface ITicketInfo {
-  launchPrice: number;
-  totalAmount: number;
-  totalIssued: number;
-  totalWinningTickets: number;
-  redemptionAmount: number;
-  totalParticipants: number;
+interface ILaunchpadInfo {
+  pricePerToken: number;
+  tokenPool: number;
+  pricePerTicket: number;
+  winningTickets: number;
+  totalRaisedAmount: number;
+  participants: number;
 }
 
 interface ILaunchpad {
@@ -79,7 +75,7 @@ interface ILaunchpad {
   lotteryEndTime: number;
   redemptionTime: number;
   projectInfo: IProjectInfo;
-  ticketInfo: ITicketInfo;
+  launchpadInfo: ILaunchpadInfo;
 }
 
 interface IDatePicker {

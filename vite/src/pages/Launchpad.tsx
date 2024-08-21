@@ -11,6 +11,7 @@ import { FC, useEffect } from "react";
 import Search from "../components/Search";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
+import LaunchpadTimer from "../components/LaunchpadTimer";
 
 const Launchpad: FC = () => {
   const { launchpadList, setLaunchpadList } = useOutletContext<OutletContext>();
@@ -24,7 +25,8 @@ const Launchpad: FC = () => {
     const storedLaunchpadList = JSON.parse(
       localStorage.getItem("launchpadList") || "[]"
     );
-    setLaunchpadList(storedLaunchpadList);
+    const reversedLaunchpadList = storedLaunchpadList.reverse();
+    setLaunchpadList(reversedLaunchpadList);
   }, []);
 
   return (
@@ -91,6 +93,7 @@ const Launchpad: FC = () => {
                 <Text fontWeight="bold" fontSize="28px" textAlign="center">
                   {v.name}
                 </Text>
+                <LaunchpadTimer launchpad={v} />
               </Flex>
             </GridItem>
           ))}

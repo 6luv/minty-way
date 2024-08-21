@@ -27,13 +27,14 @@ import HolderPieChart from "../components/HolderPieChart";
 import HolderAreaChart from "../components/HolderAreaChart";
 import { OutletContext } from "../components/Layout";
 import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
-import LaunchpadStatus from "../components/LaunchpadStatus";
+import LaunchpadTimer from "../components/LaunchpadTimer";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
   const token = location.state;
   const { showToast } = useToastNotification();
-  const { launchpadList, setLaunchpadList } = useOutletContext<OutletContext>();
+  const { launchpadList, setLaunchpadList, setStep } =
+    useOutletContext<OutletContext>();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
   const [launchpad, setLaunchpad] = useState<ILaunchpad | null>();
@@ -68,6 +69,7 @@ const TokenDetail: FC = () => {
   const updateLaunchpadList = (newLaunchpad: ILaunchpad) => {
     setLaunchpadList([...launchpadList, newLaunchpad]);
     setLaunchpad(newLaunchpad);
+    setStep(0);
     setHasTokenAddress(true);
   };
 
@@ -298,7 +300,7 @@ const TokenDetail: FC = () => {
               alignItems="center"
             >
               {hasTokenAddress ? (
-                <LaunchpadStatus launchpad={launchpad} />
+                <LaunchpadTimer launchpad={launchpad} />
               ) : (
                 <Flex flexDir="column" alignItems="center" gap={4}>
                   <Text fontSize="28px" fontWeight="bold">

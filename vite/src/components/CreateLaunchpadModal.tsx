@@ -34,7 +34,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
 }) => {
   const { launchpadList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
-  const [loading, setLoading] = useState<boolean>(false);
 
   const [subscriptionStartTime, setSubscriptionStartTime] = useState<number>(
     Number(new Date())
@@ -79,17 +78,13 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     useState<boolean>(false);
 
   const [description, setDescription] = useState<string>("");
-  const [hardCap, setHardCap] = useState<number>(0);
-  const [platformRaise, setPlatformRaise] = useState<number>(0);
-  const [projectValuation, setProjectValuation] = useState<number>(0);
-  const [initialMarketCap, setInitialMarketCap] = useState<number>(0);
 
-  const [launchPrice, setLaunchPrice] = useState<number>(0);
-  const [totalAmount, setTotalAmount] = useState<number>(0);
-  const [totalIssued, setTotalIssued] = useState<number>(0);
-  const [totalWinningTickets, setTotalWinningTickets] = useState<number>(0);
-  const [redemptionAmount, setRedemptionAmount] = useState<number>(0);
-  const [totalParticipants, setTotalParticipants] = useState<number>(0);
+  const [pricePerToken, setPricePerToken] = useState<number>(0);
+  const [tokenPool, setTokenPool] = useState<number>(0);
+  const [pricePerTicket, setPricePerTicket] = useState<number>(0);
+  const [winningTickets, setWinningTickets] = useState<number>(0);
+  const [totalRaisedAmount, setTotalRaisedAmount] = useState<number>(0);
+  const [participants, setParticipants] = useState<number>(0);
 
   const [selectedImage, setSelectedImage] = useState<
     string | ArrayBuffer | null | undefined
@@ -290,15 +285,11 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     if (
       !description ||
       !selectedImage ||
-      hardCap <= 0 ||
-      platformRaise <= 0 ||
-      projectValuation <= 0 ||
-      initialMarketCap <= 0 ||
-      launchPrice <= 0 ||
-      totalAmount <= 0 ||
-      totalIssued <= 0 ||
-      totalWinningTickets <= 0 ||
-      redemptionAmount <= 0
+      pricePerToken <= 0 ||
+      tokenPool <= 0 ||
+      pricePerTicket <= 0 ||
+      winningTickets <= 0 ||
+      totalRaisedAmount <= 0
     ) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
       return;
@@ -320,18 +311,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       projectInfo: {
         network: "Arbitrum",
         totalSupply: token.total_supply,
-        hardCap,
-        platformRaise,
-        projectValuation,
-        initialMarketCap,
       },
-      ticketInfo: {
-        launchPrice,
-        totalAmount,
-        totalIssued,
-        totalWinningTickets,
-        redemptionAmount,
-        totalParticipants,
+      launchpadInfo: {
+        pricePerToken,
+        tokenPool,
+        pricePerTicket,
+        winningTickets,
+        totalRaisedAmount,
+        participants,
       },
     };
 
@@ -550,7 +537,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 당 가격"
-                onChange={(e) => setHardCap(Number(e.target.value))}
+                onChange={(e) => setPricePerToken(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -571,7 +558,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 풀"
-                onChange={(e) => setPlatformRaise(Number(e.target.value))}
+                onChange={(e) => setTokenPool(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -596,7 +583,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="티켓 당 가격"
-                onChange={(e) => setProjectValuation(Number(e.target.value))}
+                onChange={(e) => setPricePerTicket(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -621,7 +608,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="당첨 티켓"
-                onChange={(e) => setInitialMarketCap(Number(e.target.value))}
+                onChange={(e) => setWinningTickets(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -642,7 +629,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="총 모금액"
-                onChange={(e) => setLaunchPrice(Number(e.target.value))}
+                onChange={(e) => setTotalRaisedAmount(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -667,104 +654,8 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="참여자"
-                onChange={(e) => setTotalAmount(Number(e.target.value))}
-                h="50px"
-                _focus={{
-                  bgColor: "gray.700",
-                  borderColor: "teal",
-                  boxShadow: "none",
-                }}
-              />
-            </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex
-                w="45%"
-                h="40px"
-                justifyContent="start"
-                alignItems="center"
-                borderRadius="md"
-              >
-                <Text fontWeight="bold" fontSize="20px">
-                  발행량
-                </Text>
-              </Flex>
-              <Input
-                fontSize="24px"
-                fontWeight="bold"
-                placeholder="발행량"
-                onChange={(e) => setTotalIssued(Number(e.target.value))}
-                h="50px"
-                _focus={{
-                  bgColor: "gray.700",
-                  borderColor: "teal",
-                  boxShadow: "none",
-                }}
-              />
-            </Flex>
-          </Flex>
-          <Flex justifyContent="center" gap={2}>
-            <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex h="40px" justifyContent="start" alignItems="center">
-                <Text fontWeight="bold" fontSize="20px">
-                  총 당첨 티켓 수
-                </Text>
-              </Flex>
-              <Input
-                fontSize="24px"
-                fontWeight="bold"
-                placeholder="총 당첨 티켓 수"
-                onChange={(e) => setTotalWinningTickets(Number(e.target.value))}
-                h="50px"
-                _focus={{
-                  bgColor: "gray.700",
-                  borderColor: "teal",
-                  boxShadow: "none",
-                }}
-              />
-            </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex
-                w="45%"
-                h="40px"
-                justifyContent="start"
-                alignItems="center"
-                borderRadius="md"
-              >
-                <Text fontWeight="bold" fontSize="20px">
-                  티켓 당 교환 금액
-                </Text>
-              </Flex>
-              <Input
-                fontSize="24px"
-                fontWeight="bold"
-                placeholder="티켓 당 교환 금액"
-                onChange={(e) => setRedemptionAmount(Number(e.target.value))}
-                h="50px"
-                _focus={{
-                  bgColor: "gray.700",
-                  borderColor: "teal",
-                  boxShadow: "none",
-                }}
-              />
-            </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex
-                w="45%"
-                h="40px"
-                justifyContent="start"
-                alignItems="center"
-                borderRadius="md"
-              >
-                <Text fontWeight="bold" fontSize="20px">
-                  총 참가자 수
-                </Text>
-              </Flex>
-              <Input
-                fontSize="24px"
-                fontWeight="bold"
-                placeholder="총 참가자 수"
-                value={totalParticipants}
                 isDisabled={true}
+                value={participants}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
