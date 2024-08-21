@@ -10,9 +10,10 @@ import { useNavigate } from "react-router-dom";
 interface HeaderProps {
   signer: JsonRpcSigner | null;
   setSigner: Dispatch<SetStateAction<JsonRpcSigner | null>>;
+  point: number;
 }
 
-const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
+const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
   const navigator = useNavigate();
 
   const getSigner = async () => {
@@ -76,11 +77,16 @@ const Header: FC<HeaderProps> = ({ signer, setSigner }) => {
       </Flex>
       <Flex>
         {signer ? (
-          <HeaderMenu
-            text={truncateAddress(signer.address)}
-            menuItem={["마이페이지", "로그아웃"]}
-            setSigner={setSigner}
-          />
+          <Flex alignItems="center" gap={4}>
+            <Text color="#ffd700" fontWeight="bold" fontSize="18px">
+              {point} 포인트
+            </Text>
+            <HeaderMenu
+              text={truncateAddress(signer.address)}
+              menuItem={["마이페이지", "로그아웃"]}
+              setSigner={setSigner}
+            />
+          </Flex>
         ) : (
           <Button
             p={0}
