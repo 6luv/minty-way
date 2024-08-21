@@ -34,26 +34,40 @@ import LaunchpadTimer from "../components/LaunchpadTimer";
 import { OutletContext } from "../components/Layout";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
-import { getSubscriber, subscription } from "../scripts/launchpadContract";
+import {
+  getSubscriberCount,
+  isSubscriber,
+  subscription,
+  buyTicket,
+  getTicketAmount,
+} from "../scripts/launchpadContract";
 
 const LaunchpadDetail: FC = () => {
   const { showToast } = useToastNotification();
   const { tokenAddress } = useParams<{ tokenAddress: string }>();
   const [launchpad, setLaunchpad] = useState<ILaunchpad>();
   const { signer, step, point, setPoint } = useOutletContext<OutletContext>();
-  const [subscriber, setSubscriber] = useState<number>(0);
+  const [subscriberCount, setSubscriberCount] = useState<number>(0);
+  const [isSubscribe, setIsSubscribe] = useState<boolean>();
   const [subscriptionTrigger, setSubscriptionTrigger] = useState(false);
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
+  const [ticketAmount, setTicketAmount] = useState<number>();
+  const [totalTicketAmount, setTotalTicketAmount] = useState<number>(0);
+  const [buyTicketLoading, setTicketLoading] = useState(false);
 
   const handleGetSubscriber = async () => {
+    if (!tokenAddress) return;
+
     try {
-      setSubscriber(await getSubscriber(tokenAddress!));
+      setSubscriberCount(await getSubscriberCount(tokenAddress));
     } catch (error) {
       console.error(error);
     }
   };
 
   const onClickSubscription = async () => {
+    if (!tokenAddress || !signer) return;
+
     setSubscriptionLoading(true);
     console.log("point : ", point);
     if (point < 100) {
@@ -63,7 +77,7 @@ const LaunchpadDetail: FC = () => {
     }
 
     try {
-      await subscription(signer!.address, tokenAddress!, point);
+      await subscription(signer.address, tokenAddress, point);
       setSubscriptionTrigger((prev) => !prev);
       setPoint(point - 100);
       showToast("구독이 완료되었습니다.", "", "success");
@@ -72,6 +86,46 @@ const LaunchpadDetail: FC = () => {
       showToast("이미 구독 중입니다.", "", "error");
       console.error(error);
       setSubscriptionLoading(false);
+    }
+  };
+
+  const handleSubscribe = async () => {
+    if (!tokenAddress || !signer) return;
+
+    try {
+      setIsSubscribe(await isSubscriber(tokenAddress, signer.address));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleTicketAmount = async () => {
+    if (!tokenAddress) return;
+
+    try {
+      setTotalTicketAmount(await getTicketAmount(tokenAddress));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const onClickBuyTicket = async () => {
+    if (!tokenAddress || !launchpad || !ticketAmount) return;
+
+    setTicketLoading(true);
+    try {
+      await buyTicket(
+        tokenAddress,
+        launchpad?.launchpadInfo.pricePerTicket,
+        ticketAmount
+      );
+      showToast(`${ticketAmount}장 구매되었습니다.`, "", "success");
+      setTotalTicketAmount(totalTicketAmount + ticketAmount);
+      setTicketLoading(false);
+    } catch (error) {
+      console.log(error);
+      showToast("금액이 부족합니다.", "", "error");
+      setTicketLoading(false);
     }
   };
 
@@ -89,6 +143,9 @@ const LaunchpadDetail: FC = () => {
         setLaunchpad(l);
       }
     });
+
+    handleSubscribe();
+    handleTicketAmount();
   }, [tokenAddress, signer]);
 
   const [now, setNow] = useState(Date.now() + 9 * 60 * 60 * 1000);
@@ -142,6 +199,10 @@ const LaunchpadDetail: FC = () => {
       "컨트랙트 주소가 클립보드에 복사되었습니다.",
       "success"
     );
+  };
+
+  const onClickMax = () => {
+    setTicketAmount(point / 100);
   };
 
   return (
@@ -372,7 +433,7 @@ const LaunchpadDetail: FC = () => {
                   _hover={{ bgColor: "teal.400" }}
                   onClick={onClickSubscription}
                   isLoading={subscriptionLoading}
-                  isDisabled={subscriptionLoading}
+                  isDisabled={subscriptionLoading || isSubscribe}
                 >
                   <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
                     구독
@@ -381,33 +442,53 @@ const LaunchpadDetail: FC = () => {
               )}
             {now >= launchpad.ticketStartTime + KST_OFFSET &&
               now < launchpad.ticketEndTime + KST_OFFSET && (
-                <InputGroup w="90%" mx={12}>
-                  <Input
-                    placeholder="티켓 수"
-                    variant="filled"
-                    bgColor="gray.700"
-                    _hover={{ bgColor: "gray.600" }}
-                    _placeholder={{ color: "gray.400" }}
-                    _focus={{ bgColor: "gray.600", borderColor: "teal" }}
-                    color="white"
-                  />
-                  <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
-                    <Text color="white" fontWeight="bold">
-                      MAX
-                    </Text>
-                  </Button>
-                  <Button
-                    bgColor="teal"
-                    _hover={{ bgColor: "teal.400" }}
-                    mb={8}
-                    ml={4}
-                    w={20}
-                  >
-                    <Text color="white" fontWeight="bold">
-                      구매
-                    </Text>
-                  </Button>
-                </InputGroup>
+                <Flex
+                  flexDir="column"
+                  justifyContent="center"
+                  alignItems="center"
+                  gap={4}
+                >
+                  <Text
+                    fontWeight="bold"
+                    fontSize="20px"
+                  >{`${totalTicketAmount}장 보유`}</Text>
+                  <InputGroup w="90%" mx={12}>
+                    <Input
+                      placeholder="티켓 수"
+                      variant="filled"
+                      bgColor="gray.700"
+                      _hover={{ bgColor: "gray.600" }}
+                      _placeholder={{ color: "gray.400" }}
+                      _focus={{ bgColor: "gray.600", borderColor: "teal" }}
+                      color="white"
+                      value={ticketAmount}
+                      onChange={(e) => setTicketAmount(Number(e.target.value))}
+                    />
+                    <Button
+                      bgColor="teal"
+                      _hover={{ bgColor: "teal.400" }}
+                      onClick={onClickMax}
+                    >
+                      <Text color="white" fontWeight="bold">
+                        MAX
+                      </Text>
+                    </Button>
+                    <Button
+                      bgColor="teal"
+                      _hover={{ bgColor: "teal.400" }}
+                      mb={8}
+                      ml={4}
+                      w={20}
+                      onClick={onClickBuyTicket}
+                      isDisabled={!isSubscribe}
+                      isLoading={buyTicketLoading}
+                    >
+                      <Text color="white" fontWeight="bold">
+                        구매
+                      </Text>
+                    </Button>
+                  </InputGroup>
+                </Flex>
               )}
             {now >= launchpad.redemptionTime + KST_OFFSET && (
               <Flex gap={4}>
@@ -519,7 +600,7 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {subscriber}
+              {subscriberCount}
               {/* {launchpad.launchpadInfo.participants} */}
             </Text>
           </GridItem>

@@ -7,11 +7,13 @@ interface IERC20 {
 }
 
 contract Launchpad {
+    address public owner;
     address public tokenAddress;
     uint public subscriberCount;
 
     constructor(address _tokenAddress) {
         tokenAddress = _tokenAddress;
+        owner = msg.sender;
     }
 
     mapping(address => uint) ticketAmount;
@@ -39,6 +41,7 @@ contract Launchpad {
         for (uint i = 0; i < _ticketAmount; i ++) {
             buyer.push(msg.sender);
         }
+        // payable(owner).transfer(_ticketPrice * _ticketAmount);
     }
 
     function getTicketAmount() public view returns(uint) {
