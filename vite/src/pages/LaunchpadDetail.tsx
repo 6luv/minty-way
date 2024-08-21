@@ -34,13 +34,33 @@ import LaunchpadTimer from "../components/LaunchpadTimer";
 import { OutletContext } from "../components/Layout";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
+import { getSubscriber, subscription } from "../scripts/launchpadContract";
 
 const LaunchpadDetail: FC = () => {
   const { showToast } = useToastNotification();
   const { tokenAddress } = useParams<{ tokenAddress: string }>();
   const [launchpad, setLaunchpad] = useState<ILaunchpad>();
-
   const { step } = useOutletContext<OutletContext>();
+  const [subscriber, setSubscriber] = useState<number>(0);
+  const [subscriptionTrigger, setSubscriptionTrigger] = useState(false);
+
+  const handleGetSubscriber = async () => {
+    try {
+      setSubscriber(await getSubscriber(tokenAddress!));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const onClickSubscription = async () => {
+    try {
+      await subscription(tokenAddress!);
+      // await handleGetSubscriber();
+      setSubscriptionTrigger((prev) => !prev);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
     const storedLaunchpadList = JSON.parse(
@@ -48,8 +68,6 @@ const LaunchpadDetail: FC = () => {
     );
 
     storedLaunchpadList.find((l: ILaunchpad) => {
-      console.log("launchpad ", l.tokenAddress);
-      console.log("tokenAddress", tokenAddress);
       const matched =
         l.tokenAddress.toLocaleLowerCase() ===
         tokenAddress?.toLocaleLowerCase();
@@ -70,7 +88,13 @@ const LaunchpadDetail: FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  if (!launchpad) {
+  useEffect(() => {
+    if (tokenAddress) {
+      handleGetSubscriber();
+    }
+  }, [tokenAddress, subscriptionTrigger]);
+
+  if (!launchpad || !tokenAddress) {
     console.error("해당 토큰 주소에 대한 런치패드 정보를 찾을 수 없습니다.");
     return <div>런치패드 정보를 찾을 수 없습니다.</div>;
   }
@@ -333,7 +357,11 @@ const LaunchpadDetail: FC = () => {
             <LaunchpadTimer launchpad={launchpad} />
             {now >= launchpad.subscriptionStartTime + KST_OFFSET &&
               now < launchpad.subscriptionEndTime + KST_OFFSET && (
-                <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
+                <Button
+                  bgColor="teal"
+                  _hover={{ bgColor: "teal.400" }}
+                  onClick={onClickSubscription}
+                >
                   <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
                     구독
                   </Text>
@@ -479,7 +507,8 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {launchpad.launchpadInfo.participants}
+              {subscriber}
+              {/* {launchpad.launchpadInfo.participants} */}
             </Text>
           </GridItem>
         </Grid>

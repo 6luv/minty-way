@@ -23,12 +23,9 @@ import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
 import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
-import { useOutletContext } from "react-router-dom";
-import { OutletContext } from "../components/Layout";
 
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
-  const [point, setPoint] = useOutletContext<OutletContext>();
 
   const handleMintAction = (action: string, tokenName: string) => {
     console.log(`${action} mint for ${tokenName}`);

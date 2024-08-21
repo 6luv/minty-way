@@ -18,6 +18,7 @@ import DatePickerInput from "./DatePickerInput";
 import { OutletContext } from "./Layout";
 import { useOutletContext } from "react-router-dom";
 import useToastNotification from "../hooks/useToastNotification";
+import { deployLaunchpadContract } from "../scripts/launchpadContract";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
@@ -85,7 +86,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   const [pricePerTicket, setPricePerTicket] = useState<number>(0);
   const [winningTickets, setWinningTickets] = useState<number>(0);
   const [totalRaisedAmount, setTotalRaisedAmount] = useState<number>(0);
-  const [participants, setParticipants] = useState<number>(0);
 
   const [selectedImage, setSelectedImage] = useState<
     string | ArrayBuffer | null | undefined
@@ -321,16 +321,16 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
         pricePerTicket,
         winningTickets,
         totalRaisedAmount,
-        participants,
+        participants: 0,
       },
     };
 
-    // try {
-    //   const presaleAddress = await deployPresale();
-    //   console.log(`Presale Manager deployed at address: ${presaleAddress}`);
-    // } catch (error) {
-    //   console.error("Error deploying Presale Manager:", error);
-    // }
+    try {
+      const launchpadAddress = await deployLaunchpadContract(newLaunchpad);
+      console.log(`Launchpad deployed at address: ${launchpadAddress}`);
+    } catch (error) {
+      console.error("Error deploying Launchpad:", error);
+    }
 
     const storedLaunchpadList = JSON.parse(
       localStorage.getItem("launchpadList") || "[]"
@@ -659,7 +659,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontWeight="bold"
                 placeholder="참여자"
                 isDisabled={true}
-                value={participants}
+                value={0}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
