@@ -106,10 +106,6 @@ const LaunchpadDetail: FC = () => {
       EndTime: formatDateInKorean(launchpad.subscriptionEndTime),
     },
     {
-      title: "스냅샷",
-      StartTime: formatDateInKorean(launchpad.snapshotTime),
-    },
-    {
       title: "티켓 구매",
       StartTime: formatDateInKorean(launchpad.ticketStartTime),
       EndTime: formatDateInKorean(launchpad.ticketEndTime),

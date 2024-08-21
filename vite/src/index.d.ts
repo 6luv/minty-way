@@ -68,7 +68,6 @@ interface ILaunchpad {
   image: string | ArrayBuffer | null | undefined;
   subscriptionStartTime: number;
   subscriptionEndTime: number;
-  snapshotTime: number;
   ticketStartTime: number;
   ticketEndTime: number;
   lotteryStartTime: number;

@@ -5,7 +5,6 @@ import { OutletContext } from "../components/Layout";
 interface Launchpad {
   subscriptionStartTime: number;
   subscriptionEndTime: number;
-  snapshotTime: number;
   ticketStartTime: number;
   ticketEndTime: number;
   lotteryStartTime: number;
@@ -39,7 +38,6 @@ export const useLaunchpadTimer = (launchpad: Launchpad) => {
           name: "subscription",
           time: launchpad.subscriptionEndTime + KST_OFFSET,
         },
-        { name: "snapshot", time: launchpad.snapshotTime + KST_OFFSET },
         { name: "preTicket", time: launchpad.ticketStartTime + KST_OFFSET },
         { name: "ticket", time: launchpad.ticketEndTime + KST_OFFSET },
         { name: "preLottery", time: launchpad.lotteryStartTime + KST_OFFSET },
@@ -82,7 +80,6 @@ export const useLaunchpadTimer = (launchpad: Launchpad) => {
   }, [
     launchpad.subscriptionStartTime,
     launchpad.subscriptionEndTime,
-    launchpad.snapshotTime,
     launchpad.ticketStartTime,
     launchpad.ticketEndTime,
     launchpad.lotteryStartTime,
@@ -96,8 +93,6 @@ export const useLaunchpadTimer = (launchpad: Launchpad) => {
         return "구독 시작 전";
       case "subscription":
         return "구독 진행 중";
-      case "snapshot":
-        return "스냅샷 전";
       case "preTicket":
         return "티켓 구매 전";
       case "ticket":
@@ -120,20 +115,17 @@ export const useLaunchpadTimer = (launchpad: Launchpad) => {
       case "preSubscription":
         setStep(0);
         break;
-      case "snapshot":
+      case "preTicket":
         setStep(1);
         break;
-      case "preTicket":
+      case "preLottery":
         setStep(2);
         break;
-      case "preLottery":
+      case "redemption":
         setStep(3);
         break;
-      case "redemption":
-        setStep(4);
-        break;
       case "end":
-        setStep(5);
+        setStep(4);
         break;
     }
   }, [currentPhase, setStep]);

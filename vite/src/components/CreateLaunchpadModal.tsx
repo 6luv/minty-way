@@ -43,7 +43,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   const [subscriptionEndTime, setSubscriptionEndTime] = useState<number>(
     Number(new Date())
   );
-  const [snapshotTime, setSnapshotTime] = useState<number>(Number(new Date()));
   const [ticketStartTime, setTicketStartTime] = useState<number>(
     Number(new Date())
   );
@@ -65,8 +64,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   const [subscriptionStartTimePickerOpen, setSubscriptionStartTimePickerOpen] =
     useState<boolean>(false);
   const [subscriptionEndTimePickerOpen, setSubscriptionEndTimePickerOpen] =
-    useState<boolean>(false);
-  const [snapshotTimePickerOpen, setSnapshotTimePickerOpen] =
     useState<boolean>(false);
   const [ticketStartTimePickerOpen, setTicketStartTimePickerOpen] =
     useState<boolean>(false);
@@ -108,18 +105,8 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
 
   const handleSubscriptionEndTimeChange = (date: number) => {
     setSubscriptionEndTime(date);
-    setSnapshotTime(date);
-    setSubscriptionEndTimePickerOpen(false);
-  };
-
-  const handleSnapshotTimeClick = () => {
-    setSnapshotTimePickerOpen(true);
-  };
-
-  const handleSnapshotTimeChange = (date: number) => {
-    setSnapshotTime(date);
     setTicketStartTime(date);
-    setSnapshotTimePickerOpen(false);
+    setSubscriptionEndTimePickerOpen(false);
   };
 
   const handleTicketStartTimeClick = () => {
@@ -193,24 +180,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       minTime: new Date(subscriptionStartTime),
     },
     {
-      label: "스냅샷 시간",
-      selectedDate: snapshotTime,
-      onChange: handleSnapshotTimeChange,
-      pickerOpen: snapshotTimePickerOpen,
-      onClickPicker: handleSnapshotTimeClick,
-      onClosePicker: () => setSnapshotTimePickerOpen(false),
-      minDate: new Date(subscriptionEndTime),
-      minTime: new Date(subscriptionEndTime),
-    },
-    {
       label: "티켓 구매 시작 시간",
       selectedDate: ticketStartTime,
       onChange: handleTicketStartTimeChange,
       pickerOpen: ticketStartTimePickerOpen,
       onClickPicker: handleTicketStartTimeClick,
       onClosePicker: () => setTicketStartTimePickerOpen(false),
-      minDate: new Date(snapshotTime),
-      minTime: new Date(snapshotTime),
+      minDate: new Date(subscriptionEndTime),
+      minTime: new Date(subscriptionEndTime),
     },
     {
       label: "티켓 구매 종료 시간",
@@ -305,7 +282,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       image: selectedImage,
       subscriptionStartTime,
       subscriptionEndTime,
-      snapshotTime,
       ticketStartTime,
       ticketEndTime,
       lotteryStartTime,
@@ -473,10 +449,10 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
             {renderDatePickers(datePickers.slice(0, 2))}
           </Flex>
           <Flex justifyContent="center" gap={2}>
-            {renderDatePickers(datePickers.slice(2, 5))}
+            {renderDatePickers(datePickers.slice(2, 4))}
           </Flex>
           <Flex justifyContent="center" gap={2}>
-            {renderDatePickers(datePickers.slice(5, 8))}
+            {renderDatePickers(datePickers.slice(4, 7))}
           </Flex>
           <Flex justifyContent="center" gap={2}>
             <Flex flexDir="column" color="white" p={4} w="41%">
