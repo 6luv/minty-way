@@ -8,32 +8,32 @@ interface IERC20 {
 
 contract Launchpad {
     address public tokenAddress;
-    uint public participants;
+    uint public subscriberCount;
 
     constructor(address _tokenAddress) {
         tokenAddress = _tokenAddress;
-        participants = 0;
     }
 
     mapping(address => uint) ticketAmount;
     mapping(address => bool) public winners;
     mapping(address => bool) public nonWinners;
     mapping(address => bool) public subscribers;
-
     mapping(address => uint) scores;
-    address[] buyer;
+    address[] public buyer;
 
-    function subscription() public {
-        require(!subscribers[msg.sender], unicode"이미 구독 중입니다.");
-        subscribers[msg.sender] = true;
-        participants++;
+    function subscription(address _sender, uint _point) public {
+        require(!subscribers[_sender], unicode"이미 구독 중입니다.");
+        require(_point >= 100, unicode"포인트가 부족합니다.");
+        subscribers[_sender] = true;
+        subscriberCount++;
     }
 
-    function getParticipants() public view returns(uint) {
-        return participants;
+    function getSubscribers() public view returns(uint) {
+        return subscriberCount;
     }
 
     function buyTicket(uint _ticketPrice, uint _ticketAmount) public payable {
+        require(subscribers[msg.sender], unicode"구독 대상자가 아닙니다.");
         require(msg.value >= _ticketPrice * _ticketAmount, unicode"금액이 부족합니다.");
         ticketAmount[msg.sender] += _ticketAmount;
         for (uint i = 0; i < _ticketAmount; i ++) {

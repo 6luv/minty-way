@@ -12,13 +12,15 @@ export interface OutletContext {
   setLaunchpadList: Dispatch<SetStateAction<ILaunchpad[]>>;
   step: number;
   setStep: Dispatch<SetStateAction<number>>;
+  point: number;
+  setPoint: Dispatch<SetStateAction<number>>;
 }
 
 const Layout: FC = () => {
   const [signer, setSigner] = useState<JsonRpcSigner | null>(null);
   const [launchpadList, setLaunchpadList] = useState<ILaunchpad[]>([]);
   const [step, setStep] = useState<number>(0);
-  const [point, setPoint] = useState<number>(0);
+  const [point, setPoint] = useState<number>(200);
 
   return (
     <Flex minH="100vh" flexDir="column" bgColor="backgroundColor">

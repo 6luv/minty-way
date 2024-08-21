@@ -1,2 +1,2 @@
 export const launchpadManagerContractAddress =
-  "0xf43Fc621d6F6Cc826C8E1B4da2EBF95B8c28578c";
+  "0x9DC049EefA399700ff4C8b5A9E277428Fdb11E1a";

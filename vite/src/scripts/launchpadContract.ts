@@ -58,7 +58,11 @@ export async function deployLaunchpadContract(launchpad: ILaunchpad) {
   return launchpadContract.target;
 }
 
-export async function subscription(tokenAddress: string) {
+export async function subscription(
+  sender: string,
+  tokenAddress: string,
+  point: number
+) {
   const wallet = await getWallet();
 
   console.log(wallet);
@@ -70,7 +74,6 @@ export async function subscription(tokenAddress: string) {
     const launchpadAddress = await launchpadManagerContract.getLaunchpad(
       tokenAddress
     );
-    // await launchpadAddress.waitForDeployment();
     console.log("getLaunchpad : ", launchpadAddress);
 
     const launchpadContract = new ethers.Contract(
@@ -79,13 +82,14 @@ export async function subscription(tokenAddress: string) {
       wallet
     );
 
-    console.log(launchpadContract);
+    console.log("launch!!!!!!!!!!!!!!!!!!!!!!!!", launchpadContract);
 
-    const tx = await launchpadContract.subscription();
+    const tx = await launchpadContract.subscription(sender, point);
     await tx.wait();
     console.log("subscription : ", tx);
   } catch (error) {
     console.error(error);
+    throw error;
   }
 }
 
@@ -106,7 +110,9 @@ export async function getSubscriber(tokenAddress: string): Promise<number> {
       wallet
     );
 
-    const subscriber = await launchpadContract.getParticipants();
+    console.log("contract@!!!!!!!!!", launchpadContract);
+
+    const subscriber = await launchpadContract.getSubscribers();
     // await subscriber.waitForDeployment();
     console.log("subscriber : ", Number(subscriber));
     return Number(subscriber);

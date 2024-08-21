@@ -40,9 +40,10 @@ const LaunchpadDetail: FC = () => {
   const { showToast } = useToastNotification();
   const { tokenAddress } = useParams<{ tokenAddress: string }>();
   const [launchpad, setLaunchpad] = useState<ILaunchpad>();
-  const { step } = useOutletContext<OutletContext>();
+  const { signer, step, point, setPoint } = useOutletContext<OutletContext>();
   const [subscriber, setSubscriber] = useState<number>(0);
   const [subscriptionTrigger, setSubscriptionTrigger] = useState(false);
+  const [subscriptionLoading, setSubscriptionLoading] = useState(false);
 
   const handleGetSubscriber = async () => {
     try {
@@ -53,16 +54,29 @@ const LaunchpadDetail: FC = () => {
   };
 
   const onClickSubscription = async () => {
+    setSubscriptionLoading(true);
+    console.log("point : ", point);
+    if (point < 100) {
+      showToast("포인트가 부족합니다.", "", "error");
+      setSubscriptionLoading(false);
+      return;
+    }
+
     try {
-      await subscription(tokenAddress!);
-      // await handleGetSubscriber();
+      await subscription(signer!.address, tokenAddress!, point);
       setSubscriptionTrigger((prev) => !prev);
+      setPoint(point - 100);
+      showToast("구독이 완료되었습니다.", "", "success");
+      setSubscriptionLoading(false);
     } catch (error) {
+      showToast("이미 구독 중입니다.", "", "error");
       console.error(error);
+      setSubscriptionLoading(false);
     }
   };
 
   useEffect(() => {
+    setPoint(200);
     const storedLaunchpadList = JSON.parse(
       localStorage.getItem("launchpadList") || "[]"
     );
@@ -75,7 +89,7 @@ const LaunchpadDetail: FC = () => {
         setLaunchpad(l);
       }
     });
-  }, [tokenAddress]);
+  }, [tokenAddress, signer]);
 
   const [now, setNow] = useState(Date.now() + 9 * 60 * 60 * 1000);
   const KST_OFFSET = 9 * 60 * 60 * 1000;
@@ -357,6 +371,8 @@ const LaunchpadDetail: FC = () => {
                   bgColor="teal"
                   _hover={{ bgColor: "teal.400" }}
                   onClick={onClickSubscription}
+                  isLoading={subscriptionLoading}
+                  isDisabled={subscriptionLoading}
                 >
                   <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
                     구독
