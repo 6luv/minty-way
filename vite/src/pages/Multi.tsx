@@ -1,13 +1,15 @@
-import { Box, Button, Flex, Image, Input, Select, Text, Textarea } from "@chakra-ui/react";
+import { Box, Button, Flex, Select, Text } from "@chakra-ui/react";
 import { ChangeEvent, FC, useEffect, useRef, useState } from "react";
 import * as XLSX from "xlsx";
-import { TbFileUpload, TbSend } from "react-icons/tb";
-import { Tooltip } from '@chakra-ui/react';
-import multisenderExcel from "../../public/multiExcel.png";
-import multisenderTxt from "../../public/multiTxt.png";
+
+
+import MultiInputSet from "../components/MultiInputSet";
+import MultiTextarea from "../components/MultiTextarea";
+import MultiUploadTooltip from "../components/MultiUploadTooltip";
+import { TbSend } from "react-icons/tb";
 
 const Multi: FC = () => {
-    const inputRef = useRef<HTMLInputElement>(null); // ref 생성
+    
     const textareaRef = useRef<HTMLTextAreaElement>(null); // Textarea를 참조할 ref
     const [excelValue, setExcelValue] = useState<any>("");
     const [inputValue, setInputValue] = useState<string>("");
@@ -40,19 +42,6 @@ const Multi: FC = () => {
         }
     }
 
-    //const isValid =/^0x[a-fA-F0-9]{40},\d+(\.\d+)?(\r?\n0x[a-fA-F0-9]{40},\d+(\.\d+)?)*$/i.test(input);
-    // ^ : 문자열 시작
-    // 0x : 0x로 시작
-    // [a-fA-F0-9] : []문자 클래스 안에 소문자 a~f, 대문자 A~F, 숫자 0~9
-    // {40} 바로 앞 패턴이 40개 옴 : 주소는 1바이트는 16진수 2개 20 바이트는 16진수 40개 지갑주소 40자리 보장
-    // , : 지갑주소 뒤에는 , 가 와야함
-    // \d+ : 숫자 0~9 일치하는 패턴
-    // (\.\d+)? : () 는 그룹화, \.은 문자로서 소수점, \d+은 소수점 뒤에 하나 이상의 숫자, ?는 소수점 부분이 선택적
-    // (\r?\n0x[a-fA-F0-9]{40},\d+(\.\d+)?)*: 줄바꿈 문자가 올 수 있고 또 다른 주소랑 수량 패턴이 반복될 수 있음 \r?\n는 Windows (\r\n) 및 Unix (\n) 스타일의 줄바꿈을 처리
-    // $: 문자열의 끝 의미 /i: 대소문자를 구분하지 않음.
-
-    // , 이후에 수량입력할 때 빈칸 있어도 되게끔 수정하기 trim 사용해보자
-
     if (!isValid) {
       setIsError(true);
       alert("전송 불가능");
@@ -62,11 +51,7 @@ const Multi: FC = () => {
     }
     };
 
-    const onClickInput = () => {
-    if (inputRef.current) {
-      inputRef.current.click(); // input의 click() 메서드를 호출
-    }
-    };
+    
 
     const onChangeFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const reader = new FileReader(); // 브라우저 내에서 파일을 읽을 수 있도록 해주는 객체 웹API 일부
@@ -138,14 +123,6 @@ const Multi: FC = () => {
             } else {
                 alert("빈엑셀 입니다");//출력확인
             }
-    // console.log(arrayBuffer); arrayBuffer(9076) 파일크기가 9076바이트 length 9076 //파일 안에 있는 모든 데이터 포함
-    // console.log(eventTarget.onload);Uint8Array(9076) [80, 75, 3, 4, 20, 0, 6, 0, 8, 0, 0, 0, 33, 0, 98, 238, 157, 104, 94, 1 ... 어레이 형식으로 출력
-    // console.log(workbook)  시트네임, sheets/sheet1/A1: type: 's' v : 지갑주소/B1: type : 'n' v : 보내는 양
-    // console.log(workbook.Sheets.Sheet1.A1); Sheet명이 Sheet1의 A1 데이터 반환
-    // console.log(workbook.Sheets.Sheet1["!ref"]); Sheet명이 Sheet1의 A1 데이터 반환
-    // console.log(workbook.Sheets.Sheet1.A1.v); Sheet명이 Sheet1의 A1 데이터 반환
-    // const cell = workbook.Sheets.Sheet1.A1.v
-    // setExcelValue(cell);
         setInputKey(inputKey + 1);
         }
     };
@@ -181,48 +158,9 @@ const Multi: FC = () => {
                         <Button w="49%" onClick={() => setAddrAmountInputPage(1)}>주소 수량 입력 2</Button>
                     </Flex>
                         {addrAmountInputPage == 0 ?
-                        <Textarea
-                        ref={textareaRef} // Textarea에 ref 할당
-                        disabled={isTextareaDisable}
-                        color="white"
-                        bgColor="gray.600"
-                        fontSize="xl"
-                        h="md"
-                        resize="none"
-                        onChange={inputChange}
-                        borderColor="teal.500"
-                        borderWidth="2px"
-                        placeholder="주소 , 보내는 수량
-예시)
-0xf94Ab9d4bF12fd32D2Ee9d43134f26eB25e2C4D4,100
-0x3da2fF368D0131798F76E760e20B44Ec82B2Bae6,100" /> :
-                        <Flex color="white" justifyContent="space-between">
-                            <Input w="75%"/>
-                            <Input w="15%"/>
-                            <Button>+</Button>
-                        </Flex>}
-                    <Flex mt="5">
-                        <input key={inputKey} id="file2" type="file" onChange={onChangeFile} style={{ display: "none"}} ref={inputRef}/>
-                        <Button onClick={() => onClickInput() } color="white" bgColor="teal" borderWidth="2px" borderColor="teal.500" alignItems="center" _hover={{ bgColor: "teal.400" }}><Text mr="1" color="white" >excel/csv/txt</Text><TbFileUpload size="25"/></Button>
-                        <Tooltip
-                         label={<Box><Image width="300px" h="100px" src={multisenderExcel}/><Text fontSize={21}>A 열 : 지갑주소, B 열 : 보내는 수량</Text></Box>} 
-                         width={600}
-                         placement="top"
-                         aria-label='A tooltip'>
-                          <Button ml="4" variant="ghost" borderColor="teal.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>excel ?</Button>
-                        </Tooltip>
-                        <Tooltip
-                         label={<Box><Image width="300px" h="100px" src={multisenderTxt}/><Text fontSize={21}>지갑주소 , 보내는 수량</Text></Box>} 
-                         width={600}
-                         placement="top"
-                         aria-label='A tooltip'>
-                          <Button ml="4" variant="ghost" borderColor="teal.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>txt ?</Button>
-                        </Tooltip>
-                        {excelValue? 
-                        <Button ml="4" w="16" onClick={() => {setIsTextareaDisable(false);setExcelValue("")}} variant="ghost" borderColor="teal.500" borderWidth="2px" color="white" bgColor="teal" _hover={{ bgColor: "teal.400" }}>수정</Button> :
-                        <></>
+                        <MultiTextarea textareaRef={textareaRef} isTextareaDisable={isTextareaDisable} inputChange={inputChange}/> : <MultiInputSet/>
                         }
-                    </Flex>
+                    <MultiUploadTooltip inputKey={inputKey} onChangeFile={onChangeFile} excelValue={excelValue} setIsTextareaDisable={setIsTextareaDisable} setExcelValue={setExcelValue}/>
                     
                     <Button onClick={checkFormat} borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
                         <TbSend size="20"/>
