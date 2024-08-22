@@ -1,18 +1,18 @@
 import { ethers } from "ethers";
 import dotenv from "dotenv";
-import erc20PermissionsControlData from "../artifacts/contracts/Permissions/Permissions.sol/ERC20PermissionsControl.json" assert { type: "json" };
+import MintyWay_MintProData from "../artifacts/contracts/Permissions/Permissions.sol/MintyWay_MintPro.json" assert { type: "json" };
 
 dotenv.config();
 
-async function deployERC20PermissionsControl() {
+async function deployMintyWay_MintPro() {
   const provider = new ethers.JsonRpcProvider("https://arb1.arbitrum.io/rpc");
   const wallet = new ethers.Wallet(
     process.env.VITE_ARBITRUM_PRIVATE_KEY,
     provider
   );
 
-  const erc20Abi = erc20PermissionsControlData.abi;
-  const erc20Bytecode = erc20PermissionsControlData.bytecode;
+  const erc20Abi = MintyWay_MintProData.abi;
+  const erc20Bytecode = MintyWay_MintProData.bytecode;
   const contractFactory = new ethers.ContractFactory(
     erc20Abi,
     erc20Bytecode,
@@ -23,6 +23,6 @@ async function deployERC20PermissionsControl() {
   const contract = await contractFactory.deploy("TokenName", "TOKEN", 1000000);
 }
 
-deployERC20PermissionsControl().catch((error) => {
+deployMintyWay_MintPro().catch((error) => {
   console.error("Error deploying contract:", error);
 });

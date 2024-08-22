@@ -33,16 +33,32 @@ import useToastNotification from "../hooks/useToastNotification";
 import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
-import erc20PermissionsControlData from "../../artifacts/contracts/Permissions/Permissions.sol/ERC20PermissionsControl.json";
+import erc20PermissionsControlData from "../../artifacts/contracts/Permissions/Permissions.sol/MintyWay_MintPro.json";
 
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const {
+    isOpen: isRevokeModalOpen,
+    onOpen: onRevokeModalOpen,
+    onClose: onRevokeModalClose,
+  } = useDisclosure();
   const [userAddress, setUserAddress] = useState("");
-  const [selectedTokenName, setSelectedTokenName] = useState("");
-  async function handleMintAction(action: string, tokenName: string) {
+  const [selectedTokenName, setSelectedTokenName] = useState(""); // 상태 초기화
+  const [selectedRoleType, setSelectedRoleType] = useState("");
+
+  async function handleRoleAction(
+    action: string,
+    roleType: string,
+    tokenName: string,
+    userAddress: string
+  ) {
+    if (!tokenName || !roleType) {
+      console.error("Token name or role type is missing");
+      return;
+    }
+
     try {
-      // Provider와 Wallet 설정
       const provider = new ethers.JsonRpcProvider(
         "https://arb1.arbitrum.io/rpc"
       );
@@ -50,9 +66,7 @@ const Permissions: React.FC = () => {
         import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
         provider
       );
-
-      // 스마트 계약 인스턴스 생성
-      const contractAddress = "0xb84d70Fd8526561126fBA37f623c8Be81FF2d60A"; // 배포된 컨트랙트 주소를 여기에 입력
+      const contractAddress = "0xE12ea23aC062D7C898f6f71c7D02FcFe1a17A0B1";
       const contract = new ethers.Contract(
         contractAddress,
         erc20PermissionsControlData.abi,
@@ -61,25 +75,61 @@ const Permissions: React.FC = () => {
 
       let tx;
       if (action === "Give") {
-        tx = await contract.addMinter(userAddress);
-        await tx.wait(); // 트랜잭션이 완료될 때까지 대기
+        switch (roleType) {
+          case "Mint":
+            tx = await contract.addMinter(userAddress);
+            break;
+          case "Burn":
+            tx = await contract.addBurner(userAddress);
+            break;
+          case "Freeze":
+            tx = await contract.addFreezer(userAddress);
+            break;
+          case "Blacklist":
+            tx = await contract.addBlacklistManager(userAddress);
+            break;
+          case "Recover":
+            tx = await contract.addRecoverer(userAddress);
+            break;
+          default:
+            throw new Error("Unknown role type");
+        }
+        await tx.wait();
         console.log(
-          `${tokenName} Minter role given to address: ${userAddress}`
+          `${tokenName} ${roleType} role given to address: ${userAddress}`
         );
         showToast(
           "성공",
-          `${tokenName}의 Mint 권한이 ${userAddress}에게 부여되었습니다.`,
+          `${tokenName}의 ${roleType} 권한이 ${userAddress}에게 부여되었습니다.`,
           "success"
         );
       } else if (action === "Remove") {
-        tx = await contract.removeMinter(userAddress);
-        await tx.wait(); // 트랜잭션이 완료될 때까지 대기
+        switch (roleType) {
+          case "Mint":
+            tx = await contract.removeMinter(userAddress);
+            break;
+          case "Burn":
+            tx = await contract.removeBurner(userAddress);
+            break;
+          case "Freeze":
+            tx = await contract.removeFreezer(userAddress);
+            break;
+          case "Blacklist":
+            tx = await contract.removeBlacklistManager(userAddress);
+            break;
+          case "Recover":
+            tx = await contract.removeRecoverer(userAddress);
+            break;
+          default:
+            throw new Error("Unknown role type");
+        }
+        await tx.wait();
         console.log(
-          `${tokenName} Minter role removed from address: ${userAddress}`
+          `${tokenName} ${roleType} role removed from address: ${userAddress}`
         );
         showToast(
           "성공",
-          `${tokenName}의 Mint 권한이 ${userAddress}으로부터 회수되었습니다.`,
+          `${tokenName}의 ${roleType} 권한이 ${userAddress}으로부터 회수되었습니다.`,
           "success"
         );
       }
@@ -87,25 +137,83 @@ const Permissions: React.FC = () => {
       console.error("Error executing contract action:", error);
       const errorMessage =
         action === "Give"
-          ? "Mint 권한 부여 중 오류가 발생했습니다."
-          : "Mint 권한 회수 중 오류가 발생했습니다.";
+          ? `${roleType} 권한 부여 중 오류가 발생했습니다.`
+          : `${roleType} 권한 회수 중 오류가 발생했습니다.`;
       showToast("실패", errorMessage, "error");
     } finally {
-      onClose(); // 모달 닫기
+      onClose();
     }
   }
 
-  const handleOpenMintModal = (tokenName: string) => {
+  const handleOpenRoleModal = (tokenName: string, roleType: string) => {
     setSelectedTokenName(tokenName);
-    onOpen(); // 모달 열기
+    setSelectedRoleType(roleType);
+    onOpen();
   };
 
-  const handleAddMintRole = () => {
-    handleMintAction("Give", selectedTokenName);
+  const handleAddRole = () => {
+    handleRoleAction("Give", selectedRoleType, selectedTokenName, userAddress);
   };
 
-  const handleRemoveMintRole = () => {
-    handleMintAction("Remove", selectedTokenName);
+  const handleRemoveRole = () => {
+    handleRoleAction(
+      "Remove",
+      selectedRoleType,
+      selectedTokenName,
+      userAddress
+    );
+  };
+
+  const handleRevokeRole = async (roleType: string) => {
+    try {
+      const provider = new ethers.JsonRpcProvider(
+        "https://arb1.arbitrum.io/rpc"
+      );
+      const wallet = new ethers.Wallet(
+        import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
+        provider
+      );
+      const contractAddress = "0x3918EecD9Ee87ffa03048D0133B092233167ba4B";
+      const contract = new ethers.Contract(
+        contractAddress,
+        erc20PermissionsControlData.abi,
+        wallet
+      );
+
+      let tx;
+      switch (roleType) {
+        case "Mint":
+          tx = await contract.revokeMinter();
+          break;
+        case "Burn":
+          tx = await contract.revokeBurner();
+          break;
+        case "Freeze":
+          tx = await contract.revokeFreezer();
+          break;
+        case "Blacklist":
+          tx = await contract.revokeBlacklistManager();
+          break;
+        case "Recover":
+          tx = await contract.revokeRecoverer();
+          break;
+        default:
+          throw new Error("Unknown role type");
+      }
+
+      await tx.wait();
+      console.log(`${roleType} role revoked.`);
+      showToast("성공", `${roleType} 권한이 제거되었습니다.`, "success");
+    } catch (error) {
+      console.error(`Error revoking ${roleType} role:`, error);
+      showToast(
+        "실패",
+        `${roleType} 권한 제거 중 오류가 발생했습니다.`,
+        "error"
+      );
+    } finally {
+      onRevokeModalClose();
+    }
   };
 
   const handleFreezeAction = (action: string, tokenName: string) => {
@@ -160,10 +268,10 @@ const Permissions: React.FC = () => {
           <Table variant="simple">
             <Thead>
               <Tr>
-                <Th w="25%" fontSize="md" fontWeight="bold" color="gray.400">
+                <Th w="15%" fontSize="md" fontWeight="bold" color="gray.400">
                   토큰 이름
                 </Th>
-                <Th w="35%" fontSize="md" fontWeight="bold" color="gray.400">
+                <Th w="25%" fontSize="md" fontWeight="bold" color="gray.400">
                   컨트랙트 주소
                 </Th>
                 <Th
@@ -217,102 +325,50 @@ const Permissions: React.FC = () => {
                     </Flex>
                   </Td>
                   <Td textAlign="left">
-                    <Menu>
-                      <MenuButton
-                        as={Button}
-                        size="sm"
-                        colorScheme="teal"
-                        variant="solid"
-                        rightIcon={<TbCaretDownFilled />}
-                        mr={2}
-                        isDisabled={!data.permissions.mint}
-                        _hover={{ bg: "teal.600" }}
-                      >
-                        Mint
-                      </MenuButton>
-                      <MenuList bgColor={"gray.700"} color="white">
-                        <MenuItem
-                          bgColor={"gray.700"}
-                          _hover={{ bg: "teal.600" }}
-                          onClick={() => {
-                            setSelectedTokenName(data.tokenName);
-                            handleOpenMintModal(data.tokenName);
-                          }}
-                        >
-                          Mint 권한 관리하기
-                        </MenuItem>
-                        <MenuItem
-                          bgColor={"gray.700"}
-                          _hover={{ bg: "teal.600" }}
-                          onClick={() => {
-                            setSelectedTokenName(data.tokenName);
-                            handleOpenMintModal(data.tokenName);
-                          }}
-                        >
-                          Mint 권한 관리하기
-                        </MenuItem>
-                      </MenuList>
-                    </Menu>
-
-                    <Menu>
-                      <MenuButton
-                        as={Button}
-                        size="sm"
-                        colorScheme="teal"
-                        variant="solid"
-                        rightIcon={<TbCaretDownFilled />}
-                        mr={2}
-                        isDisabled={!data.permissions.freeze}
-                        _hover={{ bg: "teal.600" }}
-                      >
-                        Freeze
-                      </MenuButton>
-                      <MenuList color="black">
-                        <MenuItem
-                          onClick={() =>
-                            handleFreezeAction("Give", data.tokenName)
-                          }
-                        >
-                          Freeze 권한 부여하기
-                        </MenuItem>
-                        <MenuItem
-                          onClick={() =>
-                            handleFreezeAction("Revoke", data.tokenName)
-                          }
-                        >
-                          Freeze 권한 회수하기
-                        </MenuItem>
-                      </MenuList>
-                    </Menu>
-                    <Menu>
-                      <MenuButton
-                        as={Button}
-                        size="sm"
-                        colorScheme="teal"
-                        variant="solid"
-                        rightIcon={<TbCaretDownFilled />}
-                        isDisabled={!data.permissions.owner}
-                        _hover={{ bg: "teal.600" }}
-                      >
-                        Owner
-                      </MenuButton>
-                      <MenuList color="black">
-                        <MenuItem
-                          onClick={() =>
-                            handleOwnerAction("Give", data.tokenName)
-                          }
-                        >
-                          Owner 권한 부여하기
-                        </MenuItem>
-                        <MenuItem
-                          onClick={() =>
-                            handleOwnerAction("Remove", data.tokenName)
-                          }
-                        >
-                          Owner 권한 회수하기
-                        </MenuItem>
-                      </MenuList>
-                    </Menu>
+                    {["Mint", "Burn", "Freeze", "Blacklist", "Recover"].map(
+                      (roleType) => (
+                        <Menu key={roleType}>
+                          <MenuButton
+                            as={Button}
+                            size="sm"
+                            colorScheme="teal"
+                            variant="solid"
+                            rightIcon={<TbCaretDownFilled />}
+                            mr={2}
+                            isDisabled={
+                              !data.permissions[roleType.toLowerCase()]
+                            }
+                            _hover={{ bg: "teal.600" }}
+                          >
+                            {roleType}
+                          </MenuButton>
+                          <MenuList bgColor={"gray.700"} color="white">
+                            <MenuItem
+                              bgColor={"gray.700"}
+                              _hover={{ bg: "teal.600" }}
+                              onClick={() => {
+                                setSelectedTokenName(data.tokenName);
+                                setSelectedRoleType(roleType);
+                                onOpen();
+                              }}
+                            >
+                              {roleType} 권한 관리하기
+                            </MenuItem>
+                            <MenuItem
+                              bgColor={"gray.700"}
+                              _hover={{ bg: "teal.600" }}
+                              onClick={() => {
+                                setSelectedTokenName(data.tokenName);
+                                setSelectedRoleType(roleType);
+                                onRevokeModalOpen();
+                              }}
+                            >
+                              권한 및 기능 없애기
+                            </MenuItem>
+                          </MenuList>
+                        </Menu>
+                      )
+                    )}
                   </Td>
                 </Tr>
               ))}
@@ -320,11 +376,14 @@ const Permissions: React.FC = () => {
           </Table>
         </Box>
       </Box>
-      {/* Mint 권한 부여하기 모달 */}
+
+      {/* 권한 관리 모달 */}
       <Modal isOpen={isOpen} onClose={onClose}>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>{selectedTokenName} Mint 권한 관리</ModalHeader>
+          <ModalHeader>
+            {selectedTokenName} {selectedRoleType} 권한 관리
+          </ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <Input
@@ -334,13 +393,39 @@ const Permissions: React.FC = () => {
             />
           </ModalBody>
           <ModalFooter>
-            <Button colorScheme="blue" mr={3} onClick={handleAddMintRole}>
+            <Button colorScheme="blue" mr={3} onClick={handleAddRole}>
               권한 부여
             </Button>
-            <Button colorScheme="red" mr={3} onClick={handleRemoveMintRole}>
+            <Button colorScheme="red" mr={3} onClick={handleRemoveRole}>
               권한 회수
             </Button>
             <Button variant="ghost" onClick={onClose}>
+              취소
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
+      {/* 권한 및 기능 없애기 모달 */}
+      <Modal isOpen={isRevokeModalOpen} onClose={onRevokeModalClose}>
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>권한 및 기능 없애기</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <Text>
+              주의! {selectedRoleType} 권한을 없애면 복구할 수 없습니다.
+            </Text>
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              colorScheme="red"
+              mr={3}
+              onClick={() => handleRevokeRole(selectedRoleType)}
+            >
+              권한 없애기
+            </Button>
+            <Button variant="ghost" onClick={onRevokeModalClose}>
               취소
             </Button>
           </ModalFooter>
