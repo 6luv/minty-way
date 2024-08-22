@@ -40,7 +40,10 @@ import {
   subscription,
   buyTicket,
   getTicketAmount,
+  getBuyer,
+  setLotteryResult,
 } from "../scripts/launchpadContract";
+import { getLotteryResult } from "../utils/random";
 
 const LaunchpadDetail: FC = () => {
   const { showToast } = useToastNotification();
@@ -53,17 +56,12 @@ const LaunchpadDetail: FC = () => {
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
   const [ticketAmount, setTicketAmount] = useState<number>();
   const [totalTicketAmount, setTotalTicketAmount] = useState<number>(0);
-  const [buyTicketLoading, setTicketLoading] = useState(false);
-
-  const handleGetSubscriber = async () => {
-    if (!tokenAddress) return;
-
-    try {
-      setSubscriberCount(await getSubscriberCount(tokenAddress));
-    } catch (error) {
-      console.error(error);
-    }
-  };
+  const [buyTicketLoading, setBuyTicketLoading] = useState(false);
+  const [isExecuted, setIsExcuted] = useState<boolean>(false);
+  const KST_OFFSET = 9 * 60 * 60 * 1000;
+  const [now, setNow] = useState(() => new Date().getTime() + KST_OFFSET);
+  const [winners, setWinners] = useState<ILotteryWinner[]>([]);
+  const [nonWinners, setNonWinners] = useState<ILotteryNonWinner[]>([]);
 
   const onClickSubscription = async () => {
     if (!tokenAddress || !signer) return;
@@ -81,55 +79,61 @@ const LaunchpadDetail: FC = () => {
       setSubscriptionTrigger((prev) => !prev);
       setPoint(point - 100);
       showToast("구독이 완료되었습니다.", "", "success");
-      setSubscriptionLoading(false);
     } catch (error) {
       showToast("이미 구독 중입니다.", "", "error");
       console.error(error);
+    } finally {
       setSubscriptionLoading(false);
     }
   };
 
-  const handleSubscribe = async () => {
-    if (!tokenAddress || !signer) return;
-
-    try {
-      setIsSubscribe(await isSubscriber(tokenAddress, signer.address));
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const handleTicketAmount = async () => {
+  const handleLottery = async () => {
     if (!tokenAddress) return;
-
     try {
-      setTotalTicketAmount(await getTicketAmount(tokenAddress));
+      const buyerList = await getBuyer(tokenAddress);
+      console.log("buyerList", buyerList);
+      const { winners, nonWinners } = getLotteryResult(
+        buyerList,
+        launchpad!.launchpadInfo.winningTickets
+      );
+
+      setWinners(winners);
+      setNonWinners(nonWinners);
     } catch (error) {
       console.error(error);
-    }
-  };
-
-  const onClickBuyTicket = async () => {
-    if (!tokenAddress || !launchpad || !ticketAmount) return;
-
-    setTicketLoading(true);
-    try {
-      await buyTicket(
-        tokenAddress,
-        launchpad?.launchpadInfo.pricePerTicket,
-        ticketAmount
-      );
-      showToast(`${ticketAmount}장 구매되었습니다.`, "", "success");
-      setTotalTicketAmount(totalTicketAmount + ticketAmount);
-      setTicketLoading(false);
-    } catch (error) {
-      console.log(error);
-      showToast("금액이 부족합니다.", "", "error");
-      setTicketLoading(false);
+      setIsExcuted(false);
     }
   };
 
   useEffect(() => {
+    console.log(winners);
+    console.log(nonWinners);
+  }, [winners, nonWinners]);
+
+  const onClickBuyTicket = async () => {
+    if (!tokenAddress || !launchpad || !ticketAmount || !signer) return;
+
+    setBuyTicketLoading(true);
+    try {
+      await buyTicket(
+        tokenAddress,
+        signer.address,
+        launchpad?.launchpadInfo.pricePerTicket,
+        ticketAmount
+      );
+      showToast(`${ticketAmount}장 구매되었습니다.`, "", "success");
+      setTotalTicketAmount(Number(totalTicketAmount) + Number(ticketAmount));
+    } catch (error) {
+      console.log(error);
+      showToast("금액이 부족합니다.", "", "error");
+    } finally {
+      setBuyTicketLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!tokenAddress || !signer) return;
+
     setPoint(200);
     const storedLaunchpadList = JSON.parse(
       localStorage.getItem("launchpadList") || "[]"
@@ -144,26 +148,66 @@ const LaunchpadDetail: FC = () => {
       }
     });
 
+    const handleGetSubscriber = async () => {
+      try {
+        setSubscriberCount(await getSubscriberCount(tokenAddress));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    const handleSubscribe = async () => {
+      try {
+        setIsSubscribe(await isSubscriber(tokenAddress, signer.address));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    const handleTicketAmount = async () => {
+      try {
+        setTotalTicketAmount(
+          await getTicketAmount(tokenAddress, signer.address)
+        );
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    handleGetSubscriber();
     handleSubscribe();
     handleTicketAmount();
-  }, [tokenAddress, signer]);
-
-  const [now, setNow] = useState(Date.now() + 9 * 60 * 60 * 1000);
-  const KST_OFFSET = 9 * 60 * 60 * 1000;
+  }, [tokenAddress, signer, subscriptionTrigger, totalTicketAmount]);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setNow(Date.now() + KST_OFFSET);
+      setNow(new Date().getTime() + KST_OFFSET);
     }, 1000);
 
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    if (tokenAddress) {
-      handleGetSubscriber();
+    if (!launchpad || isExecuted) return;
+
+    if (
+      now >= launchpad.lotteryStartTime + KST_OFFSET &&
+      now < launchpad.lotteryEndTime + KST_OFFSET
+    ) {
+      handleLottery();
+      setIsExcuted(true);
     }
-  }, [tokenAddress, subscriptionTrigger]);
+  }, [now]);
+
+  useEffect(() => {
+    const handleLotteryResult = async () => {
+      if (!tokenAddress) return;
+
+      await setLotteryResult(tokenAddress, winners, nonWinners);
+    };
+
+    handleLotteryResult();
+  }, [winners, nonWinners, tokenAddress]);
 
   if (!launchpad || !tokenAddress) {
     console.error("해당 토큰 주소에 대한 런치패드 정보를 찾을 수 없습니다.");
@@ -202,7 +246,7 @@ const LaunchpadDetail: FC = () => {
   };
 
   const onClickMax = () => {
-    setTicketAmount(point / 100);
+    setTicketAmount(point / 100); // 미정
   };
 
   return (
@@ -390,9 +434,14 @@ const LaunchpadDetail: FC = () => {
               borderColor="gray.600"
               borderRadius="lg"
             >
-              <Text fontWeight="bold" fontSize="18px" p={2}>
-                총 발행량
-              </Text>
+              <Flex justifyContent="space-between" alignItems="center">
+                <Text fontWeight="bold" fontSize="18px" p={2}>
+                  총 발행량
+                </Text>
+                <Text fontWeight="bold" fontSize="18px" p={2} color="gray.500">
+                  {launchpad.symbol}
+                </Text>
+              </Flex>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
                 {Number(launchpad.projectInfo.totalSupply).toLocaleString()}
@@ -523,10 +572,15 @@ const LaunchpadDetail: FC = () => {
               <Text fontWeight="bold" fontSize="18px" p={2}>
                 토큰 당 가격
               </Text>
+              <Text fontWeight="bold" fontSize="18px" p={2} color="gray.500">
+                ETH
+              </Text>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(launchpad.launchpadInfo.pricePerToken).toLocaleString()}
+              {launchpad.launchpadInfo.pricePerToken > 1
+                ? launchpad.launchpadInfo.pricePerToken.toLocaleString()
+                : launchpad.launchpadInfo.pricePerToken}
             </Text>
           </GridItem>
           <GridItem
@@ -549,12 +603,19 @@ const LaunchpadDetail: FC = () => {
             borderColor="teal"
             borderRadius="lg"
           >
-            <Text fontWeight="bold" fontSize="18px" p={2}>
-              티켓 당 가격
-            </Text>
+            <Flex justifyContent="space-between" alignItems="center">
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                티켓 당 가격
+              </Text>
+              <Text fontWeight="bold" fontSize="18px" p={2} color="gray.500">
+                ETH
+              </Text>
+            </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(launchpad.launchpadInfo.pricePerTicket).toLocaleString()}
+              {launchpad.launchpadInfo.pricePerTicket > 1
+                ? launchpad.launchpadInfo.pricePerTicket.toLocaleString()
+                : launchpad.launchpadInfo.pricePerTicket}
             </Text>
           </GridItem>
           <GridItem
@@ -601,7 +662,6 @@ const LaunchpadDetail: FC = () => {
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
               {subscriberCount}
-              {/* {launchpad.launchpadInfo.participants} */}
             </Text>
           </GridItem>
         </Grid>

@@ -25,6 +25,23 @@ async function getLaunchpadManagerContract() {
   return launchpadManagerContract;
 }
 
+async function getLaunchpadContract(tokenAddress: string) {
+  const wallet = await getWallet();
+
+  const launchpadManagerContract = await getLaunchpadManagerContract();
+  const launchpadAddress = await launchpadManagerContract.getLaunchpad(
+    tokenAddress
+  );
+
+  const launchpadContract = new ethers.Contract(
+    launchpadAddress,
+    launchpadData.abi,
+    wallet
+  );
+
+  return launchpadContract;
+}
+
 export async function deployLaunchpadContract(launchpad: ILaunchpad) {
   const wallet = await getWallet();
 
@@ -47,10 +64,10 @@ export async function deployLaunchpadContract(launchpad: ILaunchpad) {
       launchpadContract.target
     );
     await tx.wait();
+    return launchpadContract.target;
   } catch (error) {
     console.error(error);
   }
-  return launchpadContract.target;
 }
 
 export async function subscription(
@@ -58,20 +75,8 @@ export async function subscription(
   tokenAddress: string,
   point: number
 ) {
-  const wallet = await getWallet();
-
   try {
-    const launchpadManagerContract = await getLaunchpadManagerContract();
-    const launchpadAddress = await launchpadManagerContract.getLaunchpad(
-      tokenAddress
-    );
-
-    const launchpadContract = new ethers.Contract(
-      launchpadAddress,
-      launchpadData.abi,
-      wallet
-    );
-
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
     const tx = await launchpadContract.subscription(sender, point);
     await tx.wait();
   } catch (error) {
@@ -83,82 +88,44 @@ export async function subscription(
 export async function getSubscriberCount(
   tokenAddress: string
 ): Promise<number> {
-  const wallet = await getWallet();
-
   try {
-    const launchpadManagerContract = await getLaunchpadManagerContract();
-    const launchpadAddress = await launchpadManagerContract.getLaunchpad(
-      tokenAddress
-    );
-
-    const launchpadContract = new ethers.Contract(
-      launchpadAddress,
-      launchpadData.abi,
-      wallet
-    );
-
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
     const subscriber = await launchpadContract.getSubscribers();
     return Number(subscriber);
   } catch (error) {
     console.error(error);
+    throw error;
   }
-
-  return 0;
 }
 
 export async function isSubscriber(
   tokenAddress: string,
   address: string
 ): Promise<boolean> {
-  const wallet = await getWallet();
-  let isSubscribe;
-
   try {
-    const launchpadManagerContract = await getLaunchpadManagerContract();
-    const launchpadAddress = await launchpadManagerContract.getLaunchpad(
-      tokenAddress
-    );
-
-    const launchpadContract = new ethers.Contract(
-      launchpadAddress,
-      launchpadData.abi,
-      wallet
-    );
-
-    isSubscribe = await launchpadContract.subscribers(address);
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    const isSubscribe = await launchpadContract.subscribers(address);
     return isSubscribe;
   } catch (error) {
     console.error(error);
+    throw error;
   }
-
-  return isSubscribe;
 }
 
 export async function buyTicket(
   tokenAddress: string,
+  sender: string,
   ticketPrice: number,
   ticketAmount: number
 ) {
-  const wallet = await getWallet();
-
   try {
-    const launchpadManagerContract = await getLaunchpadManagerContract();
-    const launchpadAddress = await launchpadManagerContract.getLaunchpad(
-      tokenAddress
-    );
-    console.log("getLaunchpad : ", launchpadAddress);
-
-    const launchpadContract = new ethers.Contract(
-      launchpadAddress,
-      launchpadData.abi,
-      wallet
-    );
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
 
     const price = ethers.parseUnits(ticketPrice.toString(), "ether");
-    const amount = parseInt(ticketAmount.toString(), 10);
-    const totalPriceInEther = (Number(price) * amount).toString();
+    const amount = BigInt(parseInt(ticketAmount.toString(), 10));
+    const totalPriceInEther = (price * amount).toString();
 
-    await launchpadContract.buyTicket(price, ticketAmount, {
+    await launchpadContract.buyTicket(sender, price, ticketAmount, {
       value: totalPriceInEther,
     });
   } catch (error) {
@@ -167,26 +134,83 @@ export async function buyTicket(
   }
 }
 
-export async function getTicketAmount(tokenAddress: string): Promise<number> {
-  const wallet = await getWallet();
-
+export async function getTicketAmount(
+  tokenAddress: string,
+  sender: string
+): Promise<number> {
   try {
-    const launchpadManagerContract = await getLaunchpadManagerContract();
-    const launchpadAddress = await launchpadManagerContract.getLaunchpad(
-      tokenAddress
-    );
-    console.log("getLaunchpad : ", launchpadAddress);
-
-    const launchpadContract = new ethers.Contract(
-      launchpadAddress,
-      launchpadData.abi,
-      wallet
-    );
-
-    const ticketAmount = await launchpadContract.getTicketAmount();
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    const ticketAmount = await launchpadContract.getTicketAmount(sender);
     return ticketAmount;
   } catch (error) {
     console.error(error);
+    throw error;
   }
-  return 0;
+}
+
+export async function getBuyer(tokenAddress: string): Promise<string[]> {
+  try {
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    const buyer = await launchpadContract.getBuyer();
+    const buyerAddresses: string[] = Array.from(buyer);
+    return buyerAddresses;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}
+
+const formatAddress = (address: string) => {
+  try {
+    return ethers.getAddress(address.toLowerCase());
+  } catch (error) {
+    console.error("Invalid address:", address, error);
+    return null;
+  }
+};
+
+function formatLotteryWinnerArray(winners: ILotteryWinner[]) {
+  return winners
+    .map((winner) => ({
+      buyer: formatAddress(winner.buyer),
+      wins: winner.wins,
+    }))
+    .filter((winner) => winner.buyer !== null);
+}
+
+function formatLotteryNonWinnerArray(nonWinners: ILotteryNonWinner[]) {
+  return nonWinners
+    .map((nonWinner) => ({
+      buyer: formatAddress(nonWinner.buyer),
+      nonWins: nonWinner.nonWins,
+    }))
+    .filter((nonWinner) => nonWinner.buyer !== null);
+}
+
+export async function setLotteryResult(
+  tokenAddress: string,
+  winners: ILotteryWinner[],
+  nonWinners: ILotteryNonWinner[]
+) {
+  try {
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    const formattedWinners = formatLotteryWinnerArray(winners);
+    const formattedNonWinners = formatLotteryNonWinnerArray(nonWinners);
+
+    const wallet = await getWallet();
+    const provider = wallet.provider as ethers.JsonRpcProvider;
+    const nonce = await provider.getTransactionCount(wallet.address);
+
+    const tx1 = await launchpadContract.setWinners(formattedWinners, {
+      nonce: nonce,
+    });
+    await tx1.wait();
+
+    const tx2 = await launchpadContract.setNonWinners(formattedNonWinners, {
+      nonce: nonce + 1,
+    });
+    await tx2.wait();
+  } catch (error) {
+    console.error(error);
+  }
 }

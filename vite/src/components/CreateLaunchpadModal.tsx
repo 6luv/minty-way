@@ -59,8 +59,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     Number(new Date())
   );
 
-  useEffect(() => console.log(subscriptionStartTime), [subscriptionStartTime]);
-
   const [subscriptionStartTimePickerOpen, setSubscriptionStartTimePickerOpen] =
     useState<boolean>(false);
   const [subscriptionEndTimePickerOpen, setSubscriptionEndTimePickerOpen] =
@@ -77,7 +75,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     useState<boolean>(false);
 
   const [description, setDescription] = useState<string>("");
-
   const [pricePerToken, setPricePerToken] = useState<number>(0);
   const [tokenPool, setTokenPool] = useState<number>(0);
   const [pricePerTicket, setPricePerTicket] = useState<number>(0);
@@ -278,6 +275,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     const newLaunchpad: ILaunchpad = {
       tokenAddress: token.token_address,
       name: token.name,
+      symbol: token.symbol,
       description,
       image: selectedImage,
       subscriptionStartTime,
@@ -306,6 +304,11 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       console.log(`Launchpad deployed at address: ${launchpadAddress}`);
     } catch (error) {
       console.error("Error deploying Launchpad:", error);
+      showToast(
+        "런치패드 생성이 실패했습니다.",
+        "다시 시도해 주세요.",
+        "error"
+      );
     }
 
     const storedLaunchpadList = JSON.parse(
@@ -315,10 +318,9 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     localStorage.setItem("launchpadList", JSON.stringify(updatedLaunchpadList));
     onLaunchpadCreated(newLaunchpad);
     setLoading(false);
+    showToast("런치패드 생성이 완료되었습니다.", "", "success");
     onClose();
   };
-
-  useEffect(() => console.log(launchpadList), [launchpadList]);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="6xl" isCentered>
