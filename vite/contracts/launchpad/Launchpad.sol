@@ -3,13 +3,16 @@
 pragma solidity >=0.8.2 <0.9.0;
 
 interface IERC20 {
+    function approve(address spender, uint256 amount) external returns (bool);
     function transfer(address recipient, uint256 amount) external returns (bool);
+    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 }
 
 contract Launchpad {
     address public owner;
     address public tokenAddress;
     uint public subscriberCount;
+    IERC20 token;
 
     struct ILotteryWinner {
         address buyer;
@@ -24,6 +27,8 @@ contract Launchpad {
     constructor(address _tokenAddress) {
         tokenAddress = _tokenAddress;
         owner = msg.sender;
+        isLotteryExcuted = false;
+        token = IERC20(_tokenAddress);
     }
 
     mapping(address => uint) ticketAmount;
@@ -32,6 +37,7 @@ contract Launchpad {
     mapping(address => uint) public winners;
     mapping(address => uint) public nonWinners;
     address[] public buyer;
+    bool isLotteryExcuted;
 
     function subscription(address _sender, uint _point) public {
         require(!subscribers[_sender], unicode"이미 구독 중입니다.");
@@ -42,6 +48,10 @@ contract Launchpad {
 
     function getSubscribers() public view returns(uint) {
         return subscriberCount;
+    }
+
+    function isSubscribe(address _sender) public view returns(bool) {
+        return subscribers[_sender];
     }
 
     function buyTicket(address _sender, uint _ticketPrice, uint _ticketAmount) public payable {
@@ -61,17 +71,21 @@ contract Launchpad {
         return buyer;
     }
 
-    
-    function setWinners(ILotteryWinner[] calldata _winners) public {
+    function setLotteryResult(ILotteryWinner[] calldata _winners, ILotteryNonWinner[] calldata _nonWinners) public {
+        require(isLotteryExcuted, unicode"이미 실행되었습니다.");
         for (uint i = 0; i < _winners.length; i ++) {
             winners[_winners[i].buyer] = _winners[i].wins;
         }
-    }
 
-    function setNonWinners(ILotteryNonWinner[] calldata _nonWinners) public {
-        for (uint i = 0; i < _nonWinners.length; i ++) {
+         for (uint i = 0; i < _nonWinners.length; i ++) {
             nonWinners[_nonWinners[i].buyer] = _nonWinners[i].nonWins;
         }
+
+        isLotteryExcuted = true;
+    }
+
+    function getIsExcuted() public view returns(bool) {
+        return isLotteryExcuted;
     }
 
     function isWinner(address _sender) public view returns(bool) {
@@ -84,8 +98,8 @@ contract Launchpad {
 
     function claim(address _sender) public {
         require(winners[_sender] > 0, unicode"당첨되지 않았습니다.");
-        IERC20 token = IERC20(tokenAddress);
-        bool success = token.transfer(_sender, winners[_sender]); // 수정
+        bool success = token.transferFrom(owner, _sender, winners[_sender]);
+        // bool success = token.transfer(_sender, winners[_sender]); 
         require(success, unicode"토큰 전송이 실패했습니다.");
         winners[_sender] = 0;
         ticketAmount[_sender] = 0;
@@ -94,7 +108,7 @@ contract Launchpad {
     function refund(address _sender) public {
         require(winners[_sender] > 0, unicode"환불받을 수 없습니다.");
         require(ticketAmount[_sender] == 0, unicode"구매한 티켓이 없습니다.");
-        payable(_sender).transfer(nonWinners[_sender]); // 수정
+        payable(_sender).transfer(nonWinners[_sender]);
         nonWinners[_sender] = 0;
         ticketAmount[_sender] = 0;
     }

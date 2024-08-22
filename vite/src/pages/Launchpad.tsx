@@ -17,8 +17,16 @@ const Launchpad: FC = () => {
   const { launchpadList, setLaunchpadList } = useOutletContext<OutletContext>();
   const navigator = useNavigate();
 
-  const handleLaunchpadClick = (tokenAddress: string) => {
-    navigator(`/launchpad-detail/${tokenAddress}`, { state: tokenAddress });
+  const handleLaunchpadClick = (
+    tokenAddress: string,
+    launchpad: ILaunchpad
+  ) => {
+    navigator(`/launchpad-detail/${tokenAddress}`, {
+      state: {
+        tokenAddress,
+        launchpad,
+      },
+    });
   };
 
   useEffect(() => {
@@ -78,7 +86,7 @@ const Launchpad: FC = () => {
                 cursor="pointer"
                 border="2px solid"
                 borderColor="white"
-                onClick={() => handleLaunchpadClick(v.tokenAddress)}
+                onClick={() => handleLaunchpadClick(v.tokenAddress, v)}
                 _hover={{ bgColor: "gray.800", borderColor: "teal" }}
               >
                 <Image

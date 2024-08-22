@@ -64,6 +64,7 @@ export async function deployLaunchpadContract(launchpad: ILaunchpad) {
       launchpadContract.target
     );
     await tx.wait();
+
     return launchpadContract.target;
   } catch (error) {
     console.error(error);
@@ -100,11 +101,11 @@ export async function getSubscriberCount(
 
 export async function isSubscriber(
   tokenAddress: string,
-  address: string
+  sender: string
 ): Promise<boolean> {
   try {
     const launchpadContract = await getLaunchpadContract(tokenAddress);
-    const isSubscribe = await launchpadContract.subscribers(address);
+    const isSubscribe = await launchpadContract.subscribers(sender);
     return isSubscribe;
   } catch (error) {
     console.error(error);
@@ -197,19 +198,63 @@ export async function setLotteryResult(
     const formattedWinners = formatLotteryWinnerArray(winners);
     const formattedNonWinners = formatLotteryNonWinnerArray(nonWinners);
 
-    const wallet = await getWallet();
-    const provider = wallet.provider as ethers.JsonRpcProvider;
-    const nonce = await provider.getTransactionCount(wallet.address);
+    const tx = await launchpadContract.setLotteryResult(
+      formattedWinners,
+      formattedNonWinners
+    );
+    const receipt = await tx.wait();
 
-    const tx1 = await launchpadContract.setWinners(formattedWinners, {
-      nonce: nonce,
-    });
-    await tx1.wait();
+    if (receipt.status === 1) {
+      console.log("Transaction confirmed", receipt);
+    } else {
+      console.error("Transaction failed", receipt);
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
 
-    const tx2 = await launchpadContract.setNonWinners(formattedNonWinners, {
-      nonce: nonce + 1,
-    });
-    await tx2.wait();
+export async function getIsExcuted(tokenAddress: string): Promise<boolean> {
+  try {
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    return await launchpadContract.getIsExcuted();
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}
+
+export async function getIsWinner(
+  tokenAddress: string,
+  sender: string
+): Promise<boolean> {
+  try {
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    return await launchpadContract.isWinner(sender);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+}
+
+export async function getIsNonWinner(
+  tokenAddress: string,
+  sender: string
+): Promise<boolean> {
+  try {
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    return await launchpadContract.isNonWinner(sender);
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+}
+
+export async function claim(tokenAddress: string, sender: string) {
+  try {
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    console.log(sender);
+    await launchpadContract.claim(sender, { gasLimit: 55000 });
   } catch (error) {
     console.error(error);
   }

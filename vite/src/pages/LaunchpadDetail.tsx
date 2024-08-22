@@ -20,7 +20,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
-import { useOutletContext, useParams } from "react-router-dom";
+import { useLocation, useOutletContext } from "react-router-dom";
 import {
   CopyAddressButton,
   ExternalDiscordButton,
@@ -42,177 +42,171 @@ import {
   getTicketAmount,
   getBuyer,
   setLotteryResult,
+  getIsExcuted,
+  getIsWinner,
+  getIsNonWinner,
+  claim,
 } from "../scripts/launchpadContract";
 import { getLotteryResult } from "../utils/random";
 
 const LaunchpadDetail: FC = () => {
+  const location = useLocation();
+  const { tokenAddress, launchpad } = location.state;
+
   const { showToast } = useToastNotification();
-  const { tokenAddress } = useParams<{ tokenAddress: string }>();
-  const [launchpad, setLaunchpad] = useState<ILaunchpad>();
   const { signer, step, point, setPoint } = useOutletContext<OutletContext>();
   const [subscriberCount, setSubscriberCount] = useState<number>(0);
   const [isSubscribe, setIsSubscribe] = useState<boolean>();
-  const [subscriptionTrigger, setSubscriptionTrigger] = useState(false);
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
-  const [ticketAmount, setTicketAmount] = useState<number>();
+
+  const [ticketAmount, setTicketAmount] = useState<number>(0);
   const [totalTicketAmount, setTotalTicketAmount] = useState<number>(0);
   const [buyTicketLoading, setBuyTicketLoading] = useState(false);
-  const [isExecuted, setIsExcuted] = useState<boolean>(false);
+  const [isExecuted, setIsExcuted] = useState<boolean>();
   const KST_OFFSET = 9 * 60 * 60 * 1000;
   const [now, setNow] = useState(() => new Date().getTime() + KST_OFFSET);
-  const [winners, setWinners] = useState<ILotteryWinner[]>([]);
-  const [nonWinners, setNonWinners] = useState<ILotteryNonWinner[]>([]);
+  const [isWinner, setIsWinner] = useState<boolean>(false);
+  const [isNonWinner, setIsNonWinner] = useState<boolean>(false);
+
+  const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null);
+  const [claimLoading, setClaimLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!tokenAddress || !signer) return;
+
+    const fetchData = async () => {
+      setIsSubscribe(await isSubscriber(tokenAddress, signer.address));
+      setSubscriberCount(await getSubscriberCount(tokenAddress));
+      setIsExcuted(await getIsExcuted(tokenAddress));
+      setTotalTicketAmount(
+        Number(await getTicketAmount(tokenAddress, signer.address))
+      );
+      setIsWinner(await getIsWinner(tokenAddress, signer.address));
+      setIsNonWinner(await getIsNonWinner(tokenAddress, signer.address));
+    };
+
+    fetchData();
+  }, [tokenAddress, signer, KST_OFFSET]);
 
   const onClickSubscription = async () => {
-    if (!tokenAddress || !signer) return;
-
+    if (!tokenAddress || !signer || !launchpad) return;
     setSubscriptionLoading(true);
-    console.log("point : ", point);
+
     if (point < 100) {
+      // 미정
       showToast("포인트가 부족합니다.", "", "error");
       setSubscriptionLoading(false);
-      return;
-    }
-
-    try {
-      await subscription(signer.address, tokenAddress, point);
-      setSubscriptionTrigger((prev) => !prev);
-      setPoint(point - 100);
-      showToast("구독이 완료되었습니다.", "", "success");
-    } catch (error) {
-      showToast("이미 구독 중입니다.", "", "error");
-      console.error(error);
-    } finally {
-      setSubscriptionLoading(false);
-    }
-  };
-
-  const handleLottery = async () => {
-    if (!tokenAddress) return;
-    try {
-      const buyerList = await getBuyer(tokenAddress);
-      console.log("buyerList", buyerList);
-      const { winners, nonWinners } = getLotteryResult(
-        buyerList,
-        launchpad!.launchpadInfo.winningTickets
-      );
-
-      setWinners(winners);
-      setNonWinners(nonWinners);
-    } catch (error) {
-      console.error(error);
-      setIsExcuted(false);
+    } else {
+      try {
+        await subscription(signer.address, tokenAddress, point);
+        setSubscriberCount(await getSubscriberCount(tokenAddress));
+        setIsSubscribe(await isSubscriber(tokenAddress, signer.address));
+        setPoint(point - 100);
+        showToast("구독이 완료되었습니다.", "", "success");
+      } catch (error) {
+        console.error(error);
+        showToast("이미 구독 중입니다.", "", "error");
+      } finally {
+        setSubscriptionLoading(false);
+      }
     }
   };
-
-  useEffect(() => {
-    console.log(winners);
-    console.log(nonWinners);
-  }, [winners, nonWinners]);
 
   const onClickBuyTicket = async () => {
-    if (!tokenAddress || !launchpad || !ticketAmount || !signer) return;
-
+    if (!tokenAddress || !signer || !launchpad) return;
     setBuyTicketLoading(true);
-    try {
-      await buyTicket(
-        tokenAddress,
-        signer.address,
-        launchpad?.launchpadInfo.pricePerTicket,
-        ticketAmount
-      );
-      showToast(`${ticketAmount}장 구매되었습니다.`, "", "success");
-      setTotalTicketAmount(Number(totalTicketAmount) + Number(ticketAmount));
-    } catch (error) {
-      console.log(error);
-      showToast("금액이 부족합니다.", "", "error");
-    } finally {
+
+    if (ticketAmount < 0) {
+      showToast("잘못된 입력입니다.", "", "error");
       setBuyTicketLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!tokenAddress || !signer) return;
-
-    setPoint(200);
-    const storedLaunchpadList = JSON.parse(
-      localStorage.getItem("launchpadList") || "[]"
-    );
-
-    storedLaunchpadList.find((l: ILaunchpad) => {
-      const matched =
-        l.tokenAddress.toLocaleLowerCase() ===
-        tokenAddress?.toLocaleLowerCase();
-      if (matched) {
-        setLaunchpad(l);
-      }
-    });
-
-    const handleGetSubscriber = async () => {
+    } else {
       try {
-        setSubscriberCount(await getSubscriberCount(tokenAddress));
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    const handleSubscribe = async () => {
-      try {
-        setIsSubscribe(await isSubscriber(tokenAddress, signer.address));
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    const handleTicketAmount = async () => {
-      try {
+        await buyTicket(
+          tokenAddress,
+          signer.address,
+          launchpad.launchpadInfo.pricePerTicket,
+          ticketAmount
+        );
         setTotalTicketAmount(
           await getTicketAmount(tokenAddress, signer.address)
         );
+        showToast(`${ticketAmount}장 구매되었습니다.`, "", "success");
       } catch (error) {
         console.error(error);
+        showToast("금액이 부족합니다.", "", "error");
+      } finally {
+        setBuyTicketLoading(false);
       }
-    };
+    }
+  };
 
-    handleGetSubscriber();
-    handleSubscribe();
-    handleTicketAmount();
-  }, [tokenAddress, signer, subscriptionTrigger, totalTicketAmount]);
+  const onClickMax = () => {
+    setTicketAmount(30); // 미정
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
       setNow(new Date().getTime() + KST_OFFSET);
     }, 1000);
 
+    setIntervalId(interval);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    if (!launchpad || isExecuted) return;
-
     if (
       now >= launchpad.lotteryStartTime + KST_OFFSET &&
       now < launchpad.lotteryEndTime + KST_OFFSET
     ) {
-      handleLottery();
-      setIsExcuted(true);
+      const getBuyerList = async () => {
+        if ((await getIsExcuted(tokenAddress)) || isExecuted) return;
+
+        try {
+          const buyerList = await getBuyer(tokenAddress);
+          const { winners, nonWinners } = getLotteryResult(
+            buyerList,
+            launchpad.launchpadInfo.winningTickets
+          );
+          await setLotteryResult(tokenAddress, winners, nonWinners);
+        } catch (error) {
+          console.error(error);
+        }
+      };
+
+      getBuyerList();
+    }
+
+    if (now > launchpad.redemptionTime + KST_OFFSET && intervalId) {
+      clearInterval(intervalId);
+      handleLotteryResult();
     }
   }, [now]);
 
-  useEffect(() => {
-    const handleLotteryResult = async () => {
-      if (!tokenAddress) return;
+  const handleLotteryResult = async () => {
+    if (!tokenAddress || !signer) return;
 
-      await setLotteryResult(tokenAddress, winners, nonWinners);
-    };
+    try {
+      setIsWinner(await getIsWinner(tokenAddress, signer.address));
+      setIsNonWinner(await getIsNonWinner(tokenAddress, signer.address));
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
-    handleLotteryResult();
-  }, [winners, nonWinners, tokenAddress]);
+  const onClickClaim = async () => {
+    if (!tokenAddress || !signer) return;
 
-  if (!launchpad || !tokenAddress) {
-    console.error("해당 토큰 주소에 대한 런치패드 정보를 찾을 수 없습니다.");
-    return <div>런치패드 정보를 찾을 수 없습니다.</div>;
-  }
+    try {
+      setClaimLoading(true);
+      await claim(tokenAddress, signer.address);
+      showToast("토큰 전송이 완료되었습니다.", "", "success");
+    } catch (error) {
+      console.error(error);
+      showToast("토큰 전송이 실패했습니다.", "", "error");
+    } finally {
+      setClaimLoading(false);
+    }
+  };
 
   const steps = [
     {
@@ -243,10 +237,6 @@ const LaunchpadDetail: FC = () => {
       "컨트랙트 주소가 클립보드에 복사되었습니다.",
       "success"
     );
-  };
-
-  const onClickMax = () => {
-    setTicketAmount(point / 100); // 미정
   };
 
   return (
@@ -497,60 +487,80 @@ const LaunchpadDetail: FC = () => {
                   alignItems="center"
                   gap={4}
                 >
-                  <Text
-                    fontWeight="bold"
-                    fontSize="20px"
-                  >{`${totalTicketAmount}장 보유`}</Text>
-                  <InputGroup w="90%" mx={12}>
-                    <Input
-                      placeholder="티켓 수"
-                      variant="filled"
-                      bgColor="gray.700"
-                      _hover={{ bgColor: "gray.600" }}
-                      _placeholder={{ color: "gray.400" }}
-                      _focus={{ bgColor: "gray.600", borderColor: "teal" }}
-                      color="white"
-                      value={ticketAmount}
-                      onChange={(e) => setTicketAmount(Number(e.target.value))}
-                    />
-                    <Button
-                      bgColor="teal"
-                      _hover={{ bgColor: "teal.400" }}
-                      onClick={onClickMax}
-                    >
-                      <Text color="white" fontWeight="bold">
-                        MAX
-                      </Text>
-                    </Button>
-                    <Button
-                      bgColor="teal"
-                      _hover={{ bgColor: "teal.400" }}
-                      mb={8}
-                      ml={4}
-                      w={20}
-                      onClick={onClickBuyTicket}
-                      isDisabled={!isSubscribe}
-                      isLoading={buyTicketLoading}
-                    >
-                      <Text color="white" fontWeight="bold">
-                        구매
-                      </Text>
-                    </Button>
-                  </InputGroup>
+                  {isSubscribe ? (
+                    <>
+                      <Text
+                        fontWeight="bold"
+                        fontSize="20px"
+                      >{`${totalTicketAmount}장 보유`}</Text>
+                      <InputGroup w="90%" mx={12}>
+                        <Input
+                          placeholder="티켓 수"
+                          variant="filled"
+                          bgColor="gray.700"
+                          _hover={{ bgColor: "gray.600" }}
+                          _placeholder={{ color: "gray.400" }}
+                          _focus={{ bgColor: "gray.600", borderColor: "teal" }}
+                          color="white"
+                          value={ticketAmount}
+                          onChange={(e) =>
+                            setTicketAmount(Number(e.target.value))
+                          }
+                        />
+                        <Button
+                          bgColor="teal"
+                          _hover={{ bgColor: "teal.400" }}
+                          onClick={onClickMax}
+                        >
+                          <Text color="white" fontWeight="bold">
+                            MAX
+                          </Text>
+                        </Button>
+                        <Button
+                          bgColor="teal"
+                          _hover={{ bgColor: "teal.400" }}
+                          mb={8}
+                          ml={4}
+                          w={20}
+                          onClick={onClickBuyTicket}
+                          isDisabled={!isSubscribe}
+                          isLoading={buyTicketLoading}
+                        >
+                          <Text color="white" fontWeight="bold">
+                            구매
+                          </Text>
+                        </Button>
+                      </InputGroup>
+                    </>
+                  ) : (
+                    <Flex>
+                      <Text>구독자가 아닙니다.</Text>
+                    </Flex>
+                  )}
                 </Flex>
               )}
             {now >= launchpad.redemptionTime + KST_OFFSET && (
               <Flex gap={4}>
-                <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
-                  <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
-                    토큰 받기
-                  </Text>
-                </Button>
-                <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
-                  <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
-                    환불 받기
-                  </Text>
-                </Button>
+                {isWinner && (
+                  <Button
+                    bgColor="teal"
+                    _hover={{ bgColor: "teal.400" }}
+                    onClick={onClickClaim}
+                    isLoading={claimLoading}
+                    isDisabled={claimLoading}
+                  >
+                    <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
+                      토큰 받기
+                    </Text>
+                  </Button>
+                )}
+                {isNonWinner && (
+                  <Button bgColor="teal" _hover={{ bgColor: "teal.400" }}>
+                    <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
+                      환불 받기
+                    </Text>
+                  </Button>
+                )}
               </Flex>
             )}
           </Flex>
