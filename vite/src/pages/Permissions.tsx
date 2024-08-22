@@ -35,6 +35,25 @@ import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
 import erc20PermissionsControlData from "../../artifacts/contracts/Permissions/Permissions.sol/MintyWay_MintPro.json";
 
+// Permissions 타입 정의
+type Permissions = {
+  mint?: boolean;
+  burn?: boolean;
+  freeze?: boolean;
+  blacklist?: boolean;
+  recover?: boolean;
+  owner?: boolean;
+};
+
+const c_addr = "0x390Ff8a4bF24A58394e101F900c7fC224Faa538a"; // 현재는 하드코딩이지만 사용자의 목록을 읽어올 때 바뀌어야 함
+
+const isPermissionGranted = (
+  permissions: Permissions,
+  roleType: string
+): boolean => {
+  return permissions[roleType.toLowerCase() as keyof Permissions] === true;
+};
+
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -66,7 +85,7 @@ const Permissions: React.FC = () => {
         import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
         provider
       );
-      const contractAddress = "0xE12ea23aC062D7C898f6f71c7D02FcFe1a17A0B1";
+      const contractAddress = c_addr;
       const contract = new ethers.Contract(
         contractAddress,
         erc20PermissionsControlData.abi,
@@ -173,7 +192,7 @@ const Permissions: React.FC = () => {
         import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
         provider
       );
-      const contractAddress = "0x3918EecD9Ee87ffa03048D0133B092233167ba4B";
+      const contractAddress = c_addr;
       const contract = new ethers.Contract(
         contractAddress,
         erc20PermissionsControlData.abi,
@@ -336,7 +355,7 @@ const Permissions: React.FC = () => {
                             rightIcon={<TbCaretDownFilled />}
                             mr={2}
                             isDisabled={
-                              !data.permissions[roleType.toLowerCase()]
+                              !isPermissionGranted(data.permissions, roleType)
                             }
                             _hover={{ bg: "teal.600" }}
                           >
