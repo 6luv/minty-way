@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Box,
   Flex,
@@ -16,6 +16,15 @@ import {
   MenuItem,
   Image,
   Divider,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalCloseButton,
+  ModalBody,
+  ModalFooter,
+  Input,
+  useDisclosure,
 } from "@chakra-ui/react";
 import { TbCaretDownFilled } from "react-icons/tb";
 import Search from "../components/Search";
@@ -23,12 +32,80 @@ import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
 import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
+import { ethers } from "ethers";
+import erc20PermissionsControlData from "../../artifacts/contracts/Permissions/Permissions.sol/ERC20PermissionsControl.json";
 
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const [userAddress, setUserAddress] = useState("");
+  const [selectedTokenName, setSelectedTokenName] = useState("");
+  async function handleMintAction(action: string, tokenName: string) {
+    try {
+      // Provider와 Wallet 설정
+      const provider = new ethers.JsonRpcProvider(
+        "https://arb1.arbitrum.io/rpc"
+      );
+      const wallet = new ethers.Wallet(
+        import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
+        provider
+      );
 
-  const handleMintAction = (action: string, tokenName: string) => {
-    console.log(`${action} mint for ${tokenName}`);
+      // 스마트 계약 인스턴스 생성
+      const contractAddress = "0xb84d70Fd8526561126fBA37f623c8Be81FF2d60A"; // 배포된 컨트랙트 주소를 여기에 입력
+      const contract = new ethers.Contract(
+        contractAddress,
+        erc20PermissionsControlData.abi,
+        wallet
+      );
+
+      let tx;
+      if (action === "Give") {
+        tx = await contract.addMinter(userAddress);
+        await tx.wait(); // 트랜잭션이 완료될 때까지 대기
+        console.log(
+          `${tokenName} Minter role given to address: ${userAddress}`
+        );
+        showToast(
+          "성공",
+          `${tokenName}의 Mint 권한이 ${userAddress}에게 부여되었습니다.`,
+          "success"
+        );
+      } else if (action === "Remove") {
+        tx = await contract.removeMinter(userAddress);
+        await tx.wait(); // 트랜잭션이 완료될 때까지 대기
+        console.log(
+          `${tokenName} Minter role removed from address: ${userAddress}`
+        );
+        showToast(
+          "성공",
+          `${tokenName}의 Mint 권한이 ${userAddress}으로부터 회수되었습니다.`,
+          "success"
+        );
+      }
+    } catch (error) {
+      console.error("Error executing contract action:", error);
+      const errorMessage =
+        action === "Give"
+          ? "Mint 권한 부여 중 오류가 발생했습니다."
+          : "Mint 권한 회수 중 오류가 발생했습니다.";
+      showToast("실패", errorMessage, "error");
+    } finally {
+      onClose(); // 모달 닫기
+    }
+  }
+
+  const handleOpenMintModal = (tokenName: string) => {
+    setSelectedTokenName(tokenName);
+    onOpen(); // 모달 열기
+  };
+
+  const handleAddMintRole = () => {
+    handleMintAction("Give", selectedTokenName);
+  };
+
+  const handleRemoveMintRole = () => {
+    handleMintAction("Remove", selectedTokenName);
   };
 
   const handleFreezeAction = (action: string, tokenName: string) => {
@@ -157,23 +234,26 @@ const Permissions: React.FC = () => {
                         <MenuItem
                           bgColor={"gray.700"}
                           _hover={{ bg: "teal.600" }}
-                          onClick={() =>
-                            handleMintAction("Give", data.tokenName)
-                          }
+                          onClick={() => {
+                            setSelectedTokenName(data.tokenName);
+                            handleOpenMintModal(data.tokenName);
+                          }}
                         >
-                          Mint 권한 넘겨주기
+                          Mint 권한 관리하기
                         </MenuItem>
                         <MenuItem
                           bgColor={"gray.700"}
                           _hover={{ bg: "teal.600" }}
-                          onClick={() =>
-                            handleMintAction("Revoke", data.tokenName)
-                          }
+                          onClick={() => {
+                            setSelectedTokenName(data.tokenName);
+                            handleOpenMintModal(data.tokenName);
+                          }}
                         >
-                          Mint 권한 없애기
+                          Mint 권한 관리하기
                         </MenuItem>
                       </MenuList>
                     </Menu>
+
                     <Menu>
                       <MenuButton
                         as={Button}
@@ -193,14 +273,14 @@ const Permissions: React.FC = () => {
                             handleFreezeAction("Give", data.tokenName)
                           }
                         >
-                          Freeze 권한 넘겨주기
+                          Freeze 권한 부여하기
                         </MenuItem>
                         <MenuItem
                           onClick={() =>
                             handleFreezeAction("Revoke", data.tokenName)
                           }
                         >
-                          Freeze 권한 없애기
+                          Freeze 권한 회수하기
                         </MenuItem>
                       </MenuList>
                     </Menu>
@@ -222,14 +302,14 @@ const Permissions: React.FC = () => {
                             handleOwnerAction("Give", data.tokenName)
                           }
                         >
-                          Owner 권한 넘겨주기
+                          Owner 권한 부여하기
                         </MenuItem>
                         <MenuItem
                           onClick={() =>
-                            handleOwnerAction("Revoke", data.tokenName)
+                            handleOwnerAction("Remove", data.tokenName)
                           }
                         >
-                          Owner 권한 없애기
+                          Owner 권한 회수하기
                         </MenuItem>
                       </MenuList>
                     </Menu>
@@ -240,6 +320,32 @@ const Permissions: React.FC = () => {
           </Table>
         </Box>
       </Box>
+      {/* Mint 권한 부여하기 모달 */}
+      <Modal isOpen={isOpen} onClose={onClose}>
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>{selectedTokenName} Mint 권한 관리</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <Input
+              placeholder="지갑 주소를 입력하세요"
+              value={userAddress}
+              onChange={(e) => setUserAddress(e.target.value)}
+            />
+          </ModalBody>
+          <ModalFooter>
+            <Button colorScheme="blue" mr={3} onClick={handleAddMintRole}>
+              권한 부여
+            </Button>
+            <Button colorScheme="red" mr={3} onClick={handleRemoveMintRole}>
+              권한 회수
+            </Button>
+            <Button variant="ghost" onClick={onClose}>
+              취소
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </Flex>
   );
 };
