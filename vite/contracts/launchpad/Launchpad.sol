@@ -72,7 +72,7 @@ contract Launchpad {
     }
 
     function setLotteryResult(ILotteryWinner[] calldata _winners, ILotteryNonWinner[] calldata _nonWinners) public {
-        require(isLotteryExcuted, unicode"이미 실행되었습니다.");
+        require(!isLotteryExcuted, unicode"이미 실행되었습니다.");
         for (uint i = 0; i < _winners.length; i ++) {
             winners[_winners[i].buyer] = _winners[i].wins;
         }
@@ -98,19 +98,20 @@ contract Launchpad {
 
     function claim(address _sender) public {
         require(winners[_sender] > 0, unicode"당첨되지 않았습니다.");
+        require(ticketAmount[_sender] > 0, unicode"구매한 티켓이 없습니다.");
         bool success = token.transferFrom(owner, _sender, winners[_sender]);
         // bool success = token.transfer(_sender, winners[_sender]); 
         require(success, unicode"토큰 전송이 실패했습니다.");
         winners[_sender] = 0;
-        ticketAmount[_sender] = 0;
+        ticketAmount[_sender] -= winners[_sender];
     }
 
-    function refund(address _sender) public {
-        require(winners[_sender] > 0, unicode"환불받을 수 없습니다.");
-        require(ticketAmount[_sender] == 0, unicode"구매한 티켓이 없습니다.");
-        payable(_sender).transfer(nonWinners[_sender]);
+    function refundETH(address _sender, uint _refundAmount) public {
+        require(nonWinners[_sender] > 0, unicode"환불받을 수 없습니다.");
+        require(ticketAmount[_sender] > 0, unicode"구매한 티켓이 없습니다.");
+        payable(_sender).transfer(_refundAmount);
         nonWinners[_sender] = 0;
-        ticketAmount[_sender] = 0;
+        ticketAmount[_sender]-= nonWinners[_sender];
     }
 
     function withdraw() public {

@@ -4,13 +4,15 @@ import {
   Divider,
   Flex,
   Icon,
+  IconButton,
   Image,
+  Link,
   Text,
   useDisclosure,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
-import { useLocation, useOutletContext } from "react-router-dom";
-import { TbCircleX, TbCircleCheck } from "react-icons/tb";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
+import { TbCircleX, TbCircleCheck, TbArrowBigRight } from "react-icons/tb";
 import {
   CopyAddressButton,
   ExternalDiscordButton,
@@ -38,6 +40,8 @@ const TokenDetail: FC = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
   const [launchpad, setLaunchpad] = useState<ILaunchpad | null>();
+  const [tokenAddress, setTokenAddress] = useState<string>("");
+  const navigate = useNavigate();
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -49,6 +53,13 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
+    const storedLaunchpadList = JSON.parse(
+      localStorage.getItem("launchpadList") || "[]"
+    );
+    setLaunchpadList(storedLaunchpadList);
+  }, []);
+
+  useEffect(() => {
     const foundLaunchpad = launchpadList.find(
       (launchpad) => launchpad.tokenAddress === token.token_address
     );
@@ -56,13 +67,12 @@ const TokenDetail: FC = () => {
     if (foundLaunchpad) {
       setLaunchpad(foundLaunchpad);
       setHasTokenAddress(true);
+      setTokenAddress(foundLaunchpad.tokenAddress);
     } else {
       setLaunchpad(null);
       setHasTokenAddress(false);
     }
-
-    console.log(launchpad);
-  }, []);
+  }, [launchpadList]);
 
   useEffect(() => console.log(hasTokenAddress), [hasTokenAddress]);
 
@@ -71,6 +81,15 @@ const TokenDetail: FC = () => {
     setLaunchpad(newLaunchpad);
     setStep(0);
     setHasTokenAddress(true);
+  };
+
+  const onClickLaunchpad = async () => {
+    navigate(`/launchpad-detail/${tokenAddress}`, {
+      state: {
+        tokenAddress,
+        launchpad,
+      },
+    });
   };
 
   return (
@@ -290,10 +309,22 @@ const TokenDetail: FC = () => {
                 런치패드
               </Text>
               {launchpad && (
-                <ExternalRightArrowButton
-                  href={`/launchpad-detail/${launchpad?.tokenAddress}`}
-                  size="md"
-                />
+                <Button
+                  w="10px"
+                  h="fit-content"
+                  bgColor="transparent"
+                  onClick={onClickLaunchpad}
+                >
+                  <IconButton
+                    aria-label="Open Website"
+                    icon={<TbArrowBigRight size="20px" />}
+                    variant="ghost"
+                    borderColor="teal"
+                    border="1px"
+                    size="md"
+                    colorScheme="teal"
+                  />
+                </Button>
               )}
             </Flex>
             <Divider borderColor="gray.600" />

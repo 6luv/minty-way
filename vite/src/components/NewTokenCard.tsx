@@ -14,7 +14,6 @@ const sliderSettings = {
   autoplay: true,
   autoplaySpeed: 2000,
   pauseOnHover: true,
-  centerMode: true,
   centerPadding: "0px",
 };
 

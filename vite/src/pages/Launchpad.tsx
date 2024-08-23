@@ -21,6 +21,7 @@ const Launchpad: FC = () => {
     tokenAddress: string,
     launchpad: ILaunchpad
   ) => {
+    console.log(tokenAddress, launchpad);
     navigator(`/launchpad-detail/${tokenAddress}`, {
       state: {
         tokenAddress,
@@ -75,7 +76,7 @@ const Launchpad: FC = () => {
           alignItems="center"
           className="styled-scrollbar"
         >
-          {launchpadList.map((v, i) => (
+          {launchpadList.map((launchpad, i) => (
             <GridItem key={i} w="100%" h="auto">
               <Flex
                 flexDir="column"
@@ -86,12 +87,18 @@ const Launchpad: FC = () => {
                 cursor="pointer"
                 border="2px solid"
                 borderColor="white"
-                onClick={() => handleLaunchpadClick(v.tokenAddress, v)}
+                onClick={() =>
+                  handleLaunchpadClick(launchpad.tokenAddress, launchpad)
+                }
                 _hover={{ bgColor: "gray.800", borderColor: "teal" }}
               >
                 <Image
-                  src={typeof v.image === "string" ? v.image : undefined}
-                  alt={v.name}
+                  src={
+                    typeof launchpad.image === "string"
+                      ? launchpad.image
+                      : undefined
+                  }
+                  alt={launchpad.name}
                   w="full"
                   h="200px"
                   objectFit="cover"
@@ -99,9 +106,9 @@ const Launchpad: FC = () => {
                   mb={4}
                 />
                 <Text fontWeight="bold" fontSize="28px" textAlign="center">
-                  {v.name}
+                  {launchpad.name}
                 </Text>
-                <LaunchpadTimerText launchpad={v} />
+                <LaunchpadTimerText launchpad={launchpad} />
               </Flex>
             </GridItem>
           ))}

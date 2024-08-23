@@ -1,38 +1,17 @@
 import { ethers } from "ethers";
 import launchpadData from "../../artifacts/contracts/launchpad/Launchpad.sol/Launchpad.json" assert { type: "json" };
-import launchpadManagerData from "../../artifacts/contracts/launchpad/LaunchpadManager.sol/LaunchpadManager.json" assert { type: "json" };
-import { launchpadManagerContractAddress } from "../lib/launchpadManagerContractAddress";
-
-async function getWallet() {
-  const provider = new ethers.JsonRpcProvider("https://arb1.arbitrum.io/rpc");
-  const wallet = new ethers.Wallet(
-    import.meta.env.VITE_ARBITRUM_PRIVATE_KEY,
-    provider
-  );
-
-  return wallet;
-}
-
-async function getLaunchpadManagerContract() {
-  const wallet = await getWallet();
-
-  const launchpadManagerContract = new ethers.Contract(
-    launchpadManagerContractAddress,
-    launchpadManagerData.abi,
-    wallet
-  );
-
-  return launchpadManagerContract;
-}
+import {
+  getWallet,
+  getLaunchpadManagerContract,
+} from "../scripts/launchpadManagerContract";
 
 async function getLaunchpadContract(tokenAddress: string) {
-  const wallet = await getWallet();
-
   const launchpadManagerContract = await getLaunchpadManagerContract();
   const launchpadAddress = await launchpadManagerContract.getLaunchpad(
     tokenAddress
   );
 
+  const wallet = await getWallet();
   const launchpadContract = new ethers.Contract(
     launchpadAddress,
     launchpadData.abi,
@@ -64,7 +43,6 @@ export async function deployLaunchpadContract(launchpad: ILaunchpad) {
       launchpadContract.target
     );
     await tx.wait();
-
     return launchpadContract.target;
   } catch (error) {
     console.error(error);
@@ -99,7 +77,7 @@ export async function getSubscriberCount(
   }
 }
 
-export async function isSubscriber(
+export async function isSubscribe(
   tokenAddress: string,
   sender: string
 ): Promise<boolean> {
@@ -194,6 +172,7 @@ export async function setLotteryResult(
   nonWinners: ILotteryNonWinner[]
 ) {
   try {
+    console.log("setLotteryResult");
     const launchpadContract = await getLaunchpadContract(tokenAddress);
     const formattedWinners = formatLotteryWinnerArray(winners);
     const formattedNonWinners = formatLotteryNonWinnerArray(nonWinners);
@@ -202,13 +181,7 @@ export async function setLotteryResult(
       formattedWinners,
       formattedNonWinners
     );
-    const receipt = await tx.wait();
-
-    if (receipt.status === 1) {
-      console.log("Transaction confirmed", receipt);
-    } else {
-      console.error("Transaction failed", receipt);
-    }
+    await tx.wait();
   } catch (error) {
     console.error(error);
   }
@@ -253,8 +226,26 @@ export async function getIsNonWinner(
 export async function claim(tokenAddress: string, sender: string) {
   try {
     const launchpadContract = await getLaunchpadContract(tokenAddress);
-    console.log(sender);
     await launchpadContract.claim(sender, { gasLimit: 55000 });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+export async function refund(
+  tokenAddress: string,
+  sender: string,
+  ticketPrice: number
+) {
+  try {
+    const launchpadContract = await getLaunchpadContract(tokenAddress);
+    const price = ethers.parseUnits(ticketPrice.toString(), "ether");
+    const amount = await launchpadContract.nonWinners(sender);
+    const refundAmount = price * amount;
+
+    await launchpadContract.refundETH(sender, refundAmount.toString(), {
+      gasLimit: 550000,
+    });
   } catch (error) {
     console.error(error);
   }
