@@ -24,6 +24,7 @@ const MultiTextarea : FC<MultiTextareaProps> = ({textareaRef, isTextareaDisable,
 예시)
 0xf94Ab9d4bF12fd32D2Ee9d43134f26eB25e2C4D4,100
 0x3da2fF368D0131798F76E760e20B44Ec82B2Bae6,100" />
+
     )
 }
 

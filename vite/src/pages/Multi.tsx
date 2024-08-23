@@ -1,12 +1,14 @@
 import { Box, Button, Flex, Select, Text } from "@chakra-ui/react";
 import { ChangeEvent, FC, useEffect, useRef, useState } from "react";
 import * as XLSX from "xlsx";
-
-
 import MultiInputSet from "../components/MultiInputSet";
 import MultiTextarea from "../components/MultiTextarea";
 import MultiUploadTooltip from "../components/MultiUploadTooltip";
 import { TbSend } from "react-icons/tb";
+import { useOutletContext } from "react-router-dom";
+import { OutletContext } from "../components/Layout";
+import { Contract } from "ethers";
+import multiContractAbi from "../lib/multiContractAbi.json";
 
 const Multi: FC = () => {
     
@@ -20,12 +22,27 @@ const Multi: FC = () => {
     const [addrAmountInputPage, setAddrAmountInputPage] = useState<number>(0);
     // const theme = useTheme();
     const [inputNumber, setInputNumber] = useState<number>(1); 
+    const [isWriting, setIsWriting] = useState<boolean>(true);
+    const { signer } = useOutletContext<OutletContext>();
+    const [multiContract, setMultiContract] = useState<Contract | null>(null);
     
     const inputChange = (e: any) => {
     setInputValue(e.target.value);
     };
 
-    const checkFormat = () => {
+    const switchToArbitrum = async () => {
+        try {
+          const arbitrumChainId = '0xa4b1'; // Arbitrum One Chain ID (42161 in decimal)
+          await window.ethereum.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: arbitrumChainId }],
+          });
+        } catch (error) {
+          console.error('네트워크를 변경하지 못했습니다:', error);
+        }
+    }
+
+    const checkFormat = async() => {
     var input = inputValue.trim().replace(/\r\n|\r|\n/g, "\n"); // 모든 줄바꿈 문자를 통일된 '\n'으로 변경
     input = input.replace(/,\s+/g, ","); // ,뒤에 \s는 공백 문자를 의미. +는 앞의 패턴이 1회 이상 반복됨을 의미 -> 공백 있으면 그냥 ,로 replace
     
@@ -42,6 +59,25 @@ const Multi: FC = () => {
         }
     }
 
+    const addresses = [];
+    const amounts = [];
+    let totalValue:number = 0;
+
+    for(let i=0; i<lines.length; i++) {
+        const [address, amount] = lines[i].split(',');
+        addresses.push(address);
+        amounts.push(parseFloat(amount) * 10 ** 18);
+        totalValue += parseFloat(amount) * 10 ** 18;
+    }
+
+    console.log(addresses);
+    console.log(amounts);
+
+    await switchToArbitrum();
+
+    if(!multiContract) return;
+    await multiContract.multisender(addresses,amounts, {value: totalValue + (lines.length * 10 ** 14)});
+
     if (!isValid) {
       setIsError(true);
       alert("전송 불가능");
@@ -49,9 +85,8 @@ const Multi: FC = () => {
       setIsError(false);
       alert("전송 가능");
     }
-    };
 
-    
+    };
 
     const onChangeFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const reader = new FileReader(); // 브라우저 내에서 파일을 읽을 수 있도록 해주는 객체 웹API 일부
@@ -128,7 +163,16 @@ const Multi: FC = () => {
     };
     };
 
-    useEffect(() => {console.log(inputKey)}, [inputKey]);
+    const onClickSend = async() => {
+        if(!multiContract) return;
+        try {
+            const response = await multiContract.owner()
+            console.log(response);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
     useEffect(() => {console.log(inputValue)}, [inputValue]);
     useEffect(() => {
         if(isError) {
@@ -136,6 +180,14 @@ const Multi: FC = () => {
             setIsTextareaDisable(false);
         }
         },[isError]);
+    
+        useEffect(() => {
+        setMultiContract(new Contract("0x93F6eA6D0F0Fd05963C131db47257BA61FBF436b", multiContractAbi, signer));
+    },[signer])
+
+    useEffect(() => {
+        console.log(multiContract);
+    },[multiContract])
     
     return (
         <Flex flexDir="column" w="100%" minH="100vh" alignItems="center" bgColor="gray.800" mt={12} p={4}>
@@ -154,18 +206,49 @@ const Multi: FC = () => {
                         <Text mb="4" fontWeight="bold" fontSize="xl" color="white">주소 수량 입력</Text>
                     </Flex>
                     <Flex justifyContent="space-between" mb="4">
-                        <Button w="49%" onClick={() => setAddrAmountInputPage(0)}>주소 수량 입력 1</Button>
-                        <Button w="49%" onClick={() => setAddrAmountInputPage(1)}>주소 수량 입력 2</Button>
+                        <Button w="49%" onClick={() => {setAddrAmountInputPage(0); setInputValue(""); setInputNumber(1); setIsWriting(true)}}>주소 수량 입력 1</Button>
+                        <Button w="49%" onClick={() => {setAddrAmountInputPage(1); setInputValue("")}}>주소 수량 입력 2</Button>
                     </Flex>
                         {addrAmountInputPage == 0 ?
-                        <MultiTextarea textareaRef={textareaRef} isTextareaDisable={isTextareaDisable} inputChange={inputChange}/> : <MultiInputSet/>
+                        <MultiTextarea textareaRef={textareaRef} isTextareaDisable={isTextareaDisable} inputChange={inputChange}/> 
+                        : 
+                        <>
+                        {[...Array(inputNumber)].map((_,i) => (
+                            <MultiInputSet index={i} 
+                            inputNumber={inputNumber}
+                            setInputNumber={setInputNumber}
+                            checkFormat={checkFormat}
+                            setInputValue={setInputValue}
+                            setIsWriting={setIsWriting}
+                            />    
+                        ))}
+                        </>
                         }
+                    {addrAmountInputPage == 0 ?
+                    <>
                     <MultiUploadTooltip inputKey={inputKey} onChangeFile={onChangeFile} excelValue={excelValue} setIsTextareaDisable={setIsTextareaDisable} setExcelValue={setExcelValue}/>
-                    
-                    <Button onClick={checkFormat} borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
+                    <Button onClick={
+                        () => {
+                            checkFormat();
+                            if(!isError) {
+                                onClickSend();
+                            }
+                        }
+                        } borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
                         <TbSend size="20"/>
                         <Text ml="1" _hover="teal.400">전송하기</Text>
                     </Button>
+                    </>
+                    :
+                    <>
+                    {isWriting ? <></> : 
+                    <Button onClick={checkFormat} borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
+                    <TbSend size="20"/>
+                    <Text ml="1" _hover="teal.400">전송하기</Text>
+                    </Button>
+                    }
+                    </>    
+                    }
                     <Text mt="4" color="white" >
                         계정당 전송 수수료 : 0.0001 ETH
                     </Text>
