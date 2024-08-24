@@ -45,7 +45,7 @@ type Permissions = {
   owner?: boolean;
 };
 
-const c_addr = "0x390Ff8a4bF24A58394e101F900c7fC224Faa538a"; // 현재는 하드코딩이지만 사용자의 목록을 읽어올 때 바뀌어야 함
+const c_addr = "0x64871D2A24ABFC920E9463fd531245697f4daE01"; // 현재는 하드코딩이지만 사용자의 목록을 읽어올 때 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
@@ -95,19 +95,19 @@ const Permissions: React.FC = () => {
       let tx;
       if (action === "Give") {
         switch (roleType) {
-          case "Mint":
+          case "발행권한":
             tx = await contract.addMinter(userAddress);
             break;
-          case "Burn":
+          case "소각권한":
             tx = await contract.addBurner(userAddress);
             break;
-          case "Freeze":
+          case "동결권한":
             tx = await contract.addFreezer(userAddress);
             break;
-          case "Blacklist":
+          case "블랙리스트권한":
             tx = await contract.addBlacklistManager(userAddress);
             break;
-          case "Recover":
+          case "복구권한":
             tx = await contract.addRecoverer(userAddress);
             break;
           default:
@@ -124,19 +124,19 @@ const Permissions: React.FC = () => {
         );
       } else if (action === "Remove") {
         switch (roleType) {
-          case "Mint":
+          case "발행권한":
             tx = await contract.removeMinter(userAddress);
             break;
-          case "Burn":
+          case "소각권한":
             tx = await contract.removeBurner(userAddress);
             break;
-          case "Freeze":
+          case "동결권한":
             tx = await contract.removeFreezer(userAddress);
             break;
-          case "Blacklist":
+          case "블랙리스트권한":
             tx = await contract.removeBlacklistManager(userAddress);
             break;
-          case "Recover":
+          case "복구권한":
             tx = await contract.removeRecoverer(userAddress);
             break;
           default:
@@ -201,19 +201,19 @@ const Permissions: React.FC = () => {
 
       let tx;
       switch (roleType) {
-        case "Mint":
+        case "발행권한":
           tx = await contract.revokeMinter();
           break;
-        case "Burn":
+        case "소각권한":
           tx = await contract.revokeBurner();
           break;
-        case "Freeze":
+        case "동결권한":
           tx = await contract.revokeFreezer();
           break;
-        case "Blacklist":
+        case "블랙리스트권한":
           tx = await contract.revokeBlacklistManager();
           break;
-        case "Recover":
+        case "복구권한":
           tx = await contract.revokeRecoverer();
           break;
         default:
@@ -278,7 +278,7 @@ const Permissions: React.FC = () => {
       >
         <Flex justifyContent="space-between" alignItems="center" mb={6}>
           <Text fontSize="2xl" fontWeight="bold">
-            토큰 권한 관리
+            권한 관리
           </Text>
           <Search width="300px" placeholder="토큰 검색" />
         </Flex>
@@ -344,7 +344,7 @@ const Permissions: React.FC = () => {
                     </Flex>
                   </Td>
                   <Td textAlign="left">
-                    {["Mint", "Burn", "Freeze", "Blacklist", "Recover"].map(
+                    {["발행권한", "소각권한", "동결권한", "블랙리스트권한", "복구권한"].map(
                       (roleType) => (
                         <Menu key={roleType}>
                           <MenuButton

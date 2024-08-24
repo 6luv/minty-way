@@ -35,7 +35,7 @@ import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
 import erc20PermissionsControlData from "../../artifacts/contracts/Permissions/Permissions.sol/MintyWay_MintPro.json";
 
-const c_addr = "0x390Ff8a4bF24A58394e101F900c7fC224Faa538a"; // 컨트랙트 주소
+const c_addr = "0x54CB808BCE4F7580f00a6b4Fb97102D74eBfe35d"; // 컨트랙트 주소
 
 const TokenManagement: React.FC = () => {
   const { showToast } = useToastNotification();
@@ -49,6 +49,7 @@ const TokenManagement: React.FC = () => {
   async function handleTokenAction(
     action: string,
     userAddress: string,
+    // toAddress: string,
     amount: string
   ) {
     try {
@@ -70,13 +71,13 @@ const TokenManagement: React.FC = () => {
         case "Mint":
           tx = await contract.mint(
             userAddress,
-            ethers.utils.parseUnits(amount, 18)
+            ethers.parseUnits(amount, "ether")
           );
           break;
         case "Burn":
           tx = await contract.burn(
             userAddress,
-            ethers.utils.parseUnits(amount, 18)
+            ethers.parseUnits(amount, "ether")
           );
           break;
         case "Freeze":
@@ -94,8 +95,8 @@ const TokenManagement: React.FC = () => {
         case "Recover":
           tx = await contract.recover(
             userAddress,
-            "0xRecoveredAddress",
-            ethers.utils.parseUnits(amount, 18)
+            "0xd4D5F7c70c8eDa224eBb3f75146Be0529f6204E7",
+            ethers.parseUnits(amount, "ether")
           );
           break;
         default:
@@ -227,42 +228,85 @@ const TokenManagement: React.FC = () => {
                     </Flex>
                   </Td>
                   <Td textAlign="left">
-                    {[
-                      "Mint",
-                      "Burn",
-                      "Freeze",
-                      "Unfreeze",
-                      "Blacklist",
-                      "Remove from Blacklist",
-                      "Recover",
-                    ].map((actionType) => (
-                      <Menu key={actionType}>
-                        <MenuButton
-                          as={Button}
-                          size="sm"
-                          colorScheme="teal"
-                          variant="solid"
-                          rightIcon={<TbCaretDownFilled />}
-                          mr={2}
-                          _hover={{ bg: "teal.600" }}
-                        >
-                          {actionType}
-                        </MenuButton>
-                        <MenuList bgColor={"gray.700"} color="white">
-                          <MenuItem
-                            bgColor={"gray.700"}
-                            _hover={{ bg: "teal.600" }}
-                            onClick={() => {
-                              setSelectedTokenName(data.tokenName);
-                              setSelectedActionType(actionType);
-                              onOpen();
-                            }}
-                          >
-                            {actionType} 실행하기
-                          </MenuItem>
-                        </MenuList>
-                      </Menu>
-                    ))}
+                    {/* 토큰 관리 그룹 */}
+                    <Menu>
+                      <MenuButton
+                        as={Button}
+                        size="sm"
+                        colorScheme="teal"
+                        variant="solid"
+                        rightIcon={<TbCaretDownFilled />}
+                        mr={2}
+                        _hover={{ bg: "teal.600" }}
+                      >
+                        토큰 관리
+                      </MenuButton><MenuList bgColor={"gray.700"} color="white">
+                        {/* 토큰 관리 메뉴 */}
+                        {[
+                          ["Mint", "Burn"], // 첫 번째 그룹: Mint와 Burn
+                          ["Recover"],       // 두 번째 그룹: Recover
+                        ].map((group, groupIndex) => (
+                          <React.Fragment key={groupIndex}>
+                            {group.map((actionType) => (
+                              <MenuItem
+                                key={actionType}
+                                bgColor={"gray.700"}
+                                _hover={{ bg: "teal.600" }}
+                                onClick={() =>
+                                  handleOpenActionModal(data.tokenName, actionType)
+                                }
+                              >
+                                {actionType}
+                                {/* 실행 */}
+                              </MenuItem>
+                            ))}
+                            {groupIndex < 1 && <Divider />} {/* 첫 번째 그룹 뒤에 구분선 추가 */}
+                          </React.Fragment>
+                        ))}
+                      </MenuList>
+
+                    </Menu>
+
+                    {/* 사용자 관리 그룹 */}
+                    <Menu>
+                      <MenuButton
+                        as={Button}
+                        size="sm"
+                        colorScheme="teal"
+                        variant="solid"
+                        rightIcon={<TbCaretDownFilled />}
+                        mr={2}
+                        _hover={{ bg: "teal.600" }}
+                      >
+                        사용자 관리
+                      </MenuButton>
+                      <MenuList bgColor={"gray.700"} color="white">
+                        {[
+                          ["Freeze", "Unfreeze"],
+                          ["Blacklist", "Remove from Blacklist"],
+                        ].map((group, groupIndex) => (
+                          <React.Fragment key={groupIndex}>
+                            {group.map((actionType) => (
+                              <MenuItem
+                                key={actionType}
+                                bgColor={"gray.700"}
+                                _hover={{ bg: "teal.600" }}
+                                onClick={() =>
+                                  handleOpenActionModal(
+                                    data.tokenName,
+                                    actionType
+                                  )
+                                }
+                              >
+                                {actionType}
+                                {/* 실행 */}
+                              </MenuItem>
+                            ))}
+                            {groupIndex < 1 && <Divider />}
+                          </React.Fragment>
+                        ))}
+                      </MenuList>
+                    </Menu>
                   </Td>
                 </Tr>
               ))}
