@@ -344,50 +344,54 @@ const Permissions: React.FC = () => {
                     </Flex>
                   </Td>
                   <Td textAlign="left">
-                    {["발행권한", "소각권한", "동결권한", "블랙리스트권한", "복구권한"].map(
-                      (roleType) => (
-                        <Menu key={roleType}>
-                          <MenuButton
-                            as={Button}
-                            size="sm"
-                            colorScheme="teal"
-                            variant="solid"
-                            rightIcon={<TbCaretDownFilled />}
-                            mr={2}
-                            isDisabled={
-                              !isPermissionGranted(data.permissions, roleType)
-                            }
+                    {[
+                      "발행권한",
+                      "소각권한",
+                      "동결권한",
+                      "블랙리스트권한",
+                      "복구권한",
+                    ].map((roleType) => (
+                      <Menu key={roleType}>
+                        <MenuButton
+                          as={Button}
+                          size="sm"
+                          colorScheme="teal"
+                          variant="solid"
+                          rightIcon={<TbCaretDownFilled />}
+                          mr={2}
+                          isDisabled={
+                            !isPermissionGranted(data.permissions, roleType)
+                          }
+                          _hover={{ bg: "teal.600" }}
+                        >
+                          {roleType}
+                        </MenuButton>
+                        <MenuList bgColor={"gray.700"} color="white">
+                          <MenuItem
+                            bgColor={"gray.700"}
                             _hover={{ bg: "teal.600" }}
+                            onClick={() => {
+                              setSelectedTokenName(data.tokenName);
+                              setSelectedRoleType(roleType);
+                              onOpen();
+                            }}
                           >
-                            {roleType}
-                          </MenuButton>
-                          <MenuList bgColor={"gray.700"} color="white">
-                            <MenuItem
-                              bgColor={"gray.700"}
-                              _hover={{ bg: "teal.600" }}
-                              onClick={() => {
-                                setSelectedTokenName(data.tokenName);
-                                setSelectedRoleType(roleType);
-                                onOpen();
-                              }}
-                            >
-                              {roleType} 권한 관리하기
-                            </MenuItem>
-                            <MenuItem
-                              bgColor={"gray.700"}
-                              _hover={{ bg: "teal.600" }}
-                              onClick={() => {
-                                setSelectedTokenName(data.tokenName);
-                                setSelectedRoleType(roleType);
-                                onRevokeModalOpen();
-                              }}
-                            >
-                              권한 및 기능 없애기
-                            </MenuItem>
-                          </MenuList>
-                        </Menu>
-                      )
-                    )}
+                            {roleType} 권한 관리하기
+                          </MenuItem>
+                          <MenuItem
+                            bgColor={"gray.700"}
+                            _hover={{ bg: "teal.600" }}
+                            onClick={() => {
+                              setSelectedTokenName(data.tokenName);
+                              setSelectedRoleType(roleType);
+                              onRevokeModalOpen();
+                            }}
+                          >
+                            권한 및 기능 없애기
+                          </MenuItem>
+                        </MenuList>
+                      </Menu>
+                    ))}
                   </Td>
                 </Tr>
               ))}

@@ -240,11 +240,12 @@ const TokenManagement: React.FC = () => {
                         _hover={{ bg: "teal.600" }}
                       >
                         토큰 관리
-                      </MenuButton><MenuList bgColor={"gray.700"} color="white">
+                      </MenuButton>
+                      <MenuList bgColor={"gray.700"} color="white">
                         {/* 토큰 관리 메뉴 */}
                         {[
                           ["Mint", "Burn"], // 첫 번째 그룹: Mint와 Burn
-                          ["Recover"],       // 두 번째 그룹: Recover
+                          ["Recover"], // 두 번째 그룹: Recover
                         ].map((group, groupIndex) => (
                           <React.Fragment key={groupIndex}>
                             {group.map((actionType) => (
@@ -253,18 +254,21 @@ const TokenManagement: React.FC = () => {
                                 bgColor={"gray.700"}
                                 _hover={{ bg: "teal.600" }}
                                 onClick={() =>
-                                  handleOpenActionModal(data.tokenName, actionType)
+                                  handleOpenActionModal(
+                                    data.tokenName,
+                                    actionType
+                                  )
                                 }
                               >
                                 {actionType}
                                 {/* 실행 */}
                               </MenuItem>
                             ))}
-                            {groupIndex < 1 && <Divider />} {/* 첫 번째 그룹 뒤에 구분선 추가 */}
+                            {groupIndex < 1 && <Divider />}{" "}
+                            {/* 첫 번째 그룹 뒤에 구분선 추가 */}
                           </React.Fragment>
                         ))}
                       </MenuList>
-
                     </Menu>
 
                     {/* 사용자 관리 그룹 */}
