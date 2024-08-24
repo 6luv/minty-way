@@ -21,7 +21,6 @@ const Launchpad: FC = () => {
     tokenAddress: string,
     launchpad: ILaunchpad
   ) => {
-    console.log(tokenAddress, launchpad);
     navigator(`/launchpad-detail/${tokenAddress}`, {
       state: {
         tokenAddress,
