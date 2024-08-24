@@ -50,32 +50,51 @@ interface IMyToken {
 interface IProjectInfo {
   network: string;
   totalSupply: number;
-  hardCap: number;
-  platformRaise: number;
-  projectValuation: number;
-  initialMarketCap: number;
 }
 
-interface ITicketInfo {
-  launchPrice: number;
-  totalAmount: number;
-  totalIssued: number;
-  totalWinningTickets: number;
-  redemptionAmount: number;
-  totalParticipants: number;
+interface ILaunchpadInfo {
+  pricePerToken: number;
+  tokenPool: number;
+  pricePerTicket: number;
+  winningTickets: number;
+  totalRaisedAmount: number;
+  participants: number;
 }
 
-interface IPresale {
+interface ILaunchpad {
   tokenAddress: string;
   name: string;
+  symbol: string;
   description: string;
   image: string | ArrayBuffer | null | undefined;
-  subscriptionStartTime: string;
-  snapshotStartTime: string;
-  snapshotEndTime: string;
-  lotteryStartTime: string;
-  lotteryEndTime: string;
-  redemptionTime: string;
+  subscriptionStartTime: number;
+  subscriptionEndTime: number;
+  ticketStartTime: number;
+  ticketEndTime: number;
+  lotteryStartTime: number;
+  lotteryEndTime: number;
+  redemptionTime: number;
   projectInfo: IProjectInfo;
-  ticketInfo: ITicketInfo;
+  launchpadInfo: ILaunchpadInfo;
+}
+
+interface IDatePicker {
+  label: string;
+  selectedDate: number;
+  onChange: (number) => void;
+  pickerOpen: boolean;
+  onClickPicker: () => void;
+  onClosePicker: () => void;
+  minDate: Date;
+  minTime: Date;
+}
+
+interface ILotteryWinner {
+  buyer: string;
+  wins: number;
+}
+
+interface ILotteryNonWinner {
+  buyer: string;
+  nonWins: number;
 }

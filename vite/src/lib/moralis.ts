@@ -13,7 +13,7 @@ export async function startMoralis() {
 export async function getWalletTokens(address: string): Promise<IMyToken[]> {
   try {
     const response = await Moralis.EvmApi.token.getWalletTokenBalances({
-      chain: "0xaa36a7", //sepolia
+      chain: "0xa4b1",
       address: address,
     });
 

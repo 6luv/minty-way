@@ -17,43 +17,55 @@ import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
 import { OutletContext } from "./Layout";
 import { useOutletContext } from "react-router-dom";
+import useToastNotification from "../hooks/useToastNotification";
+import { deployLaunchpadContract } from "../scripts/launchpadContract";
 
-interface CreatePresaleModalProps {
+interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
   token: IMyToken;
+  onLaunchpadCreated: (launchpad: ILaunchpad) => void;
 }
 
-const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
+const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   isOpen,
   onClose,
   token,
+  onLaunchpadCreated,
 }) => {
-  const { presaleList, setPresaleList } = useOutletContext<OutletContext>();
-  const [subscriptionStartTime, setSubscriptionStartTime] = useState<string>(
-    new Date().toDateString()
+  const { launchpadList } = useOutletContext<OutletContext>();
+  const { showToast } = useToastNotification();
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const [subscriptionStartTime, setSubscriptionStartTime] = useState<number>(
+    Number(new Date())
   );
-  const [snapshotStartTime, setSnapshotStartTime] = useState<string>(
-    new Date().toDateString()
+  const [subscriptionEndTime, setSubscriptionEndTime] = useState<number>(
+    Number(new Date())
   );
-  const [snapshotEndTime, setSnapshotEndTime] = useState<string>(
-    new Date().toDateString()
+  const [ticketStartTime, setTicketStartTime] = useState<number>(
+    Number(new Date())
   );
-  const [lotteryStartTime, setLotteryStartTime] = useState<string>(
-    new Date().toDateString()
+  const [ticketEndTime, setTicketEndTime] = useState<number>(
+    Number(new Date())
   );
-  const [lotteryEndTime, setLotteryEndTime] = useState<string>(
-    new Date().toDateString()
+  const [lotteryStartTime, setLotteryStartTime] = useState<number>(
+    Number(new Date())
   );
-  const [redemptionTime, setRedemptionTime] = useState<string>(
-    new Date().toDateString()
+  const [lotteryEndTime, setLotteryEndTime] = useState<number>(
+    Number(new Date())
+  );
+  const [redemptionTime, setRedemptionTime] = useState<number>(
+    Number(new Date())
   );
 
   const [subscriptionStartTimePickerOpen, setSubscriptionStartTimePickerOpen] =
     useState<boolean>(false);
-  const [snapshotStartTimePickerOpen, setSnapshotStartTimePickerOpen] =
+  const [subscriptionEndTimePickerOpen, setSubscriptionEndTimePickerOpen] =
     useState<boolean>(false);
-  const [snapshotEndTimePickerOpen, setSnapshotEndTimePickerOpen] =
+  const [ticketStartTimePickerOpen, setTicketStartTimePickerOpen] =
+    useState<boolean>(false);
+  const [ticketEndTimePickerOpen, setTicketEndTimePickerOpen] =
     useState<boolean>(false);
   const [lotteryStartTimePickerOpen, setLotteryStartTimePickerOpen] =
     useState<boolean>(false);
@@ -63,53 +75,62 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     useState<boolean>(false);
 
   const [description, setDescription] = useState<string>("");
-  const [hardCap, setHardCap] = useState<number>(0);
-  const [platformRaise, setPlatformRaise] = useState<number>(0);
-  const [projectValuation, setProjectValuation] = useState<number>(0);
-  const [initialMarketCap, setInitialMarketCap] = useState<number>(0);
+  const [pricePerToken, setPricePerToken] = useState<number>(0);
+  const [tokenPool, setTokenPool] = useState<number>(0);
+  const [pricePerTicket, setPricePerTicket] = useState<number>(0);
+  const [winningTickets, setWinningTickets] = useState<number>(0);
+  const [totalRaisedAmount, setTotalRaisedAmount] = useState<number>(0);
 
-  const [launchPrice, setLaunchPrice] = useState<number>(0);
-  const [totalAmount, setTotalAmount] = useState<number>(0);
-  const [totalIssued, setTotalIssued] = useState<number>(0);
-  const [totalWinningTickets, setTotalWinningTickets] = useState<number>(0);
-  const [redemptionAmount, setRedemptionAmount] = useState<number>(0);
-  const [totalParticipants, setTotalParticipants] = useState<number>(0);
+  const [selectedImage, setSelectedImage] = useState<
+    string | ArrayBuffer | null | undefined
+  >();
+  const [selectedFileName, setSelectedFileName] = useState<string>("");
 
   const handleSubscriptionStartTimeClick = () => {
     setSubscriptionStartTimePickerOpen(true);
   };
 
-  const handleSubscriptionStartTimeChange = (date: string) => {
+  const handleSubscriptionStartTimeChange = (date: number) => {
     setSubscriptionStartTime(date);
-    setSnapshotStartTime(date);
+    setSubscriptionEndTime(date);
     setSubscriptionStartTimePickerOpen(false);
   };
 
-  const handleSnapshotStartTimeClick = () => {
-    setSnapshotStartTimePickerOpen(true);
+  const handleSubscriptionEndTimeClick = () => {
+    setSubscriptionEndTimePickerOpen(true);
   };
 
-  const handleSnapshotStartTimeChange = (date: string) => {
-    setSnapshotStartTime(date);
-    setSnapshotEndTime(date);
-    setSnapshotStartTimePickerOpen(false);
+  const handleSubscriptionEndTimeChange = (date: number) => {
+    setSubscriptionEndTime(date);
+    setTicketStartTime(date);
+    setSubscriptionEndTimePickerOpen(false);
   };
 
-  const handleSnapshotEndTimeClick = () => {
-    setSnapshotEndTimePickerOpen(true);
+  const handleTicketStartTimeClick = () => {
+    setTicketStartTimePickerOpen(true);
   };
 
-  const handleSnapshotEndTimeChange = (date: string) => {
-    setSnapshotEndTime(date);
+  const handleTicketStartTimeChange = (date: number) => {
+    setTicketStartTime(date);
+    setTicketEndTime(date);
+    setTicketStartTimePickerOpen(false);
+  };
+
+  const handleTicketEndTimeClick = () => {
+    setTicketEndTimePickerOpen(true);
+  };
+
+  const handleTicketEndTimeChange = (date: number) => {
+    setTicketEndTime(date);
     setLotteryStartTime(date);
-    setSnapshotEndTimePickerOpen(false);
+    setTicketEndTimePickerOpen(false);
   };
 
   const handleLotteryStartTimeClick = () => {
     setLotteryStartTimePickerOpen(true);
   };
 
-  const handleLotteryStartTimeChange = (date: string) => {
+  const handleLotteryStartTimeChange = (date: number) => {
     setLotteryStartTime(date);
     setLotteryEndTime(date);
     setLotteryStartTimePickerOpen(false);
@@ -119,7 +140,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     setLotteryEndTimePickerOpen(true);
   };
 
-  const handleLotteryEndTimeChange = (date: string) => {
+  const handleLotteryEndTimeChange = (date: number) => {
     setLotteryEndTime(date);
     setRedemptionTime(date);
     setLotteryEndTimePickerOpen(false);
@@ -129,15 +150,98 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     setRedemptionTimePickerOpen(true);
   };
 
-  const handleRedemptionTimeChange = (date: string) => {
+  const handleRedemptionTimeChange = (date: number) => {
     setRedemptionTime(date);
     setRedemptionTimePickerOpen(false);
   };
 
-  const [selectedImage, setSelectedImage] = useState<
-    string | ArrayBuffer | null | undefined
-  >();
-  const [selectedFileName, setSelectedFileName] = useState<string>("");
+  const datePickers = [
+    {
+      label: "구독 시작 시간",
+      selectedDate: subscriptionStartTime,
+      onChange: handleSubscriptionStartTimeChange,
+      pickerOpen: subscriptionStartTimePickerOpen,
+      onClickPicker: handleSubscriptionStartTimeClick,
+      onClosePicker: () => setSubscriptionStartTimePickerOpen(false),
+      minDate: new Date(),
+      minTime: new Date(),
+    },
+    {
+      label: "구독 종료 시간",
+      selectedDate: subscriptionEndTime,
+      onChange: handleSubscriptionEndTimeChange,
+      pickerOpen: subscriptionEndTimePickerOpen,
+      onClickPicker: handleSubscriptionEndTimeClick,
+      onClosePicker: () => setSubscriptionEndTimePickerOpen(false),
+      minDate: new Date(subscriptionStartTime),
+      minTime: new Date(subscriptionStartTime),
+    },
+    {
+      label: "티켓 구매 시작 시간",
+      selectedDate: ticketStartTime,
+      onChange: handleTicketStartTimeChange,
+      pickerOpen: ticketStartTimePickerOpen,
+      onClickPicker: handleTicketStartTimeClick,
+      onClosePicker: () => setTicketStartTimePickerOpen(false),
+      minDate: new Date(subscriptionEndTime),
+      minTime: new Date(subscriptionEndTime),
+    },
+    {
+      label: "티켓 구매 종료 시간",
+      selectedDate: ticketEndTime,
+      onChange: handleTicketEndTimeChange,
+      pickerOpen: ticketEndTimePickerOpen,
+      onClickPicker: handleTicketEndTimeClick,
+      onClosePicker: () => setTicketEndTimePickerOpen(false),
+      minDate: new Date(ticketStartTime),
+      minTime: new Date(ticketStartTime),
+    },
+    {
+      label: "추첨 시작 시간",
+      selectedDate: lotteryStartTime,
+      onChange: handleLotteryStartTimeChange,
+      pickerOpen: lotteryStartTimePickerOpen,
+      onClickPicker: handleLotteryStartTimeClick,
+      onClosePicker: () => setLotteryStartTimePickerOpen(false),
+      minDate: new Date(ticketEndTime),
+      minTime: new Date(ticketEndTime),
+    },
+    {
+      label: "추첨 종료 시간",
+      selectedDate: lotteryEndTime,
+      onChange: handleLotteryEndTimeChange,
+      pickerOpen: lotteryEndTimePickerOpen,
+      onClickPicker: handleLotteryEndTimeClick,
+      onClosePicker: () => setLotteryEndTimePickerOpen(false),
+      minDate: new Date(lotteryStartTime),
+      minTime: new Date(lotteryStartTime),
+    },
+    {
+      label: "토큰 분배 시간",
+      selectedDate: redemptionTime,
+      onChange: handleRedemptionTimeChange,
+      pickerOpen: redemptionTimePickerOpen,
+      onClickPicker: handleRedemptionTimeClick,
+      onClosePicker: () => setRedemptionTimePickerOpen(false),
+      minDate: new Date(lotteryEndTime),
+      minTime: new Date(lotteryEndTime),
+    },
+  ];
+
+  const renderDatePickers = (pickers: IDatePicker[]) =>
+    pickers.map((picker, index) => (
+      <DatePickerInput
+        key={index}
+        label={picker.label}
+        selectedDate={picker.selectedDate}
+        onChange={picker.onChange}
+        pickerOpen={picker.pickerOpen}
+        onClickPicker={picker.onClickPicker}
+        onClosePicker={picker.onClosePicker}
+        minDate={picker.minDate}
+        minTime={picker.minTime}
+      />
+    ));
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -152,40 +256,71 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
     }
   };
 
-  const onClickCreatePresale = () => {
-    const newPresale: IPresale = {
+  const onClickCreateLaunchpad = async () => {
+    setLoading(true);
+    if (
+      !description ||
+      !selectedImage ||
+      pricePerToken <= 0 ||
+      tokenPool <= 0 ||
+      pricePerTicket <= 0 ||
+      winningTickets <= 0 ||
+      totalRaisedAmount <= 0
+    ) {
+      showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
+      setLoading(false);
+      return;
+    }
+
+    const newLaunchpad: ILaunchpad = {
       tokenAddress: token.token_address,
       name: token.name,
+      symbol: token.symbol,
       description,
       image: selectedImage,
       subscriptionStartTime,
-      snapshotStartTime,
-      snapshotEndTime,
+      subscriptionEndTime,
+      ticketStartTime,
+      ticketEndTime,
       lotteryStartTime,
       lotteryEndTime,
       redemptionTime,
       projectInfo: {
-        network: "Ethereum",
+        network: "Arbitrum",
         totalSupply: token.total_supply,
-        hardCap,
-        platformRaise,
-        projectValuation,
-        initialMarketCap,
       },
-      ticketInfo: {
-        launchPrice,
-        totalAmount,
-        totalIssued,
-        totalWinningTickets,
-        redemptionAmount,
-        totalParticipants,
+      launchpadInfo: {
+        pricePerToken,
+        tokenPool,
+        pricePerTicket,
+        winningTickets,
+        totalRaisedAmount,
+        participants: 0,
       },
     };
-    setPresaleList([...presaleList, newPresale]);
+
+    try {
+      const launchpadAddress = await deployLaunchpadContract(newLaunchpad);
+      console.log(`Launchpad deployed at address: ${launchpadAddress}`);
+    } catch (error) {
+      console.error("Error deploying Launchpad:", error);
+      showToast(
+        "런치패드 생성이 실패했습니다.",
+        "다시 시도해 주세요.",
+        "error"
+      );
+    }
+
+    const storedLaunchpadList = JSON.parse(
+      localStorage.getItem("launchpadList") || "[]"
+    );
+    const updatedLaunchpadList = [...storedLaunchpadList, newLaunchpad];
+    localStorage.setItem("launchpadList", JSON.stringify(updatedLaunchpadList));
+    onLaunchpadCreated(newLaunchpad);
+    setLoading(false);
+    showToast("런치패드 생성이 완료되었습니다.", "", "success");
     onClose();
   };
-
-  useEffect(() => console.log(presaleList), [presaleList]);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="6xl" isCentered>
@@ -201,7 +336,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
         <ModalBody>
           <Flex flexDir="column">
             <ModalHeader fontSize="32px" color="white" textAlign="center">
-              프리세일 생성
+              런치패드 생성
             </ModalHeader>
             <ModalCloseButton mt={4} mr={2} color="teal" fontSize="28px" />
           </Flex>
@@ -295,7 +430,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
             <Flex flexDir="column" color="white" p={4} w="full">
               <Flex h="40px" justifyContent="start" alignItems="center">
                 <Text fontWeight="bold" fontSize="20px">
-                  프리세일 설명
+                  프로젝트 설명
                 </Text>
               </Flex>
               <Textarea
@@ -312,69 +447,14 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
               />
             </Flex>
           </Flex>
-          <Flex justifyContent="center" gap={0}>
-            <DatePickerInput
-              label="구독 시작 시간"
-              selectedDate={subscriptionStartTime}
-              onChange={handleSubscriptionStartTimeChange}
-              pickerOpen={subscriptionStartTimePickerOpen}
-              onClickPicker={handleSubscriptionStartTimeClick}
-              onClosePicker={() => setSubscriptionStartTimePickerOpen(false)}
-              minDate={new Date()}
-              minTime={new Date()}
-            />
-            <DatePickerInput
-              label="스냅샷 시작 시간"
-              selectedDate={snapshotStartTime}
-              onChange={handleSnapshotStartTimeChange}
-              pickerOpen={snapshotStartTimePickerOpen}
-              onClickPicker={handleSnapshotStartTimeClick}
-              onClosePicker={() => setSnapshotStartTimePickerOpen(false)}
-              minDate={new Date(subscriptionStartTime)}
-              minTime={new Date(subscriptionStartTime)}
-            />
-            <DatePickerInput
-              label="스냅샷 종료 시간"
-              selectedDate={snapshotEndTime}
-              onChange={handleSnapshotEndTimeChange}
-              pickerOpen={snapshotEndTimePickerOpen}
-              onClickPicker={handleSnapshotEndTimeClick}
-              onClosePicker={() => setSnapshotEndTimePickerOpen(false)}
-              minDate={new Date(snapshotStartTime)}
-              minTime={new Date(snapshotStartTime)}
-            />
+          <Flex justifyContent="center" gap={2}>
+            {renderDatePickers(datePickers.slice(0, 2))}
           </Flex>
           <Flex justifyContent="center" gap={2}>
-            <DatePickerInput
-              label="추첨 시작 시간"
-              selectedDate={lotteryStartTime}
-              onChange={handleLotteryStartTimeChange}
-              pickerOpen={lotteryStartTimePickerOpen}
-              onClickPicker={handleLotteryStartTimeClick}
-              onClosePicker={() => setLotteryStartTimePickerOpen(false)}
-              minDate={new Date(snapshotEndTime)}
-              minTime={new Date(snapshotEndTime)}
-            />
-            <DatePickerInput
-              label="추첨 종료 시간"
-              selectedDate={lotteryEndTime}
-              onChange={handleLotteryEndTimeChange}
-              pickerOpen={lotteryEndTimePickerOpen}
-              onClickPicker={handleLotteryEndTimeClick}
-              onClosePicker={() => setLotteryEndTimePickerOpen(false)}
-              minDate={new Date(lotteryStartTime)}
-              minTime={new Date(lotteryStartTime)}
-            />
-            <DatePickerInput
-              label="토큰 분배 시간"
-              selectedDate={redemptionTime}
-              onChange={handleRedemptionTimeChange}
-              pickerOpen={redemptionTimePickerOpen}
-              onClickPicker={handleRedemptionTimeClick}
-              onClosePicker={() => setRedemptionTimePickerOpen(false)}
-              minDate={new Date(lotteryEndTime)}
-              minTime={new Date(lotteryEndTime)}
-            />
+            {renderDatePickers(datePickers.slice(2, 4))}
+          </Flex>
+          <Flex justifyContent="center" gap={2}>
+            {renderDatePickers(datePickers.slice(4, 7))}
           </Flex>
           <Flex justifyContent="center" gap={2}>
             <Flex flexDir="column" color="white" p={4} w="41%">
@@ -387,7 +467,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="블록체인 네트워크"
-                value="Ethereum"
+                value="Arbitrum"
                 isDisabled={true}
                 h="50px"
                 _focus={{
@@ -432,14 +512,14 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 borderRadius="md"
               >
                 <Text fontWeight="bold" fontSize="20px">
-                  하드캡
+                  토큰 당 가격
                 </Text>
               </Flex>
               <Input
                 fontSize="24px"
                 fontWeight="bold"
-                placeholder="하드캡"
-                onChange={(e) => setHardCap(Number(e.target.value))}
+                placeholder="토큰 당 가격"
+                onChange={(e) => setPricePerToken(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -453,14 +533,14 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
             <Flex flexDir="column" color="white" p={4} w="41%">
               <Flex h="40px" justifyContent="start" alignItems="center">
                 <Text fontWeight="bold" fontSize="20px">
-                  플랫폼 모집 금액
+                  토큰 풀
                 </Text>
               </Flex>
               <Input
                 fontSize="24px"
                 fontWeight="bold"
-                placeholder="플랫폼 모집 금액"
-                onChange={(e) => setPlatformRaise(Number(e.target.value))}
+                placeholder="토큰 풀"
+                onChange={(e) => setTokenPool(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -478,14 +558,14 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 borderRadius="md"
               >
                 <Text fontWeight="bold" fontSize="20px">
-                  프로젝트 평가액
+                  티켓 당 가격
                 </Text>
               </Flex>
               <Input
                 fontSize="24px"
                 fontWeight="bold"
-                placeholder="프로젝트 평가액"
-                onChange={(e) => setProjectValuation(Number(e.target.value))}
+                placeholder="티켓 당 가격"
+                onChange={(e) => setPricePerTicket(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -503,14 +583,14 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 borderRadius="md"
               >
                 <Text fontWeight="bold" fontSize="20px">
-                  초기 시가총액
+                  당첨 티켓
                 </Text>
               </Flex>
               <Input
                 fontSize="24px"
                 fontWeight="bold"
-                placeholder="초기 시가총액"
-                onChange={(e) => setInitialMarketCap(Number(e.target.value))}
+                placeholder="당첨 티켓"
+                onChange={(e) => setWinningTickets(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -523,31 +603,6 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
           <Flex justifyContent="center" gap={2}>
             <Flex flexDir="column" color="white" p={4} w="41%">
               <Flex h="40px" justifyContent="start" alignItems="center">
-                <Text fontWeight="bold" fontSize="20px">
-                  출시 가격
-                </Text>
-              </Flex>
-              <Input
-                fontSize="24px"
-                fontWeight="bold"
-                placeholder="출시 가격"
-                onChange={(e) => setLaunchPrice(Number(e.target.value))}
-                h="50px"
-                _focus={{
-                  bgColor: "gray.700",
-                  borderColor: "teal",
-                  boxShadow: "none",
-                }}
-              />
-            </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex
-                w="45%"
-                h="40px"
-                justifyContent="start"
-                alignItems="center"
-                borderRadius="md"
-              >
                 <Text fontWeight="bold" fontSize="20px">
                   총 모금액
                 </Text>
@@ -556,7 +611,7 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="총 모금액"
-                onChange={(e) => setTotalAmount(Number(e.target.value))}
+                onChange={(e) => setTotalRaisedAmount(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -574,86 +629,15 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
                 borderRadius="md"
               >
                 <Text fontWeight="bold" fontSize="20px">
-                  발행량
+                  참여자
                 </Text>
               </Flex>
               <Input
                 fontSize="24px"
                 fontWeight="bold"
-                placeholder="발행량"
-                onChange={(e) => setTotalIssued(Number(e.target.value))}
-                h="50px"
-                _focus={{
-                  bgColor: "gray.700",
-                  borderColor: "teal",
-                  boxShadow: "none",
-                }}
-              />
-            </Flex>
-          </Flex>
-          <Flex justifyContent="center" gap={2}>
-            <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex h="40px" justifyContent="start" alignItems="center">
-                <Text fontWeight="bold" fontSize="20px">
-                  총 당첨 티켓 수
-                </Text>
-              </Flex>
-              <Input
-                fontSize="24px"
-                fontWeight="bold"
-                placeholder="총 당첨 티켓 수"
-                onChange={(e) => setTotalWinningTickets(Number(e.target.value))}
-                h="50px"
-                _focus={{
-                  bgColor: "gray.700",
-                  borderColor: "teal",
-                  boxShadow: "none",
-                }}
-              />
-            </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex
-                w="45%"
-                h="40px"
-                justifyContent="start"
-                alignItems="center"
-                borderRadius="md"
-              >
-                <Text fontWeight="bold" fontSize="20px">
-                  티켓 당 교환 금액
-                </Text>
-              </Flex>
-              <Input
-                fontSize="24px"
-                fontWeight="bold"
-                placeholder="티켓 당 교환 금액"
-                onChange={(e) => setRedemptionAmount(Number(e.target.value))}
-                h="50px"
-                _focus={{
-                  bgColor: "gray.700",
-                  borderColor: "teal",
-                  boxShadow: "none",
-                }}
-              />
-            </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex
-                w="45%"
-                h="40px"
-                justifyContent="start"
-                alignItems="center"
-                borderRadius="md"
-              >
-                <Text fontWeight="bold" fontSize="20px">
-                  총 참가자 수
-                </Text>
-              </Flex>
-              <Input
-                fontSize="24px"
-                fontWeight="bold"
-                placeholder="총 참가자 수"
-                value={totalParticipants}
+                placeholder="참여자"
                 isDisabled={true}
+                value={0}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -669,10 +653,12 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
             bgColor="teal"
             _hover={{ bgColor: "teal.400" }}
             w="93%"
-            onClick={onClickCreatePresale}
+            onClick={onClickCreateLaunchpad}
+            isLoading={loading}
+            isDisabled={loading}
           >
             <Text color="white" fontSize="20px" fontWeight="bold">
-              프리세일 생성
+              런치패드 생성
             </Text>
           </Button>
         </Flex>
@@ -681,4 +667,4 @@ const CreatePresaleModal: FC<CreatePresaleModalProps> = ({
   );
 };
 
-export default CreatePresaleModal;
+export default CreateLaunchpadModal;

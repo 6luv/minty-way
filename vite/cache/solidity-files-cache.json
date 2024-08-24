@@ -22,22 +22,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
-      "imports": [
-        "../utils/Context.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "Ownable"
-      ]
+      "imports": ["../utils/Context.sol"],
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["Ownable"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\access\\extensions\\AccessControlEnumerable.sol": {
       "lastModificationDate": 1724057425883,
@@ -60,9 +52,7 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
@@ -72,12 +62,8 @@
         "../AccessControl.sol",
         "../../utils/structs/EnumerableSet.sol"
       ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "AccessControlEnumerable"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["AccessControlEnumerable"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\ERC20.sol": {
       "lastModificationDate": 1724057425903,
@@ -100,9 +86,7 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
@@ -113,12 +97,8 @@
         "../../utils/Context.sol",
         "../../interfaces/draft-IERC6093.sol"
       ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "ERC20"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["ERC20"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\utils\\structs\\EnumerableSet.sol": {
       "lastModificationDate": 1724057425896,
@@ -141,20 +121,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
       "imports": [],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "EnumerableSet"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["EnumerableSet"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\utils\\Context.sol": {
       "lastModificationDate": 1724057425891,
@@ -177,20 +151,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
       "imports": [],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "Context"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["Context"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\access\\AccessControl.sol": {
       "lastModificationDate": 1724057425882,
@@ -213,9 +181,7 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
@@ -225,12 +191,8 @@
         "../utils/Context.sol",
         "../utils/introspection/ERC165.sol"
       ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "AccessControl"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["AccessControl"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\access\\extensions\\IAccessControlEnumerable.sol": {
       "lastModificationDate": 1724057425928,
@@ -253,22 +215,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
-      "imports": [
-        "../IAccessControl.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "IAccessControlEnumerable"
-      ]
+      "imports": ["../IAccessControl.sol"],
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["IAccessControlEnumerable"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\utils\\introspection\\ERC165.sol": {
       "lastModificationDate": 1724057425900,
@@ -291,22 +245,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
-      "imports": [
-        "./IERC165.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "ERC165"
-      ]
+      "imports": ["./IERC165.sol"],
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["ERC165"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\access\\IAccessControl.sol": {
       "lastModificationDate": 1724057425927,
@@ -329,20 +275,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
       "imports": [],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "IAccessControl"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["IAccessControl"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\utils\\introspection\\IERC165.sol": {
       "lastModificationDate": 1724057425940,
@@ -365,20 +305,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
       "imports": [],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "IERC165"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["IERC165"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\interfaces\\draft-IERC6093.sol": {
       "lastModificationDate": 1724057425893,
@@ -401,22 +335,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
       "imports": [],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "IERC1155Errors",
-        "IERC20Errors",
-        "IERC721Errors"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["IERC1155Errors", "IERC20Errors", "IERC721Errors"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\IERC20.sol": {
       "lastModificationDate": 1724057425943,
@@ -439,20 +365,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
       "imports": [],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "IERC20"
-      ]
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["IERC20"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\IERC20Metadata.sol": {
       "lastModificationDate": 1724057425945,
@@ -475,22 +395,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
-      "imports": [
-        "../IERC20.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "IERC20Metadata"
-      ]
+      "imports": ["../IERC20.sol"],
+      "versionPragmas": ["^0.8.20"],
+      "artifacts": ["IERC20Metadata"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\contracts\\presale\\Presale.sol": {
       "lastModificationDate": 1724215304821,
@@ -513,23 +425,14 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
-      "imports": [
-        "./PresaleManager.sol"
-      ],
-      "versionPragmas": [
-        ">=0.8.2 <0.9.0"
-      ],
-      "artifacts": [
-        "IERC20",
-        "Presale"
-      ]
+      "imports": ["./PresaleManager.sol"],
+      "versionPragmas": [">=0.8.2 <0.9.0"],
+      "artifacts": ["IERC20", "Presale"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\contracts\\presale\\PresaleManager.sol": {
       "lastModificationDate": 1724215304821,
@@ -552,20 +455,44 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
       },
       "imports": [],
-      "versionPragmas": [
-        ">=0.8.2 <0.9.0"
-      ],
-      "artifacts": [
-        "PresaleManager"
-      ]
+      "versionPragmas": [">=0.8.2 <0.9.0"],
+      "artifacts": ["IERC20", "Launchpad"]
+    },
+    "/Users/jangminjoo/Desktop/teckit/minty-way/vite/contracts/launchpad/LaunchpadManager.sol": {
+      "lastModificationDate": 1724223996982,
+      "contentHash": "cb104fa2a25605f3d167268add927c6e",
+      "sourceName": "contracts/launchpad/LaunchpadManager.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": ["ast"]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [">=0.8.2 <0.9.0"],
+      "artifacts": ["LaunchpadManager"]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\contracts\\permissions\\Permissions.sol": {
       "lastModificationDate": 1724312678890,
@@ -588,9 +515,7 @@
                 "evm.methodIdentifiers",
                 "metadata"
               ],
-              "": [
-                "ast"
-              ]
+              "": ["ast"]
             }
           }
         }
@@ -601,12 +526,8 @@
         "@openzeppelin/contracts/utils/structs/EnumerableSet.sol",
         "@openzeppelin/contracts/access/Ownable.sol"
       ],
-      "versionPragmas": [
-        ">=0.8.2 <0.9.0"
-      ],
-      "artifacts": [
-        "MintyWay_MintPro"
-      ]
+      "versionPragmas": [">=0.8.2 <0.9.0"],
+      "artifacts": ["MintyWay_MintPro"]
     }
   }
 }

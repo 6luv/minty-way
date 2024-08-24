@@ -5,8 +5,8 @@ import { FC } from "react";
 
 interface DatePickerInputProps {
   label: string;
-  selectedDate: string;
-  onChange: (date: string) => void;
+  selectedDate: number;
+  onChange: (date: number) => void;
   pickerOpen: boolean;
   onClickPicker: () => void;
   onClosePicker: () => void;
@@ -45,7 +45,7 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
           selected={new Date(selectedDate)}
           onChange={(date: Date | null) => {
             if (date) {
-              onChange(date.toISOString());
+              onChange(date.getTime());
             }
           }}
           dateFormat="yyyy년 MM월 dd일 hh:mm aa"

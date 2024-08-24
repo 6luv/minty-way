@@ -4,14 +4,15 @@ import {
   Divider,
   Flex,
   Icon,
+  IconButton,
   Image,
-  Progress,
+  Link,
   Text,
   useDisclosure,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
-import { useLocation, useOutletContext } from "react-router-dom";
-import { TbCircleX, TbCircleCheck } from "react-icons/tb";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
+import { TbCircleX, TbCircleCheck, TbArrowBigRight } from "react-icons/tb";
 import {
   CopyAddressButton,
   ExternalDiscordButton,
@@ -27,15 +28,20 @@ import useToastNotification from "../hooks/useToastNotification";
 import HolderPieChart from "../components/HolderPieChart";
 import HolderAreaChart from "../components/HolderAreaChart";
 import { OutletContext } from "../components/Layout";
-import CreatePresaleModal from "../components/CreatePresaleModal";
+import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
+import LaunchpadTimer from "../components/LaunchpadTimer";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
   const token = location.state;
   const { showToast } = useToastNotification();
-  const { presaleList } = useOutletContext<OutletContext>();
+  const { launchpadList, setLaunchpadList, setStep } =
+    useOutletContext<OutletContext>();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
+  const [launchpad, setLaunchpad] = useState<ILaunchpad | null>();
+  const [tokenAddress, setTokenAddress] = useState<string>("");
+  const navigate = useNavigate();
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -47,15 +53,44 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
-    setHasTokenAddress(
-      presaleList.some(
-        (presale) => presale.tokenAddress === token.token_address
-      )
+    const storedLaunchpadList = JSON.parse(
+      localStorage.getItem("launchpadList") || "[]"
     );
-    console.log(presaleList);
-  }, [presaleList]);
+    setLaunchpadList(storedLaunchpadList);
+  }, []);
+
+  useEffect(() => {
+    const foundLaunchpad = launchpadList.find(
+      (launchpad) => launchpad.tokenAddress === token.token_address
+    );
+
+    if (foundLaunchpad) {
+      setLaunchpad(foundLaunchpad);
+      setHasTokenAddress(true);
+      setTokenAddress(foundLaunchpad.tokenAddress);
+    } else {
+      setLaunchpad(null);
+      setHasTokenAddress(false);
+    }
+  }, [launchpadList]);
 
   useEffect(() => console.log(hasTokenAddress), [hasTokenAddress]);
+
+  const updateLaunchpadList = (newLaunchpad: ILaunchpad) => {
+    setLaunchpadList([...launchpadList, newLaunchpad]);
+    setLaunchpad(newLaunchpad);
+    setStep(0);
+    setHasTokenAddress(true);
+  };
+
+  const onClickLaunchpad = async () => {
+    navigate(`/launchpad-detail/${tokenAddress}`, {
+      state: {
+        tokenAddress,
+        launchpad,
+      },
+    });
+  };
 
   return (
     <>
@@ -271,9 +306,26 @@ const TokenDetail: FC = () => {
           >
             <Flex alignItems="center" justifyContent="space-between" mb={4}>
               <Text fontSize="24px" fontWeight="bold">
-                프리세일
+                런치패드
               </Text>
-              <ExternalRightArrowButton href="https://presale" size="md" />
+              {launchpad && (
+                <Button
+                  w="10px"
+                  h="fit-content"
+                  bgColor="transparent"
+                  onClick={onClickLaunchpad}
+                >
+                  <IconButton
+                    aria-label="Open Website"
+                    icon={<TbArrowBigRight size="20px" />}
+                    variant="ghost"
+                    borderColor="teal"
+                    border="1px"
+                    size="md"
+                    colorScheme="teal"
+                  />
+                </Button>
+              )}
             </Flex>
             <Divider borderColor="gray.600" />
             <Flex
@@ -284,61 +336,11 @@ const TokenDetail: FC = () => {
               alignItems="center"
             >
               {hasTokenAddress ? (
-                <>
-                  <Flex flexDir="column" alignItems="center">
-                    <Text fontSize="28px" fontWeight="bold" mt={4}>
-                      진행중
-                    </Text>
-                    <Flex justifyContent="center" gap={4} mt={4}>
-                      <Box bgColor="teal" p={4} borderRadius="xl">
-                        <Text fontWeight="bold" fontSize="20px">
-                          01
-                        </Text>
-                      </Box>
-                      <Box bgColor="teal" p={4} borderRadius="xl">
-                        <Text fontWeight="bold" fontSize="20px">
-                          32
-                        </Text>
-                      </Box>
-                      <Box bgColor="teal" p={4} borderRadius="xl">
-                        <Text fontWeight="bold" fontSize="20px">
-                          43
-                        </Text>
-                      </Box>
-                      <Box bgColor="teal" p={4} borderRadius="xl">
-                        <Text fontWeight="bold" fontSize="20px">
-                          21
-                        </Text>
-                      </Box>
-                    </Flex>
-                  </Flex>
-                  <Flex
-                    justifyContent="center"
-                    alignItems="center"
-                    flexDir="column"
-                    mt={4}
-                    w="100%"
-                  >
-                    <Progress
-                      value={80}
-                      colorScheme="teal"
-                      w="75%"
-                      borderRadius="md"
-                    />
-                    <Flex justifyContent="space-between" w="75%" mt={2}>
-                      <Text fontSize="14px" color="white" fontWeight="bold">
-                        0%
-                      </Text>
-                      <Text fontSize="14px" color="white" fontWeight="bold">
-                        100%
-                      </Text>
-                    </Flex>
-                  </Flex>
-                </>
+                <LaunchpadTimer launchpad={launchpad} />
               ) : (
                 <Flex flexDir="column" alignItems="center" gap={4}>
                   <Text fontSize="28px" fontWeight="bold">
-                    시작전
+                    미진행
                   </Text>
                   <Button
                     bgColor="teal"
@@ -346,7 +348,7 @@ const TokenDetail: FC = () => {
                     onClick={onOpen}
                   >
                     <Text fontSize="28px" fontWeight="bold" color="white" p={4}>
-                      프리세일 생성
+                      런치패드 생성
                     </Text>
                   </Button>
                 </Flex>
@@ -437,7 +439,12 @@ const TokenDetail: FC = () => {
           </Flex>
         </Flex>
       </Flex>
-      <CreatePresaleModal isOpen={isOpen} onClose={onClose} token={token} />
+      <CreateLaunchpadModal
+        isOpen={isOpen}
+        onClose={onClose}
+        token={token}
+        onLaunchpadCreated={updateLaunchpadList}
+      />
     </>
   );
 };

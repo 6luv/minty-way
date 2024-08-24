@@ -7,19 +7,36 @@ import {
   Image,
   Text,
 } from "@chakra-ui/react";
-import { FC } from "react";
+import { FC, useEffect } from "react";
 import Search from "../components/Search";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
-import { formatDateInKorean } from "../utils/formatDateInKorean";
+import LaunchpadTimerText from "../components/LaunchpadTimerText";
 
-const Presale: FC = () => {
-  const { presaleList } = useOutletContext<OutletContext>();
+const Launchpad: FC = () => {
+  const { launchpadList, setLaunchpadList } = useOutletContext<OutletContext>();
   const navigator = useNavigate();
 
-  const handlePresaleClick = (presale: IPresale) => {
-    navigator(`/presale/${presale.name}`, { state: presale });
+  const handleLaunchpadClick = (
+    tokenAddress: string,
+    launchpad: ILaunchpad
+  ) => {
+    console.log(tokenAddress, launchpad);
+    navigator(`/launchpad-detail/${tokenAddress}`, {
+      state: {
+        tokenAddress,
+        launchpad,
+      },
+    });
   };
+
+  useEffect(() => {
+    const storedLaunchpadList = JSON.parse(
+      localStorage.getItem("launchpadList") || "[]"
+    );
+    const reversedLaunchpadList = storedLaunchpadList.reverse();
+    setLaunchpadList(reversedLaunchpadList);
+  }, []);
 
   return (
     <Flex
@@ -47,9 +64,9 @@ const Presale: FC = () => {
       >
         <Flex justifyContent="space-between" alignItems="center" mb={6}>
           <Text fontSize="2xl" fontWeight="bold">
-            프리세일
+            런치패드
           </Text>
-          <Search width="300px" placeholder="프리세일 검색" />
+          <Search width="300px" placeholder="런치패드 검색" />
         </Flex>
         <Divider mb={4} borderColor="gray.600" />
         <Grid
@@ -59,7 +76,7 @@ const Presale: FC = () => {
           alignItems="center"
           className="styled-scrollbar"
         >
-          {presaleList.map((v, i) => (
+          {launchpadList.map((launchpad, i) => (
             <GridItem key={i} w="100%" h="auto">
               <Flex
                 flexDir="column"
@@ -70,12 +87,18 @@ const Presale: FC = () => {
                 cursor="pointer"
                 border="2px solid"
                 borderColor="white"
-                onClick={() => handlePresaleClick(v)}
+                onClick={() =>
+                  handleLaunchpadClick(launchpad.tokenAddress, launchpad)
+                }
                 _hover={{ bgColor: "gray.800", borderColor: "teal" }}
               >
                 <Image
-                  src={typeof v.image === "string" ? v.image : undefined}
-                  alt={v.name}
+                  src={
+                    typeof launchpad.image === "string"
+                      ? launchpad.image
+                      : undefined
+                  }
+                  alt={launchpad.name}
                   w="full"
                   h="200px"
                   objectFit="cover"
@@ -83,24 +106,9 @@ const Presale: FC = () => {
                   mb={4}
                 />
                 <Text fontWeight="bold" fontSize="28px" textAlign="center">
-                  {v.name}
+                  {launchpad.name}
                 </Text>
-                <Flex justifyContent="space-between" w="100%" mt={2}>
-                  <Text fontWeight="bold" fontSize="18px">
-                    시작 시간
-                  </Text>
-                  <Text fontWeight="bold" fontSize="18px">
-                    {formatDateInKorean(v.subscriptionStartTime)}
-                  </Text>
-                </Flex>
-                <Flex justifyContent="space-between" w="100%" mt={2}>
-                  <Text fontWeight="bold" fontSize="18px">
-                    종료 시간
-                  </Text>
-                  <Text fontWeight="bold" fontSize="18px">
-                    {formatDateInKorean(v.redemptionTime)}
-                  </Text>
-                </Flex>
+                <LaunchpadTimerText launchpad={launchpad} />
               </Flex>
             </GridItem>
           ))}
@@ -110,4 +118,4 @@ const Presale: FC = () => {
   );
 };
 
-export default Presale;
+export default Launchpad;
