@@ -64,11 +64,11 @@ interface ILaunchpadInfo {
 interface ILaunchpad {
   tokenAddress: string;
   name: string;
+  symbol: string;
   description: string;
   image: string | ArrayBuffer | null | undefined;
   subscriptionStartTime: number;
   subscriptionEndTime: number;
-  snapshotTime: number;
   ticketStartTime: number;
   ticketEndTime: number;
   lotteryStartTime: number;
@@ -87,4 +87,14 @@ interface IDatePicker {
   onClosePicker: () => void;
   minDate: Date;
   minTime: Date;
+}
+
+interface ILotteryWinner {
+  buyer: string;
+  wins: number;
+}
+
+interface ILotteryNonWinner {
+  buyer: string;
+  nonWins: number;
 }

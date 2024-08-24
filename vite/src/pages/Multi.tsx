@@ -26,6 +26,7 @@ const Multi: FC = () => {
     const { signer } = useOutletContext<OutletContext>();
     const [multiContract, setMultiContract] = useState<Contract | null>(null);
     
+
     const inputChange = (e: any) => {
     setInputValue(e.target.value);
     };
@@ -66,10 +67,11 @@ const Multi: FC = () => {
     for(let i=0; i<lines.length; i++) {
         const [address, amount] = lines[i].split(',');
         addresses.push(address);
+        if(parseFloat(amount) === 0) return;
         amounts.push(parseFloat(amount) * 10 ** 18);
         totalValue += parseFloat(amount) * 10 ** 18;
     }
-
+    
     console.log(addresses);
     console.log(amounts);
 
@@ -85,7 +87,6 @@ const Multi: FC = () => {
       setIsError(false);
       alert("전송 가능");
     }
-
     };
 
     const onChangeFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -163,16 +164,6 @@ const Multi: FC = () => {
     };
     };
 
-    const onClickSend = async() => {
-        if(!multiContract) return;
-        try {
-            const response = await multiContract.owner()
-            console.log(response);
-        } catch (error) {
-            console.error(error);
-        }
-    }
-
     useEffect(() => {console.log(inputValue)}, [inputValue]);
     useEffect(() => {
         if(isError) {
@@ -191,7 +182,7 @@ const Multi: FC = () => {
     
     return (
         <Flex flexDir="column" w="100%" minH="100vh" alignItems="center" bgColor="gray.800" mt={12} p={4}>
-            <Flex flexDir="column" borderWidth="2px" borderColor="gray.100" minW="4xl" minH="2xl" mx="auto" p="5" borderRadius="lg" boxShadow="lg" bgColor="boxColor">
+            <Flex flexDir="column" borderWidth="2px" borderColor="gray.100" minW="4xl" minH="xs" mx="auto" p="5" borderRadius="lg" boxShadow="lg" bgColor="boxColor">
                 <Text fontSize="2xl" fontWeight="bold" pt="4" pb="6" color="white">토큰 다중 전송</Text>
                 <Flex>
                     <Flex flexDir="column" width="100%">
@@ -213,42 +204,34 @@ const Multi: FC = () => {
                         <MultiTextarea textareaRef={textareaRef} isTextareaDisable={isTextareaDisable} inputChange={inputChange}/> 
                         : 
                         <>
-                        {[...Array(inputNumber)].map((_,i) => (
-                            <MultiInputSet index={i} 
-                            inputNumber={inputNumber}
-                            setInputNumber={setInputNumber}
-                            checkFormat={checkFormat}
-                            setInputValue={setInputValue}
-                            setIsWriting={setIsWriting}
-                            />    
-                        ))}
+                        <MultiInputSet
+                        inputNumber={inputNumber}
+                        setInputNumber={setInputNumber}
+                        checkFormat={checkFormat}
+                        inputValue={inputValue}
+                        setInputValue={setInputValue}
+                        setIsWriting={setIsWriting}
+                        />
                         </>
                         }
-                    {addrAmountInputPage == 0 ?
-                    <>
-                    <MultiUploadTooltip inputKey={inputKey} onChangeFile={onChangeFile} excelValue={excelValue} setIsTextareaDisable={setIsTextareaDisable} setExcelValue={setExcelValue}/>
-                    <Button onClick={
-                        () => {
-                            checkFormat();
-                            if(!isError) {
-                                onClickSend();
-                            }
-                        }
-                        } borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
+                        {addrAmountInputPage == 0 ?
+                        <>
+                        <MultiUploadTooltip inputKey={inputKey} onChangeFile={onChangeFile} excelValue={excelValue} setIsTextareaDisable={setIsTextareaDisable} setExcelValue={setExcelValue}/>
+                        <Button onClick={checkFormat} borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
+                            <TbSend size="20"/>
+                            <Text ml="1" _hover="teal.400">전송하기</Text>
+                        </Button>
+                        </>
+                        :
+                        <>
+                        {isWriting ? <></> : 
+                        <Button onClick={checkFormat} borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
                         <TbSend size="20"/>
                         <Text ml="1" _hover="teal.400">전송하기</Text>
-                    </Button>
-                    </>
-                    :
-                    <>
-                    {isWriting ? <></> : 
-                    <Button onClick={checkFormat} borderColor="teal.500" borderWidth="2px" mt="5" bgColor="teal" _hover={{ bgColor: "teal.400" }} color="white">
-                    <TbSend size="20"/>
-                    <Text ml="1" _hover="teal.400">전송하기</Text>
-                    </Button>
-                    }
-                    </>    
-                    }
+                        </Button>
+                        }
+                        </>    
+                        }
                     <Text mt="4" color="white" >
                         계정당 전송 수수료 : 0.0001 ETH
                     </Text>

@@ -18,6 +18,7 @@ import DatePickerInput from "./DatePickerInput";
 import { OutletContext } from "./Layout";
 import { useOutletContext } from "react-router-dom";
 import useToastNotification from "../hooks/useToastNotification";
+import { deployLaunchpadContract } from "../scripts/launchpadContract";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
@@ -42,7 +43,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   const [subscriptionEndTime, setSubscriptionEndTime] = useState<number>(
     Number(new Date())
   );
-  const [snapshotTime, setSnapshotTime] = useState<number>(Number(new Date()));
   const [ticketStartTime, setTicketStartTime] = useState<number>(
     Number(new Date())
   );
@@ -59,13 +59,9 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     Number(new Date())
   );
 
-  useEffect(() => console.log(subscriptionStartTime), [subscriptionStartTime]);
-
   const [subscriptionStartTimePickerOpen, setSubscriptionStartTimePickerOpen] =
     useState<boolean>(false);
   const [subscriptionEndTimePickerOpen, setSubscriptionEndTimePickerOpen] =
-    useState<boolean>(false);
-  const [snapshotTimePickerOpen, setSnapshotTimePickerOpen] =
     useState<boolean>(false);
   const [ticketStartTimePickerOpen, setTicketStartTimePickerOpen] =
     useState<boolean>(false);
@@ -79,13 +75,11 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     useState<boolean>(false);
 
   const [description, setDescription] = useState<string>("");
-
   const [pricePerToken, setPricePerToken] = useState<number>(0);
   const [tokenPool, setTokenPool] = useState<number>(0);
   const [pricePerTicket, setPricePerTicket] = useState<number>(0);
   const [winningTickets, setWinningTickets] = useState<number>(0);
   const [totalRaisedAmount, setTotalRaisedAmount] = useState<number>(0);
-  const [participants, setParticipants] = useState<number>(0);
 
   const [selectedImage, setSelectedImage] = useState<
     string | ArrayBuffer | null | undefined
@@ -108,18 +102,8 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
 
   const handleSubscriptionEndTimeChange = (date: number) => {
     setSubscriptionEndTime(date);
-    setSnapshotTime(date);
-    setSubscriptionEndTimePickerOpen(false);
-  };
-
-  const handleSnapshotTimeClick = () => {
-    setSnapshotTimePickerOpen(true);
-  };
-
-  const handleSnapshotTimeChange = (date: number) => {
-    setSnapshotTime(date);
     setTicketStartTime(date);
-    setSnapshotTimePickerOpen(false);
+    setSubscriptionEndTimePickerOpen(false);
   };
 
   const handleTicketStartTimeClick = () => {
@@ -193,24 +177,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       minTime: new Date(subscriptionStartTime),
     },
     {
-      label: "스냅샷 시간",
-      selectedDate: snapshotTime,
-      onChange: handleSnapshotTimeChange,
-      pickerOpen: snapshotTimePickerOpen,
-      onClickPicker: handleSnapshotTimeClick,
-      onClosePicker: () => setSnapshotTimePickerOpen(false),
-      minDate: new Date(subscriptionEndTime),
-      minTime: new Date(subscriptionEndTime),
-    },
-    {
       label: "티켓 구매 시작 시간",
       selectedDate: ticketStartTime,
       onChange: handleTicketStartTimeChange,
       pickerOpen: ticketStartTimePickerOpen,
       onClickPicker: handleTicketStartTimeClick,
       onClosePicker: () => setTicketStartTimePickerOpen(false),
-      minDate: new Date(snapshotTime),
-      minTime: new Date(snapshotTime),
+      minDate: new Date(subscriptionEndTime),
+      minTime: new Date(subscriptionEndTime),
     },
     {
       label: "티켓 구매 종료 시간",
@@ -301,11 +275,11 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     const newLaunchpad: ILaunchpad = {
       tokenAddress: token.token_address,
       name: token.name,
+      symbol: token.symbol,
       description,
       image: selectedImage,
       subscriptionStartTime,
       subscriptionEndTime,
-      snapshotTime,
       ticketStartTime,
       ticketEndTime,
       lotteryStartTime,
@@ -321,16 +295,21 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
         pricePerTicket,
         winningTickets,
         totalRaisedAmount,
-        participants,
+        participants: 0,
       },
     };
 
-    // try {
-    //   const presaleAddress = await deployPresale();
-    //   console.log(`Presale Manager deployed at address: ${presaleAddress}`);
-    // } catch (error) {
-    //   console.error("Error deploying Presale Manager:", error);
-    // }
+    try {
+      const launchpadAddress = await deployLaunchpadContract(newLaunchpad);
+      console.log(`Launchpad deployed at address: ${launchpadAddress}`);
+    } catch (error) {
+      console.error("Error deploying Launchpad:", error);
+      showToast(
+        "런치패드 생성이 실패했습니다.",
+        "다시 시도해 주세요.",
+        "error"
+      );
+    }
 
     const storedLaunchpadList = JSON.parse(
       localStorage.getItem("launchpadList") || "[]"
@@ -339,10 +318,9 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     localStorage.setItem("launchpadList", JSON.stringify(updatedLaunchpadList));
     onLaunchpadCreated(newLaunchpad);
     setLoading(false);
+    showToast("런치패드 생성이 완료되었습니다.", "", "success");
     onClose();
   };
-
-  useEffect(() => console.log(launchpadList), [launchpadList]);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="6xl" isCentered>
@@ -473,10 +451,10 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
             {renderDatePickers(datePickers.slice(0, 2))}
           </Flex>
           <Flex justifyContent="center" gap={2}>
-            {renderDatePickers(datePickers.slice(2, 5))}
+            {renderDatePickers(datePickers.slice(2, 4))}
           </Flex>
           <Flex justifyContent="center" gap={2}>
-            {renderDatePickers(datePickers.slice(5, 8))}
+            {renderDatePickers(datePickers.slice(4, 7))}
           </Flex>
           <Flex justifyContent="center" gap={2}>
             <Flex flexDir="column" color="white" p={4} w="41%">
@@ -659,7 +637,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontWeight="bold"
                 placeholder="참여자"
                 isDisabled={true}
-                value={participants}
+                value={0}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
