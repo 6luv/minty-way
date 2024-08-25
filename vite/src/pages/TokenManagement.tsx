@@ -33,7 +33,7 @@ import useToastNotification from "../hooks/useToastNotification";
 import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
-import erc20PermissionsControlData from "../../artifacts/contracts/Permissions/Permissions.sol/MintyWay_MintPro.json";
+import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 
 const c_addr = "0x54CB808BCE4F7580f00a6b4Fb97102D74eBfe35d"; // 컨트랙트 주소
 
