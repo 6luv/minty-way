@@ -55,7 +55,8 @@ const LaunchpadDetail: FC = () => {
   const { tokenAddress, launchpad } = location.state;
 
   const { showToast } = useToastNotification();
-  const { signer, step, point, setPoint } = useOutletContext<OutletContext>();
+  const { signer, step, setStep, point, setPoint } =
+    useOutletContext<OutletContext>();
   const [subscriberCount, setSubscriberCount] = useState<number>(0);
   const [isSubscriber, setIsSubscriber] = useState<boolean>();
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
@@ -228,6 +229,11 @@ const LaunchpadDetail: FC = () => {
       handleLotteryResult();
     }
   }, [now]);
+
+  useEffect(() => {
+    console.log("launchpad : ", step);
+    setStep(step);
+  }, [step]);
 
   const handleLotteryResult = async () => {
     if (!tokenAddress || !signer) return;
