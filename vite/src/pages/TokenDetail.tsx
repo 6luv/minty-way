@@ -76,6 +76,7 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
+    console.log("token_address : ", token.token_address);
     const storedLaunchpadList = JSON.parse(
       localStorage.getItem("launchpadList") || "[]"
     );
@@ -88,11 +89,22 @@ const TokenDetail: FC = () => {
     console.log("storedNewTokens: ", storedNewTokenList);
 
     const foundToken = storedNewTokenList.find((storedToken: IToken) => {
-      return (
-        storedToken.tokenAddress.toLocaleLowerCase() === token.token_address
-      );
+      if (
+        storedToken.tokenAddress &&
+        typeof storedToken.tokenAddress === "string"
+      ) {
+        return (
+          storedToken.tokenAddress.toLocaleLowerCase() ===
+          token.token_address.toLocaleLowerCase()
+        );
+      }
+      return false;
     });
-    setFoundToken(foundToken);
+    if (!foundToken) {
+      setFoundToken(token.token_address);
+    } else {
+      setFoundToken(foundToken);
+    }
     console.log("foundToken : ", foundToken);
   }, []);
 
@@ -181,7 +193,7 @@ const TokenDetail: FC = () => {
             <Image
               position="absolute"
               top={-12}
-              src={foundToken?.token.image}
+              src={foundToken?.token?.image || "/coin.png"}
               alt={token.name}
               border="4px"
               borderColor="teal"
@@ -273,7 +285,7 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {foundToken?.token.tokenOwner}
+                  {foundToken?.token?.tokenOwner || ""}
                 </Text>
                 <CopyAddressButton
                   address={token.contractAddress}

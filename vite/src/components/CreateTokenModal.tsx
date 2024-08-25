@@ -272,7 +272,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   h="50px"
                   color="white"
                   onChange={(e) => {
-                    // const value = Number(e.target.value) || "";
                     setInitialSupply(Number(e.target.value));
                     if (templateIndex === 0) {
                       setTotalSupply(Number(e.target.value));
