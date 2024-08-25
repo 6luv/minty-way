@@ -530,6 +530,12 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 당 가격"
+                value={
+                  totalRaisedAmount !== 0 && tokenPool !== 0
+                    ? totalRaisedAmount / tokenPool
+                    : ""
+                }
+                isDisabled={true}
                 onChange={(e) => setPricePerToken(Number(e.target.value))}
                 h="50px"
                 _focus={{
@@ -578,6 +584,12 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 placeholder="티켓 당 가격"
                 onChange={(e) => setPricePerTicket(Number(e.target.value))}
                 h="50px"
+                isDisabled={true}
+                value={
+                  totalRaisedAmount !== 0 && winningTickets !== 0
+                    ? totalRaisedAmount / winningTickets
+                    : ""
+                }
                 _focus={{
                   bgColor: "gray.700",
                   borderColor: "teal",
@@ -615,13 +627,13 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
             <Flex flexDir="column" color="white" p={4} w="41%">
               <Flex h="40px" justifyContent="start" alignItems="center">
                 <Text fontWeight="bold" fontSize="20px">
-                  총 모금액
+                  목표 모금액
                 </Text>
               </Flex>
               <Input
                 fontSize="24px"
                 fontWeight="bold"
-                placeholder="총 모금액"
+                placeholder="목표 모금액"
                 onChange={(e) => setTotalRaisedAmount(Number(e.target.value))}
                 h="50px"
                 _focus={{
