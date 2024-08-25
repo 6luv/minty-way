@@ -90,14 +90,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
 
     const updateNewTokenList = [...storedNewTokenList, token];
     localStorage.setItem("newTokens", JSON.stringify(updateNewTokenList));
-
-    showToast(
-      `${templateData[templateIndex].template} 생성이 완료되었습니다.`,
-      "",
-      "success"
-    );
-
-    onClose();
   };
 
   const onClickCreateToken = async () => {
@@ -114,6 +106,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     ) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
       setLoading(false);
+      return;
     }
 
     const newToken: INewToken = {
@@ -130,11 +123,27 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
         newToken,
         templateIndex
       );
-      handleTokenCreation(newToken, newTokenAddress!, templateIndex);
+
+      if (newTokenAddress) {
+        handleTokenCreation(newToken, newTokenAddress!, templateIndex);
+        showToast(
+          `${templateData[templateIndex].template} 생성이 완료되었습니다.`,
+          "",
+          "success"
+        );
+      } else {
+        showToast(
+          `${templateData[templateIndex].template} 생성이 실패했습니다.`,
+          "다시 시도해 주세요.",
+          "error"
+        );
+      }
+
+      onClose();
     } catch (error) {
       console.error(error);
       showToast(
-        "프로 토큰 생성이 실패했습니다.",
+        `${templateData[templateIndex].template} 생성이 실패했습니다.`,
         "다시 시도해 주세요.",
         "error"
       );
@@ -158,7 +167,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
           </ModalHeader>
           <ModalCloseButton mt={4} mr={2} color="teal" fontSize="28px" />
         </Flex>
-
         <Divider mb={4} borderColor="gray.600" />
         <ModalBody>
           <Flex flexDir="column" gap={4}>
