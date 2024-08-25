@@ -34,3 +34,22 @@ export async function getWalletTokens(address: string): Promise<IMyToken[]> {
     return [];
   }
 }
+
+export async function getTokenHolders(
+  address: string
+): Promise<ITokenHolder[]> {
+  try {
+    const response = await Moralis.EvmApi.token.getTokenOwners({
+      chain: "0xa4b1",
+      order: "DESC",
+      tokenAddress: address,
+    });
+
+    console.log("response : ", response.raw().result);
+
+    return response.raw().result as ITokenHolder[];
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}

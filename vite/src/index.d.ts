@@ -98,3 +98,13 @@ interface ILotteryNonWinner {
   buyer: string;
   nonWins: number;
 }
+
+interface ITokenHolder {
+  balance: number;
+  balance_formatted: number;
+  is_contract: boolean;
+  owner_address: string;
+  owner_address_label: null;
+  usd_value: null;
+  percentage_relative_to_total_supply: number;
+}

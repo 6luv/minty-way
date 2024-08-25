@@ -7,6 +7,7 @@ import {
   IconButton,
   Image,
   Link,
+  Spinner,
   Text,
   useDisclosure,
 } from "@chakra-ui/react";
@@ -30,6 +31,7 @@ import HolderAreaChart from "../components/HolderAreaChart";
 import { OutletContext } from "../components/Layout";
 import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
 import LaunchpadTimer from "../components/LaunchpadTimer";
+import { getTokenHolders, startMoralis } from "../lib/moralis";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
@@ -41,6 +43,8 @@ const TokenDetail: FC = () => {
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
   const [launchpad, setLaunchpad] = useState<ILaunchpad | null>();
   const [tokenAddress, setTokenAddress] = useState<string>("");
+  const [holderLoading, setHolderLoading] = useState<boolean>(false);
+  const [holders, setHolders] = useState<ITokenHolder[]>([]);
   const navigate = useNavigate();
 
   const handleCopyAddress = (address: string) => {
@@ -91,6 +95,24 @@ const TokenDetail: FC = () => {
       },
     });
   };
+
+  useEffect(() => {
+    if (!token.token_address) return;
+
+    const fetchHolder = async () => {
+      try {
+        setHolderLoading(true);
+        await startMoralis();
+        setHolders(await getTokenHolders(token.token_address));
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setHolderLoading(false);
+      }
+    };
+
+    fetchHolder();
+  }, [tokenAddress]);
 
   return (
     <>
@@ -272,7 +294,19 @@ const TokenDetail: FC = () => {
                 <Text fontWeight="bold" fontSize="20px" mb={2}>
                   홀더 비율
                 </Text>
-                <HolderPieChart />
+                {holderLoading ? (
+                  <Flex h="200px" justifyContent="center" alignItems="center">
+                    <Spinner
+                      thickness="4px"
+                      speed="0.65s"
+                      emptyColor="gray.200"
+                      color="teal"
+                      size="xl"
+                    />
+                  </Flex>
+                ) : (
+                  <HolderPieChart holders={holders} />
+                )}
               </Box>
               <Box
                 w="270px"
