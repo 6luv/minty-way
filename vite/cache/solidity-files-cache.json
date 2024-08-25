@@ -528,47 +528,6 @@
         "EnumerableSet"
       ]
     },
-    "/Users/jangminjoo/Desktop/teckit/minty-way/vite/contracts/permissions/Permissions.sol": {
-      "lastModificationDate": 1724589423405,
-      "contentHash": "3532c18aea00c25ced24d997aa5563dc",
-      "sourceName": "contracts/permissions/Permissions.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "evmVersion": "paris",
-          "optimizer": {
-            "enabled": false,
-            "runs": 200
-          },
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-        "@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol",
-        "@openzeppelin/contracts/utils/structs/EnumerableSet.sol",
-        "@openzeppelin/contracts/access/Ownable.sol"
-      ],
-      "versionPragmas": [
-        ">=0.8.2 <0.9.0"
-      ],
-      "artifacts": [
-        "MintyWay_MintPro"
-      ]
-    },
     "/Users/jangminjoo/Desktop/teckit/minty-way/vite/node_modules/@openzeppelin/contracts/access/Ownable.sol": {
       "lastModificationDate": 1724481914472,
       "contentHash": "d3c790edc9ccf808a17c5a6cd13614fd",
@@ -642,6 +601,127 @@
       "artifacts": [
         "IERC20",
         "Launchpad"
+      ]
+    },
+    "/Users/jangminjoo/Desktop/teckit/minty-way/vite/contracts/permissions/proPlan.sol": {
+      "lastModificationDate": 1724595861405,
+      "contentHash": "8825df999e710e4021111faa1013c5e2",
+      "sourceName": "contracts/permissions/proPlan.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol",
+        "@openzeppelin/contracts/utils/structs/EnumerableSet.sol",
+        "@openzeppelin/contracts/access/Ownable.sol"
+      ],
+      "versionPragmas": [
+        ">=0.8.2 <0.9.0"
+      ],
+      "artifacts": [
+        "MintyWay_MintPro"
+      ]
+    },
+    "/Users/jangminjoo/Desktop/teckit/minty-way/vite/contracts/permissions/memePlan.sol": {
+      "lastModificationDate": 1724595896418,
+      "contentHash": "0ecd84355241f6c7ee701d0be9f76676",
+      "sourceName": "contracts/permissions/memePlan.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/access/Ownable.sol"
+      ],
+      "versionPragmas": [
+        ">=0.8.2 <0.9.0"
+      ],
+      "artifacts": [
+        "MintyWay_MintMeme"
+      ]
+    },
+    "/Users/jangminjoo/Desktop/teckit/minty-way/vite/contracts/permissions/basicPlan.sol": {
+      "lastModificationDate": 1724597495012,
+      "contentHash": "7c14cba8a14927d2c0faff00fa5137c8",
+      "sourceName": "contracts/permissions/basicPlan.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol",
+        "@openzeppelin/contracts/utils/structs/EnumerableSet.sol",
+        "@openzeppelin/contracts/access/Ownable.sol"
+      ],
+      "versionPragmas": [
+        ">=0.8.2 <0.9.0"
+      ],
+      "artifacts": [
+        "MintyWay_MintBasic"
       ]
     }
   }

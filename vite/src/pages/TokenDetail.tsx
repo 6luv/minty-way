@@ -193,8 +193,7 @@ const TokenDetail: FC = () => {
               {token.name}
             </Text>
             <Text fontWeight="bold" fontSize="18px">
-              {token.balance.toLocaleString()}
-              {token.symbol}
+              {token.balance.toLocaleString()} {token.symbol}
             </Text>
           </Flex>
           <Flex position="absolute" top={4} right={8} gap={2}>

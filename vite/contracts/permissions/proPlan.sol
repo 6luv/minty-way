@@ -20,20 +20,22 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
     // 상태 변수
     EnumerableSet.AddressSet private frozenAccounts;
     EnumerableSet.AddressSet private blacklistedAccounts;
-    bool isMintable = true;
-    bool isBurnable = true;
-    bool isFreezable = true;
-    bool isBlacklistable = true;
-    bool isRecoverable = true;
+    bool public isMintable = true;
+    bool public isBurnable = true;
+    bool public isFreezable = true;
+    bool public isBlacklistable = true;
+    bool public isRecoverable = true;
+    uint public points = 1000;
 
-    // 생성자: 이름, 심볼, 기본 관리자= msg.sender
+    // 생성자: 이름, 심볼, 수량
+    // 기본 관리자= msg.sender
     // 기본적으로 토큰을 만든 계정은 모든 권한을 가지고 있음
-    constructor(string memory name, string memory symbol, uint amount)
+    constructor(string memory name, string memory symbol, uint amout)
         ERC20(name, symbol) 
         Ownable(msg.sender)
     {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
-        _mint(msg.sender, amount);
+        _mint(msg.sender, amout);
         addMinter(msg.sender);
         addBurner(msg.sender);
         addFreezer(msg.sender);
@@ -46,12 +48,14 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
     function mint(address to, uint256 amount) public onlyRole(MINTER_ROLE) {
         require(isMintable, "Minting is disabled");
         _mint(to, amount);
+        points += 20;
     }
 
     // 번 함수: BURNER_ROLE만 가능
     function burn(address from, uint256 amount) public onlyRole(BURNER_ROLE) {
         require(isBurnable, "Burning is disabled");
         _burn(from, amount);
+        points += 40;
     }
 
     // 계정 동결 함수: FREEZER_ROLE만 가능
@@ -112,43 +116,53 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
     // 역할 추가 함수: 오너만 호출 가능
     function addMinter(address account) public onlyOwner {
         grantRole(MINTER_ROLE, account);
+        points += 100;
     }
 
     function addBurner(address account) public onlyOwner {
         grantRole(BURNER_ROLE, account);
+        points += 100;
     }
 
     function addFreezer(address account) public onlyOwner {
         grantRole(FREEZER_ROLE, account);
+        points += 100;
     }
 
     function addBlacklistManager(address account) public onlyOwner {
         grantRole(BLACKLIST_MANAGER_ROLE, account);
+        points += 100;
     }
 
     function addRecoverer(address account) public onlyOwner {
         grantRole(RECOVER_ROLE, account);
+        points += 100;
     }
 
     // 역할 제거 함수: 오너만 호출 가능
     function removeMinter(address account) public onlyOwner {
         revokeRole(MINTER_ROLE, account);
+        points += 100;
     }
 
     function removeBurner(address account) public onlyOwner {
         revokeRole(BURNER_ROLE, account);
+        points += 100;
     }
 
     function removeFreezer(address account) public onlyOwner {
         revokeRole(FREEZER_ROLE, account);
+        points += 100;
     }
 
     function removeBlacklistManager(address account) public onlyOwner {
         revokeRole(BLACKLIST_MANAGER_ROLE, account);
+        points += 100;
     }
 
     function removeRecoverer(address account) public onlyOwner {
         revokeRole(RECOVER_ROLE, account);
+        points += 100;
     }
 
 
@@ -165,6 +179,7 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
         _revokeRole(role, address(this)); // 이 컨트랙트 주소에서 역할 제거
         _setRoleAdmin(role, 0x00); // 역할의 관리자 역할을 0x00으로 설정하여 더 이상 권한 부여가 불가능하도록 함
         storageFlag = false; // 더 이상 기능 불가능
+        points += 300;
         _;
     }
 

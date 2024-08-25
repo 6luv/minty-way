@@ -90,11 +90,6 @@ const CreateToken: FC = () => {
                 토큰 설명
               </Text>
             </GridItem>
-            {/* <GridItem colSpan={7} ml={6}>
-              <Text fontSize="lg" fontWeight="bold" color="gray.400">
-                속성 설명
-              </Text>
-            </GridItem> */}
           </Grid>
           <Divider mb={8} borderColor="white" />
           <Flex flexDir="column" gap={8}>
@@ -143,7 +138,6 @@ const CreateToken: FC = () => {
                           borderColor="teal"
                           _focus={{ borderColor: "white" }}
                           p={2}
-                          // rounded="md"
                         >
                           {v.key}
                         </Text>
@@ -165,82 +159,6 @@ const CreateToken: FC = () => {
                     </Flex>
                   </Flex>
                 </Flex>
-                {/* <Grid templateColumns="repeat(12, 1fr)" h="full" gap={6}>
-                  <GridItem colSpan={2}>
-                    <VStack h="full" justifyContent="center">
-                      <Text fontSize="2xl" fontWeight="bold" color="white">
-                        {v.template}
-                      </Text>
-                      <Text fontSize="lg" fontWeight="bold">
-                        {v.price}
-                      </Text>
-                    </VStack>
-                  </GridItem>
-                  <GridItem>
-                    <Flex>
-                      {v.properties.map((v, i) => (
-                        <Flex>
-                          <Text key={i}>{v.key}</Text>
-                        </Flex>
-                      ))}
-                    </Flex>
-                  </GridItem>
-                  <GridItem colSpan={2}>
-                    <Box
-                      h="full"
-                      bgColor="boxColor"
-                      borderRadius="md"
-                      border="2px solid"
-                      borderColor="teal"
-                    >
-                      <Flex
-                        flexDir="column"
-                        alignItems="center"
-                        justifyContent="center"
-                        h="full"
-                      >
-                        {v.properties.map((property, index) => (
-                          <Text
-                            key={index}
-                            fontSize="20px"
-                            color="white"
-                            textAlign="center"
-                          >
-                            {property.key}
-                          </Text>
-                        ))}
-                      </Flex>
-                    </Box>
-                  </GridItem>
-                  <GridItem colSpan={8}>
-                    <Box
-                      h="full"
-                      bgColor="boxColor"
-                      borderRadius="md"
-                      border="2px solid"
-                      borderColor="teal"
-                    >
-                      <Flex
-                        flexDir="column"
-                        ml={8}
-                        justifyContent="center"
-                        h="full"
-                      >
-                        {v.properties.map((property, index) => (
-                          <Flex key={index} alignItems="center">
-                            <Text
-                              fontSize="20px"
-                              color="white"
-                              textAlign="center"
-                            >
-                              {property.description}
-                            </Text>
-                          </Flex>
-                        ))}
-                      </Flex>
-                    </Box>
-                  </GridItem>
-                </Grid>  */}
               </Box>
             ))}
           </Flex>

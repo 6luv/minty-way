@@ -57,7 +57,7 @@ export const ExternalLinkButton: React.FC<ExternalLinkButtonProps> = ({
 
   return (
     <Link
-      href={`https://sepolia.etherscan.io/address/${href}`}
+      href={`https://arbiscan.io/token/${href}`}
       isExternal
       onClick={handleClick}
     >

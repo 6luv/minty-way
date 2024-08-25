@@ -1,13 +1,13 @@
 [
   {
     "image": "/coin.png",
-    "template": "밈 토큰",
+    "template": "Meme 토큰",
     "price": "0.0002 ETH",
     "properties": [{ "key": "Supply 제한", "description": "Supply 설명" }]
   },
   {
     "image": "/coin.png",
-    "template": "기본 토큰",
+    "template": "Basic 토큰",
     "price": "0.02 ETH",
     "properties": [
       { "key": "Supply 제한 없음", "description": "Supply 설명" },
@@ -18,7 +18,7 @@
   },
   {
     "image": "/coin.png",
-    "template": "프로 토큰",
+    "template": "Pro 토큰",
     "price": "0.1 ETH",
     "properties": [
       { "key": "Supply 제한 없음", "description": "Supply 설명" },

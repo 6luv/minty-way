@@ -16,7 +16,7 @@ import templateData from "../data/templateData.json";
 import { useOutletContext } from "react-router-dom";
 import { OutletContext } from "./Layout";
 import useToastNotification from "../hooks/useToastNotification";
-import { getCreateTokenContract3 } from "../scripts/createTokenContract";
+import { getCreateTokenContract } from "../scripts/createTokenContract";
 
 interface CreateTokenModalProps {
   isOpen: boolean;
@@ -92,7 +92,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     localStorage.setItem("newTokens", JSON.stringify(updateNewTokenList));
 
     showToast(
-      `${templateData[templateIndex].template} 토큰 생성이 완료되었습니다.`,
+      `${templateData[templateIndex].template} 생성이 완료되었습니다.`,
       "",
       "success"
     );
@@ -126,11 +126,11 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     };
 
     try {
-      if (templateIndex == 2) {
-        const newTokenAddress = await getCreateTokenContract3(newToken);
-        console.log("tokenContract : ", newTokenAddress);
-        handleTokenCreation(newToken, newTokenAddress!, templateIndex);
-      }
+      const newTokenAddress = await getCreateTokenContract(
+        newToken,
+        templateIndex
+      );
+      handleTokenCreation(newToken, newTokenAddress!, templateIndex);
     } catch (error) {
       console.error(error);
       showToast(

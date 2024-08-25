@@ -1,7 +1,19 @@
 import { ethers } from "ethers";
-import proData from "../../artifacts/contracts/permissions/Permissions.sol/MintyWay_MintPro.json" assert { type: "json" };
+import memeData from "../../artifacts/contracts/permissions/memePlan.sol/MintyWay_MintMeme.json";
+import proData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 
-export async function getCreateTokenContract3(newToken: INewToken) {
+function getData(templateIndex: number) {
+  if (templateIndex == 0) {
+    return memeData;
+  } else {
+    return proData;
+  }
+}
+
+export async function getCreateTokenContract(
+  newToken: INewToken,
+  templateIndex: number
+) {
   if (!window.ethereum) {
     console.error("Please install MetaMask");
     return;
@@ -10,11 +22,12 @@ export async function getCreateTokenContract3(newToken: INewToken) {
   const provider = new ethers.BrowserProvider(window.ethereum);
   const signer = await provider.getSigner();
 
-  const proAbi = proData.abi;
-  const proBytecode = proData.bytecode;
+  const data = getData(templateIndex);
+  const dataAbi = data.abi;
+  const dataBytecode = data.bytecode;
   const contractFactory = new ethers.ContractFactory(
-    proAbi,
-    proBytecode,
+    dataAbi,
+    dataBytecode,
     signer
   );
 
