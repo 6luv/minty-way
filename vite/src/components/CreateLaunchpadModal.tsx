@@ -16,8 +16,6 @@ import {
 import { FC, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
-import { OutletContext } from "./Layout";
-import { useOutletContext } from "react-router-dom";
 import useToastNotification from "../hooks/useToastNotification";
 import { deployLaunchpadContract } from "../scripts/launchpadContract";
 import { JsonRpcSigner } from "ethers";
@@ -38,7 +36,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   onLaunchpadCreated,
   signer,
 }) => {
-  const { launchpadList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -268,9 +265,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     if (
       !description ||
       !selectedImage ||
-      pricePerToken <= 0 ||
       tokenPool <= 0 ||
-      pricePerTicket <= 0 ||
       winningTickets <= 0 ||
       totalRaisedAmount <= 0
     ) {

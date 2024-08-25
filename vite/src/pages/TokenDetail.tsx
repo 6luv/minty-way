@@ -6,7 +6,6 @@ import {
   Icon,
   IconButton,
   Image,
-  Link,
   Spinner,
   Text,
   useDisclosure,
@@ -32,6 +31,8 @@ import { OutletContext } from "../components/Layout";
 import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
 import LaunchpadTimer from "../components/LaunchpadTimer";
 import { getTokenHolders, startMoralis } from "../lib/moralis";
+import { TbEdit } from "react-icons/tb";
+import SocialLinkEditModal from "../components/SocialLinkEditModal";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
@@ -39,13 +40,29 @@ const TokenDetail: FC = () => {
   const { showToast } = useToastNotification();
   const { launchpadList, setLaunchpadList, setStep, signer } =
     useOutletContext<OutletContext>();
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const {
+    isOpen: isLaunchpadModalOpen,
+    onOpen: onLaunchpadModalOpen,
+    onClose: onLaunchpadModalClose,
+  } = useDisclosure();
+  const {
+    isOpen: isSocialLinkModalOpen,
+    onOpen: onSocialLinkModalOpen,
+    onClose: onSocialLinkModalClose,
+  } = useDisclosure();
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
   const [launchpad, setLaunchpad] = useState<ILaunchpad | null>();
   const [tokenAddress, setTokenAddress] = useState<string>("");
   const [holderLoading, setHolderLoading] = useState<boolean>(false);
   const [holders, setHolders] = useState<ITokenHolder[]>([]);
   const navigate = useNavigate();
+
+  const [github, setGithub] = useState<string>("");
+  const [x, setX] = useState<string>("");
+  const [telegram, setTelegram] = useState<string>("");
+  const [discord, setDiscord] = useState<string>("");
+  const [whitepaper, setWhitepaper] = useState<string>("");
+  const [website, setWebsite] = useState<string>("");
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -164,9 +181,19 @@ const TokenDetail: FC = () => {
               {token.symbol}
             </Text>
           </Flex>
-          <Box position="absolute" top={4} right={8}>
+          <Flex position="absolute" top={4} right={8} gap={2}>
+            <IconButton
+              aria-label="Open Edit"
+              icon={<TbEdit size="20px" />}
+              size="md"
+              variant="ghost"
+              borderColor="teal"
+              border="1px"
+              colorScheme="teal"
+              onClick={onSocialLinkModalOpen}
+            />
             <ExternalLinkButton href={token.token_address} size="md" />
-          </Box>
+          </Flex>
           <Flex
             gap={2}
             justifyContent="end"
@@ -175,15 +202,14 @@ const TokenDetail: FC = () => {
             top={4}
             left={8}
           >
-            <ExternalGithubButton href="https://github.com" size="md" />
-            <ExternalXButton href="https://x.com/" size="md" />
-            <ExternalTelegramButton
-              href="https://web.telegram.org/"
-              size="md"
-            />
-            <ExternalDiscordButton href="https://discord.com/" size="md" />
-            <ExternalWhitepaperButton href="https://google.com" size="md" />
-            <ExternalWebsiterButton href="https://google.com/" size="md" />
+            {github && <ExternalGithubButton href={github} size="md" />}
+            {x && <ExternalXButton href={x} size="md" />}
+            {telegram && <ExternalTelegramButton href={telegram} size="md" />}
+            {discord && <ExternalDiscordButton href={discord} size="md" />}
+            {whitepaper && (
+              <ExternalWhitepaperButton href={whitepaper} size="md" />
+            )}
+            {website && <ExternalWebsiterButton href={website} size="md" />}
           </Flex>
           <Divider mt={4} borderColor="gray.600" />
           <Flex
@@ -380,7 +406,7 @@ const TokenDetail: FC = () => {
                   <Button
                     bgColor="teal"
                     _hover={{ bgColor: "teal.400" }}
-                    onClick={onOpen}
+                    onClick={onLaunchpadModalOpen}
                   >
                     <Text fontSize="28px" fontWeight="bold" color="white" p={4}>
                       런치패드 생성
@@ -475,11 +501,28 @@ const TokenDetail: FC = () => {
         </Flex>
       </Flex>
       <CreateLaunchpadModal
-        isOpen={isOpen}
-        onClose={onClose}
+        isOpen={isLaunchpadModalOpen}
+        onClose={onLaunchpadModalClose}
         token={token}
         onLaunchpadCreated={updateLaunchpadList}
         signer={signer}
+      />
+      <SocialLinkEditModal
+        tokenAddress={token.token_address}
+        isOpen={isSocialLinkModalOpen}
+        onClose={onSocialLinkModalClose}
+        github={github}
+        setGithub={setGithub}
+        x={x}
+        setX={setX}
+        telegram={telegram}
+        setTelegram={setTelegram}
+        discord={discord}
+        setDiscord={setDiscord}
+        whitepaper={whitepaper}
+        setWhitepaper={setWhitepaper}
+        website={website}
+        setWebsite={setWebsite}
       />
     </>
   );

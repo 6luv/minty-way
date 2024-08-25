@@ -73,6 +73,7 @@ export const ExternalLinkButton: React.FC<ExternalLinkButtonProps> = ({
     </Link>
   );
 };
+
 export const ExternalGithubButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,

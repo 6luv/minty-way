@@ -73,6 +73,13 @@ const LaunchpadDetail: FC = () => {
   const [claimLoading, setClaimLoading] = useState<boolean>(false);
   const [refundLoading, setRefundLoading] = useState<boolean>(false);
 
+  const [github, setGithub] = useState<string>("");
+  const [x, setX] = useState<string>("");
+  const [telegram, setTelegram] = useState<string>("");
+  const [discord, setDiscord] = useState<string>("");
+  const [whitepaper, setWhitepaper] = useState<string>("");
+  const [website, setWebsite] = useState<string>("");
+
   useEffect(() => {
     if (!tokenAddress || !signer) return;
 
@@ -94,6 +101,21 @@ const LaunchpadDetail: FC = () => {
     fetchData();
     fetchLotteryResult();
   }, [signer]);
+
+  useEffect(() => {
+    const token = tokenAddress;
+    const savedLinks = JSON.parse(
+      localStorage.getItem(`socialLinks_${token}`) || "{}"
+    );
+    if (savedLinks) {
+      setGithub(savedLinks.github || "");
+      setX(savedLinks.x || "");
+      setTelegram(savedLinks.telegram || "");
+      setDiscord(savedLinks.discord || "");
+      setWhitepaper(savedLinks.whitepaper || "");
+      setWebsite(savedLinks.website || "");
+    }
+  }, [tokenAddress]);
 
   const onClickSubscription = async () => {
     if (!tokenAddress || !signer || !launchpad) return;
@@ -379,15 +401,16 @@ const LaunchpadDetail: FC = () => {
                 {launchpad.name}
               </Text>
               <Flex gap={2}>
-                <ExternalGithubButton href="https://github.com" size="sm" />
-                <ExternalXButton href="https://x.com/" size="sm" />
-                <ExternalTelegramButton
-                  href="https://web.telegram.org/"
-                  size="sm"
-                />
-                <ExternalDiscordButton href="https://discord.com/" size="sm" />
-                <ExternalWhitepaperButton href="https://google.com" size="sm" />
-                <ExternalWebsiterButton href="https://google.com/" size="sm" />
+                {github && <ExternalGithubButton href={github} size="sm" />}
+                {x && <ExternalXButton href={x} size="sm" />}
+                {telegram && (
+                  <ExternalTelegramButton href={telegram} size="sm" />
+                )}
+                {discord && <ExternalDiscordButton href={discord} size="sm" />}
+                {whitepaper && (
+                  <ExternalWhitepaperButton href={whitepaper} size="sm" />
+                )}
+                {website && <ExternalWebsiterButton href={website} size="sm" />}
               </Flex>
             </Flex>
             <Text w="full" fontWeight="bold" fontSize="20px">
