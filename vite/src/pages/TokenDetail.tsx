@@ -188,6 +188,7 @@ const TokenDetail: FC = () => {
               borderRadius="full"
               w="120px"
               h="120px"
+              bgColor="backgroundColor"
             />
             <Text fontWeight="bold" fontSize="24px" mt={20}>
               {token.name}

@@ -88,7 +88,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       localStorage.getItem("newTokens") || "[]"
     );
 
-    const updateNewTokenList = [...storedNewTokenList, token]; // 새 토큰 객체 저장
+    const updateNewTokenList = [...storedNewTokenList, token];
     localStorage.setItem("newTokens", JSON.stringify(updateNewTokenList));
 
     showToast(
