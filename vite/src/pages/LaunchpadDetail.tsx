@@ -122,16 +122,16 @@ const LaunchpadDetail: FC = () => {
     if (!tokenAddress || !signer || !launchpad) return;
     setSubscriptionLoading(true);
 
-    if (point < 100) {
+    if (point < 1000) {
       // 미정
-      showToast("포인트가 부족합니다.", "", "error");
+      showToast("포인트 부족", "1,000 포인트로 구독할 수 있습니다.", "error");
       setSubscriptionLoading(false);
     } else {
       try {
         await subscription(signer.address, tokenAddress, point);
         setSubscriberCount(await getSubscriberCount(tokenAddress));
         setIsSubscriber(await isSubscribe(tokenAddress, signer.address));
-        setPoint(point - 100);
+        setPoint(point - 1000);
         showToast("구독이 완료되었습니다.", "", "success");
       } catch (error) {
         console.error(error);
