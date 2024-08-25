@@ -3,9 +3,17 @@ interface Window {
 }
 
 interface INewToken {
-  image: string;
   name: string;
   symbol: string;
+  image: string | ArrayBuffer | null | undefined;
+  initialSupply: number;
+  totalSupply: number;
+  tokenOwner: string | undefined;
+}
+
+interface IToken {
+  tokenAddress: string;
+  token: INewToken;
 }
 
 interface IPermissions {
@@ -14,13 +22,13 @@ interface IPermissions {
   owner: boolean;
 }
 
-interface IToken {
-  tokenName: string;
-  contractAddress: string;
-  permissions: IPermissions;
-  imageUrl: string;
-  link: string;
-}
+// interface IToken {
+//   tokenName: string;
+//   contractAddress: string;
+//   permissions: IPermissions;
+//   imageUrl: string;
+//   link: string;
+// }
 
 interface ITemplate {
   image: string;

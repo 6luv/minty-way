@@ -7,7 +7,6 @@ import {
   GridItem,
   Text,
   useDisclosure,
-  VStack,
 } from "@chakra-ui/react";
 import { FC, useState } from "react";
 import CreateTokenModal from "../components/CreateTokenModal";
@@ -88,14 +87,14 @@ const CreateToken: FC = () => {
             </GridItem>
             <GridItem colSpan={2} ml={4}>
               <Text fontSize="lg" fontWeight="bold" color="gray.400">
-                토큰 속성
+                토큰 설명
               </Text>
             </GridItem>
-            <GridItem colSpan={7} ml={6}>
+            {/* <GridItem colSpan={7} ml={6}>
               <Text fontSize="lg" fontWeight="bold" color="gray.400">
                 속성 설명
               </Text>
-            </GridItem>
+            </GridItem> */}
           </Grid>
           <Divider mb={8} borderColor="white" />
           <Flex flexDir="column" gap={8}>
@@ -115,7 +114,58 @@ const CreateToken: FC = () => {
                 onClick={() => handleBoxClick(i)}
                 transition="background-color 0.3s ease"
               >
-                <Grid templateColumns="repeat(12, 1fr)" h="full" gap={6}>
+                <Flex h="full">
+                  <Flex
+                    w="20%"
+                    justifyContent="center"
+                    alignItems="center"
+                    flexDir="column"
+                  >
+                    <Text fontSize="24px" fontWeight="bold">
+                      {v.template}
+                    </Text>
+                    <Text fontSize="20px" fontWeight="bold">
+                      {v.price}
+                    </Text>
+                  </Flex>
+                  <Flex flexDir="column" w="full">
+                    <Flex
+                      h="40%"
+                      justifyContent="space-between"
+                      alignItems="center"
+                    >
+                      {v.properties.map((v, i) => (
+                        <Text
+                          key={i}
+                          fontWeight="bold"
+                          fontSize="20px"
+                          borderBottom="2px"
+                          borderColor="teal"
+                          _focus={{ borderColor: "white" }}
+                          p={2}
+                          // rounded="md"
+                        >
+                          {v.key}
+                        </Text>
+                      ))}
+                    </Flex>
+                    <Flex
+                      h="full"
+                      border="2px"
+                      borderColor="teal"
+                      mt={4}
+                      p={2}
+                      rounded="md"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <Text fontWeight="bold" fontSize="20px">
+                        어떤 사람들이 사용하는지에 대한 설명
+                      </Text>
+                    </Flex>
+                  </Flex>
+                </Flex>
+                {/* <Grid templateColumns="repeat(12, 1fr)" h="full" gap={6}>
                   <GridItem colSpan={2}>
                     <VStack h="full" justifyContent="center">
                       <Text fontSize="2xl" fontWeight="bold" color="white">
@@ -125,6 +175,15 @@ const CreateToken: FC = () => {
                         {v.price}
                       </Text>
                     </VStack>
+                  </GridItem>
+                  <GridItem>
+                    <Flex>
+                      {v.properties.map((v, i) => (
+                        <Flex>
+                          <Text key={i}>{v.key}</Text>
+                        </Flex>
+                      ))}
+                    </Flex>
                   </GridItem>
                   <GridItem colSpan={2}>
                     <Box
@@ -181,7 +240,7 @@ const CreateToken: FC = () => {
                       </Flex>
                     </Box>
                   </GridItem>
-                </Grid>
+                </Grid>  */}
               </Box>
             ))}
           </Flex>

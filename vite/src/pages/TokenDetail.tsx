@@ -64,6 +64,8 @@ const TokenDetail: FC = () => {
   const [whitepaper, setWhitepaper] = useState<string>("");
   const [website, setWebsite] = useState<string>("");
 
+  const [foundToken, setFoundToken] = useState<IToken>();
+
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
     showToast(
@@ -78,6 +80,20 @@ const TokenDetail: FC = () => {
       localStorage.getItem("launchpadList") || "[]"
     );
     setLaunchpadList(storedLaunchpadList);
+
+    const storedNewTokenList = JSON.parse(
+      localStorage.getItem("newTokens") || "[]"
+    );
+
+    console.log("storedNewTokens: ", storedNewTokenList);
+
+    const foundToken = storedNewTokenList.find((storedToken: IToken) => {
+      return (
+        storedToken.tokenAddress.toLocaleLowerCase() === token.token_address
+      );
+    });
+    setFoundToken(foundToken);
+    console.log("foundToken : ", foundToken);
   }, []);
 
   useEffect(() => {
@@ -165,7 +181,7 @@ const TokenDetail: FC = () => {
             <Image
               position="absolute"
               top={-12}
-              src={token.logo}
+              src={foundToken?.token.image}
               alt={token.name}
               border="4px"
               borderColor="teal"
@@ -257,7 +273,7 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {"0x3Af9E6986077D98d5cC492046460F8FCc629DF31"}
+                  {foundToken?.token.tokenOwner}
                 </Text>
                 <CopyAddressButton
                   address={token.contractAddress}

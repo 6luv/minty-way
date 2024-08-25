@@ -529,8 +529,8 @@
       ]
     },
     "/Users/jangminjoo/Desktop/teckit/minty-way/vite/contracts/permissions/Permissions.sol": {
-      "lastModificationDate": 1724479289720,
-      "contentHash": "2235d4ed2d49d0bc353ee37bc8a22390",
+      "lastModificationDate": 1724589423405,
+      "contentHash": "3532c18aea00c25ced24d997aa5563dc",
       "sourceName": "contracts/permissions/Permissions.sol",
       "solcConfig": {
         "version": "0.8.24",

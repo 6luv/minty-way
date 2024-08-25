@@ -28,12 +28,12 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
 
     // 생성자: 이름, 심볼, 기본 관리자= msg.sender
     // 기본적으로 토큰을 만든 계정은 모든 권한을 가지고 있음
-    constructor(string memory name, string memory symbol, uint amout)
+    constructor(string memory name, string memory symbol, uint amount)
         ERC20(name, symbol) 
         Ownable(msg.sender)
     {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
-        _mint(msg.sender, amout);
+        _mint(msg.sender, amount);
         addMinter(msg.sender);
         addBurner(msg.sender);
         addFreezer(msg.sender);
