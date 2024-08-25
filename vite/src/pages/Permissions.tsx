@@ -45,7 +45,7 @@ type Permissions = {
   owner?: boolean;
 };
 
-const c_addr = "0x64871D2A24ABFC920E9463fd531245697f4daE01"; // 현재는 하드코딩이지만 사용자의 목록을 읽어올 때 바뀌어야 함
+const c_addr = "0x64871D2A24ABFC920E9463fd531245697f4daE01"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
