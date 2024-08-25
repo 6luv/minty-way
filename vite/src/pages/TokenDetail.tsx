@@ -277,7 +277,7 @@ const TokenDetail: FC = () => {
                     최대 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    1,000,000,000
+                    {Number(token.total_supply).toLocaleString()}
                   </Text>
                 </Flex>
               </Flex>

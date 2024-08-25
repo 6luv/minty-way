@@ -11,6 +11,7 @@ import {
   ModalOverlay,
   Text,
   Textarea,
+  Tooltip,
 } from "@chakra-ui/react";
 import { FC, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
@@ -18,11 +19,9 @@ import DatePickerInput from "./DatePickerInput";
 import { OutletContext } from "./Layout";
 import { useOutletContext } from "react-router-dom";
 import useToastNotification from "../hooks/useToastNotification";
-import {
-  deployLaunchpadContract,
-  depositToken,
-} from "../scripts/launchpadContract";
+import { deployLaunchpadContract } from "../scripts/launchpadContract";
 import { JsonRpcSigner } from "ethers";
+import { QuestionOutlineIcon } from "@chakra-ui/icons";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
@@ -530,10 +529,23 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 justifyContent="start"
                 alignItems="center"
                 borderRadius="md"
+                gap={2}
               >
                 <Text fontWeight="bold" fontSize="20px">
                   토큰 당 가격
                 </Text>
+                <Tooltip
+                  label="목표 모금액 / 토큰 풀"
+                  fontSize="lg"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
@@ -557,10 +569,22 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
           </Flex>
           <Flex justifyContent="center" gap={2}>
             <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex h="40px" justifyContent="start" alignItems="center">
+              <Flex h="40px" justifyContent="start" alignItems="center" gap={2}>
                 <Text fontWeight="bold" fontSize="20px">
                   토큰 풀
                 </Text>
+                <Tooltip
+                  label="나눠줄 토큰의 양"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
@@ -582,10 +606,23 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 justifyContent="start"
                 alignItems="center"
                 borderRadius="md"
+                gap={2}
               >
                 <Text fontWeight="bold" fontSize="20px">
                   티켓 당 가격
                 </Text>
+                <Tooltip
+                  label="목표 모금액 / 당첨 티켓 수"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
@@ -613,10 +650,23 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 justifyContent="start"
                 alignItems="center"
                 borderRadius="md"
+                gap={2}
               >
                 <Text fontWeight="bold" fontSize="20px">
                   당첨 티켓
                 </Text>
+                <Tooltip
+                  label="당첨될 티켓의 수"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
@@ -634,10 +684,22 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
           </Flex>
           <Flex justifyContent="center" gap={2}>
             <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex h="40px" justifyContent="start" alignItems="center">
+              <Flex h="40px" justifyContent="start" alignItems="center" gap={2}>
                 <Text fontWeight="bold" fontSize="20px">
                   목표 모금액
                 </Text>
+                <Tooltip
+                  label="모금할 금액"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
