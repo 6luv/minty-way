@@ -161,7 +161,7 @@ const LaunchpadDetail: FC = () => {
     };
 
     fetchTotalTicketAmount();
-  }, [totalTicketAmount]);
+  }, [totalTicketAmount, signer, tokenAddress]);
 
   const onClickMax = () => {
     setTicketAmount(30); // 미정
@@ -223,13 +223,15 @@ const LaunchpadDetail: FC = () => {
 
     try {
       setClaimLoading(true);
-      await claim(tokenAddress, signer.address);
+      await claim(tokenAddress);
       showToast("토큰 전송이 완료되었습니다.", "", "success");
+      setIsWinner(false);
     } catch (error) {
       console.error(error);
       showToast("토큰 전송이 실패했습니다.", "", "error");
     } finally {
       setClaimLoading(false);
+      setIsWinner(await getIsWinner(tokenAddress, signer.address));
     }
   };
 
@@ -244,11 +246,13 @@ const LaunchpadDetail: FC = () => {
         launchpad.launchpadInfo.pricePerTicket
       );
       showToast("ETH 환불이 완료되었습니다.", "", "success");
+      setIsNonWinner(false);
     } catch (error) {
       console.error(error);
       showToast("ETH 환불이 실패했습니다.", "", "error");
     } finally {
       setRefundLoading(false);
+      setIsNonWinner(await getIsNonWinner(tokenAddress, signer.address));
     }
   };
 

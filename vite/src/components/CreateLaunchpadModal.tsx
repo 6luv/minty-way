@@ -12,19 +12,24 @@ import {
   Text,
   Textarea,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
 import { OutletContext } from "./Layout";
 import { useOutletContext } from "react-router-dom";
 import useToastNotification from "../hooks/useToastNotification";
-import { deployLaunchpadContract } from "../scripts/launchpadContract";
+import {
+  deployLaunchpadContract,
+  depositToken,
+} from "../scripts/launchpadContract";
+import { JsonRpcSigner } from "ethers";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
   token: IMyToken;
   onLaunchpadCreated: (launchpad: ILaunchpad) => void;
+  signer: JsonRpcSigner | null;
 }
 
 const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
@@ -32,6 +37,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   onClose,
   token,
   onLaunchpadCreated,
+  signer,
 }) => {
   const { launchpadList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
@@ -257,6 +263,8 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   };
 
   const onClickCreateLaunchpad = async () => {
+    if (!signer) return;
+
     setLoading(true);
     if (
       !description ||
@@ -300,7 +308,10 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     };
 
     try {
-      const launchpadAddress = await deployLaunchpadContract(newLaunchpad);
+      const launchpadAddress = await deployLaunchpadContract(
+        newLaunchpad,
+        newLaunchpad.launchpadInfo.tokenPool
+      );
       console.log(`Launchpad deployed at address: ${launchpadAddress}`);
     } catch (error) {
       console.error("Error deploying Launchpad:", error);

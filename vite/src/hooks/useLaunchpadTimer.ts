@@ -128,7 +128,7 @@ export const useLaunchpadTimer = (launchpad: Launchpad) => {
         setStep(4);
         break;
     }
-  }, [currentPhase, setStep]);
+  }, [currentPhase, timeLeft]);
 
   return { setStep, timeLeft, getPhaseText };
 };

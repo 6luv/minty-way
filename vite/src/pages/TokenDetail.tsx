@@ -35,7 +35,7 @@ const TokenDetail: FC = () => {
   const location = useLocation();
   const token = location.state;
   const { showToast } = useToastNotification();
-  const { launchpadList, setLaunchpadList, setStep } =
+  const { launchpadList, setLaunchpadList, setStep, signer } =
     useOutletContext<OutletContext>();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
@@ -138,7 +138,8 @@ const TokenDetail: FC = () => {
               {token.name}
             </Text>
             <Text fontWeight="bold" fontSize="18px">
-              {Number(token.balance).toLocaleString()} {token.symbol}
+              {token.balance.toLocaleString()}
+              {token.symbol}
             </Text>
           </Flex>
           <Box position="absolute" top={4} right={8}>
@@ -444,6 +445,7 @@ const TokenDetail: FC = () => {
         onClose={onClose}
         token={token}
         onLaunchpadCreated={updateLaunchpadList}
+        signer={signer}
       />
     </>
   );

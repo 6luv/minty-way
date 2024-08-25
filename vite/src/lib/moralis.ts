@@ -17,8 +17,18 @@ export async function getWalletTokens(address: string): Promise<IMyToken[]> {
       address: address,
     });
 
-    console.log(response.raw);
-    return response.raw as IMyToken[];
+    const tokens = response.raw as IMyToken[];
+
+    tokens.forEach((token) => {
+      const balance = token.balance;
+      const decimal = token.decimals;
+      const balanceEth = parseFloat(balance.toString()) / Math.pow(10, decimal);
+      const formattedBalance = balanceEth.toFixed(2);
+      token.balance = Number(formattedBalance);
+    });
+
+    console.log("raw", response.raw);
+    return tokens as IMyToken[];
   } catch (error) {
     console.error(error);
     return [];
