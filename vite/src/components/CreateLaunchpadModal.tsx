@@ -89,7 +89,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
 
   const [selectedImage, setSelectedImage] = useState<
     string | ArrayBuffer | null | undefined
-  >();
+  >(null);
   const [selectedFileName, setSelectedFileName] = useState<string>("");
 
   const handleSubscriptionStartTimeClick = () => {
@@ -333,8 +333,17 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     onClose();
   };
 
+  const handleClose = () => {
+    setSelectedImage(null);
+    setDescription("");
+    setTokenPool(0);
+    setWinningTickets(0);
+    setTotalRaisedAmount(0);
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="6xl" isCentered>
+    <Modal isOpen={isOpen} onClose={handleClose} size="6xl" isCentered>
       <ModalOverlay />
       <ModalContent
         bgColor="boxColor"
