@@ -26,6 +26,11 @@ contract MintyWay_MintMeme is ERC20, Ownable {
         pointsManager = IPointsManager(pointsManagerAddress);
         pointsManager.addPoints(msg.sender, 100);
         mintedOnce = true;
+        bool public isMintable = false;
+        bool public isBurnable = false;
+        bool public isFreezable = false;
+        bool public isBlacklistable = false;
+        bool public isRecoverable = false;
     }
 
     function mint(address to, uint256 amount) public onlyOwner {
