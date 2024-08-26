@@ -55,10 +55,12 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   }, [signer]);
 
   const handleClose = () => {
+    setName("");
+    setSymbol("");
     setInitialSupply(0);
     setTotalSupply(0);
-    onClose();
     setTokenOwner(signer?.address);
+    onClose();
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
