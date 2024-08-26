@@ -4,7 +4,10 @@ import erc20Data from "../../artifacts/@openzeppelin/contracts/token/ERC20/ERC20
 import {
   getWallet,
   getLaunchpadManagerContract,
+  getLaunchpad,
 } from "../scripts/launchpadManagerContract";
+import BigNumber from "bignumber.js";
+import { ethToWei } from "../utils/formatEthWei";
 
 async function getLaunchpadContract(
   tokenAddress: string,
@@ -100,14 +103,13 @@ export async function depositToken(
 
 export async function subscription(
   signer: JsonRpcSigner | null,
-  tokenAddress: string,
-  point: number
+  tokenAddress: string
 ) {
   try {
     if (!signer) return;
 
     const launchpadContract = await getLaunchpadContract(tokenAddress, signer);
-    const tx = await launchpadContract.subscription(signer.address, point);
+    const tx = await launchpadContract.subscription(signer.address);
     await tx.wait();
   } catch (error) {
     console.error(error);
@@ -158,6 +160,9 @@ export async function buyTicket(
     const price = ethers.parseUnits(ticketPrice.toString(), "ether");
     const amount = BigInt(parseInt(ticketAmount.toString(), 10));
     const totalPriceInEther = (price * amount).toString();
+    console.log("price : ", price);
+    console.log("amount : ", amount);
+    console.log("totalPriceInEther : ", totalPriceInEther);
 
     await launchpadContract.buyTicket(signer.address, price, ticketAmount, {
       value: totalPriceInEther,
@@ -235,11 +240,16 @@ export async function setLotteryResult(
       return;
     }
 
-    const provider = new ethers.BrowserProvider(window.ethereum);
-    const signer = await provider.getSigner();
-
     console.log("setLotteryResult");
-    const launchpadContract = await getLaunchpadContract(tokenAddress, signer);
+
+    const wallet = await getWallet();
+    const launchpadAddress = await getLaunchpad(tokenAddress);
+    const launchpadContract = new ethers.Contract(
+      launchpadAddress,
+      launchpadData.abi,
+      wallet
+    );
+
     const formattedWinners = formatLotteryWinnerArray(winners);
     const formattedNonWinners = formatLotteryNonWinnerArray(nonWinners);
 
@@ -297,36 +307,25 @@ export async function getIsNonWinner(
 
 export async function claim(
   tokenAddress: string,
-  signer: JsonRpcSigner | null
+  signer: JsonRpcSigner | null,
+  claimTokenAmount: number
 ) {
   try {
     if (!signer) return;
 
-    const tokenContract = new ethers.Contract(
-      tokenAddress,
-      erc20Data.abi,
-      signer
-    );
-    const decimals = await tokenContract.decimals();
-
     const launchpadContract = await getLaunchpadContract(tokenAddress, signer);
     const winnerTicket = await launchpadContract.winners(signer.address);
-    const deciamal = BigInt(10) ** decimals;
-    console.log("decimal", deciamal);
-    console.log("winner", winnerTicket);
-    console.log("* : ", BigInt(winnerTicket) * deciamal);
+    const claimToWei = await ethToWei(claimTokenAmount * Number(winnerTicket));
 
     const claimTx = await launchpadContract.launchpadClaimToken(
       signer.address,
-      BigInt(winnerTicket) * deciamal,
+      claimToWei,
       {
         gasLimit: 100000,
       }
     );
 
     await claimTx.wait();
-
-    console.log("claimTx : ", claimTx);
 
     await launchpadContract.launchpadClaimToken(signer.address, {
       gasLimit: 55000,
@@ -358,6 +357,60 @@ export async function refund(
         gasLimit: 550000,
       }
     );
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+export async function redemption(
+  tokenAddress: string,
+  launchpadOwner: string,
+  targetAmount: number
+) {
+  try {
+    const wallet = await getWallet();
+    const launchpadAddress = await getLaunchpad(tokenAddress);
+    const launchpadContract = new ethers.Contract(
+      launchpadAddress,
+      launchpadData.abi,
+      wallet
+    );
+
+    await launchpadContract.redemption(
+      targetAmount,
+      launchpadOwner,
+      wallet.address
+    );
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+export async function getWinnerTicket(
+  tokenAddress: string,
+  signer: JsonRpcSigner | null
+) {
+  try {
+    if (!signer) return;
+
+    const launchpadContract = await getLaunchpadContract(tokenAddress, signer);
+    const winnerTicket = await launchpadContract.winners(signer.address);
+    return winnerTicket;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+export async function getIsRedemptionExcuted(
+  tokenAddress: string,
+  signer: JsonRpcSigner | null
+) {
+  try {
+    if (!signer) return;
+
+    const launchpadContract = await getLaunchpadContract(tokenAddress, signer);
+    const isRedemptionExcuted = await launchpadContract.isRedemptionExcuted();
+    return isRedemptionExcuted;
   } catch (error) {
     console.error(error);
   }

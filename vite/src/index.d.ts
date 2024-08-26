@@ -66,7 +66,7 @@ interface ILaunchpadInfo {
   tokenPool: number;
   pricePerTicket: number;
   winningTickets: number;
-  totalRaisedAmount: number;
+  targetAmount: number;
   participants: number;
 }
 

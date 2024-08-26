@@ -36,6 +36,7 @@ import { getTokenHolders } from "../lib/moralis";
 import { TbEdit } from "react-icons/tb";
 import SocialLinkEditModal from "../components/SocialLinkEditModal";
 import { getOwner, getTotalSupply } from "../scripts/erc20Contract";
+import { weiToEth } from "../utils/formatEthWei";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
@@ -298,7 +299,7 @@ const TokenDetail: FC = () => {
                   {owner}
                 </Text>
                 <CopyAddressButton
-                  address={token.contractAddress}
+                  address={owner}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -322,7 +323,7 @@ const TokenDetail: FC = () => {
                     발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {Number(token.tokenInfo.total_supply).toLocaleString()}
+                    {weiToEth(token.tokenInfo.total_supply).toLocaleString()}
                     {/* {token.templateIndex == 0
                       ? Number(token.tokenInfo.total_supply).toLocaleString()
                       : Number(totalSupply).toLocaleString()} */}
@@ -345,7 +346,7 @@ const TokenDetail: FC = () => {
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
                     {token.templateIndex == 0
-                      ? Number(token.tokenInfo.total_supply).toLocaleString()
+                      ? weiToEth(token.tokenInfo.total_supply).toLocaleString()
                       : "제한 없음"}
                   </Text>
                 </Flex>

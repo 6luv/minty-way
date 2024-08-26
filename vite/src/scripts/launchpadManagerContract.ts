@@ -40,3 +40,22 @@ export async function getLaunchpadList(): Promise<string[]> {
     throw error;
   }
 }
+
+export async function getLaunchpad(tokenAddress: string) {
+  try {
+    const wallet = await getWallet();
+    const launchpadManagerContract = new ethers.Contract(
+      launchpadManagerContractAddress,
+      launchpadManagerData.abi,
+      wallet
+    );
+
+    const launchpadAddress = await launchpadManagerContract.getLaunchpad(
+      tokenAddress
+    );
+    console.log("launchpadContract : ", launchpadAddress);
+    return launchpadAddress;
+  } catch (error) {
+    console.error(error);
+  }
+}
