@@ -1,6 +1,7 @@
 import { ethers } from "ethers";
 import memeData from "../../artifacts/contracts/permissions/memePlan.sol/MintyWay_MintMeme.json";
 import proData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
+import { pointManagerContractAddress } from "../lib/pointManagerContractAddress";
 
 function getData(templateIndex: number) {
   if (templateIndex == 0) {
@@ -37,13 +38,14 @@ export async function getCreateTokenContract(
       "ether"
     );
 
-    const proTokenContract = await contractFactory.deploy(
+    const tokenContract = await contractFactory.deploy(
       newToken.name,
       newToken.symbol,
-      initialSupplyEther
+      initialSupplyEther,
+      pointManagerContractAddress
     );
-    await proTokenContract.waitForDeployment();
-    return proTokenContract.target.toString();
+    await tokenContract.waitForDeployment();
+    return tokenContract.target.toString();
   } catch (error) {
     console.error(error);
   }
