@@ -65,6 +65,7 @@ const Permissions: React.FC = () => {
   const [userAddress, setUserAddress] = useState("");
   const [selectedTokenName, setSelectedTokenName] = useState(""); // 상태 초기화
   const [selectedRoleType, setSelectedRoleType] = useState("");
+  const [filteredData, setFilteredData] = useState<TokenData[]>([]);
 
   async function handleRoleAction(
     action: string,
@@ -280,7 +281,7 @@ const Permissions: React.FC = () => {
           <Text fontSize="2xl" fontWeight="bold">
             권한 관리
           </Text>
-          <Search width="300px" placeholder="토큰 검색" />
+          <Search filteredData={filteredData} setFilteredData={setFilteredData} width="300px" placeholder="토큰 검색" />
         </Flex>
         <Divider mb={4} borderColor="gray.600" />
         <Box className="styled-scrollbar">
@@ -305,7 +306,7 @@ const Permissions: React.FC = () => {
               </Tr>
             </Thead>
             <Tbody>
-              {dummyData.map((data, index) => (
+              {(filteredData && filteredData.length > 0 ? filteredData : dummyData).map((data, index) => (
                 <Tr key={index} _hover={{ bg: "hoverColor" }}>
                   <Td>
                     <Flex alignItems="center">

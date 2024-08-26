@@ -154,7 +154,7 @@ const CreateToken: FC = () => {
                       alignItems="center"
                     >
                       <Text fontWeight="bold" fontSize="20px">
-                        어떤 사람들이 사용하는지에 대한 설명
+                        {v.description}
                       </Text>
                     </Flex>
                   </Flex>
