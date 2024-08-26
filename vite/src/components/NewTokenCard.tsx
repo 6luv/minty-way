@@ -3,10 +3,8 @@ import { FC, useEffect } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-// import dummyData from "../data/dummyData.json";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "./Layout";
-// import { getBalance } from "../scripts/erc20Contract";
 
 const sliderSettings = {
   dots: false,
@@ -25,30 +23,6 @@ const NewTokenCard: FC = () => {
 
   const onClickToken = (token: IMyToken) => {
     navigate(`/token/${token.token_address}`, { state: token });
-  };
-
-  const convertToMyToken = (token: IToken): IMyToken => {
-    if (!token.token.image) {
-      token.token.image = "/coin.png";
-    }
-
-    return {
-      balance: token.balance,
-      decimals: 18,
-      logo: token.token.logo as string,
-      name: token.token.name,
-      percentage_relative_to_total_supply:
-        (token.balance / token.token.totalSupply) * 100,
-      possible_spam: false,
-      symbol: token.token.symbol,
-      thumbnail: token.token.image as string,
-      token_address: token.tokenAddress,
-      total_supply: token.token.totalSupply,
-      total_supply_formatted: (
-        token.token.totalSupply / Math.pow(10, 18)
-      ).toFixed(2),
-      verified_contract: false,
-    };
   };
 
   useEffect(() => {

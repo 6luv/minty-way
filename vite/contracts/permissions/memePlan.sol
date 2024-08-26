@@ -10,7 +10,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
         function addPoints(address account, uint amount) external;
     }
 
-contract MintyWay_MintPro is ERC20, Ownable {
+contract MintyWay_MintMeme is ERC20, Ownable {
     
 
     bool public mintedOnce = false;
