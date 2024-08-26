@@ -3,6 +3,8 @@ import {
   Button,
   Divider,
   Flex,
+  Grid,
+  GridItem,
   Icon,
   IconButton,
   Image,
@@ -65,7 +67,6 @@ const TokenDetail: FC = () => {
   const [whitepaper, setWhitepaper] = useState<string>("");
   const [website, setWebsite] = useState<string>("");
 
-  // const [foundToken, setFoundToken] = useState<INewToken>();
   const [totalSupply, setTotalSupply] = useState<number>(0);
   const [owner, setOwner] = useState<string>("");
 
@@ -83,26 +84,6 @@ const TokenDetail: FC = () => {
       localStorage.getItem("launchpadList") || "[]"
     );
     setLaunchpadList(storedLaunchpadList);
-
-    // const storedNewTokenList = JSON.parse(
-    //   localStorage.getItem("newTokens") || "[]"
-    // );
-
-    // const foundToken = storedNewTokenList.find((storedToken: INewToken) => {
-    //   if (
-    //     storedToken.token_address &&
-    //     typeof storedToken.token_address === "string"
-    //   ) {
-    //     return storedToken.token_address === token.token_address;
-    //   }
-    //   return false;
-    // });
-
-    // if (!foundToken) {
-    //   setFoundToken(token);
-    // } else {
-    //   setFoundToken(foundToken);
-    // }
   }, []);
 
   useEffect(() => {
@@ -340,9 +321,6 @@ const TokenDetail: FC = () => {
                     {token.templateIndex == 0
                       ? token.tokenInfo.total_supply
                       : Number(totalSupply).toLocaleString()}
-                    {/* {foundToken?.total_supply === 0
-                      ? Number(totalSupply).toLocaleString()
-                      : token.total_supply.toLocaleString()} */}
                   </Text>
                 </Flex>
                 <Flex
@@ -364,9 +342,6 @@ const TokenDetail: FC = () => {
                     {token.templateIndex == 0
                       ? Number(token.tokenInfo.total_supply)
                       : "제한 없음"}
-                    {/* {foundToken?.total_supply === 0
-                      ? "제한 없음"
-                      : Number(foundToken?.total_supply).toLocaleString()} */}
                   </Text>
                 </Flex>
               </Flex>
@@ -509,27 +484,62 @@ const TokenDetail: FC = () => {
               </Flex>
               <Divider borderColor="gray.600" />
             </Flex>
-
-            <Flex
-              w="full"
-              bgColor="gray.800"
-              border="2px"
-              borderColor="teal"
-              justifyContent="space-between"
+            <Grid
+              templateColumns="repeat(2, 1fr)"
               borderRadius="md"
-              p={4}
+              h="full"
+              gap={4}
             >
-              <Flex alignItems="center" gap={2}>
-                <Icon as={TbCircleX} color="red" boxSize="32px" />
-                <Text fontSize="24px" fontWeight="bold" color="white">
-                  Mint
-                </Text>
-              </Flex>
-              <Text fontSize="24px" fontWeight="bold" color="white">
-                권한 있음
-              </Text>
-            </Flex>
-            <Flex
+              {Object.entries(token.permissions).map(([key, value]) => (
+                <GridItem
+                  key={key}
+                  border="2px"
+                  borderColor="teal"
+                  borderRadius="md"
+                  display="flex"
+                  justifyContent="center"
+                  alignItems="center"
+                  flexDir="column"
+                >
+                  <Flex alignItems="center" gap={2}>
+                    <Text fontSize="20px" fontWeight="bold" color="white">
+                      {key.replace(/^is/, "").replace(/([A-Z])/g, " $1")}
+                    </Text>
+                  </Flex>
+                  <Flex justifyContent="center" alignItems="center" gap={2}>
+                    <Icon
+                      as={value ? TbCircleCheck : TbCircleX}
+                      color={value ? "green.400" : "red.400"}
+                      boxSize="24px"
+                    />
+                    <Text fontSize="20px" fontWeight="bold" color="white">
+                      {value ? "권한 없음" : "권한 있음"}
+                    </Text>
+                  </Flex>
+                </GridItem>
+                // <Flex
+                //   key={key}
+                //   bgColor="gray.800"
+                //   border="2px"
+                //   borderColor="teal"
+                //   justifyContent="space-between"
+                //   borderRadius="md"
+                //   p={4}
+                // >
+                //   <Flex alignItems="center" gap={2}>
+                //     <Icon as={TbCircleX} color="red" boxSize="20px" />
+                //     <Text fontSize="20px" fontWeight="bold" color="white">
+                //       Mint
+                //     </Text>
+                //   </Flex>
+                //   <Text fontSize="20px" fontWeight="bold" color="white">
+                //     {value ? "권한 있음" : "권한 없음"}
+                //   </Text>
+                // </Flex>
+              ))}
+            </Grid>
+
+            {/* <Flex
               w="full"
               bgColor="gray.800"
               border="2px"
@@ -566,7 +576,7 @@ const TokenDetail: FC = () => {
               <Text fontSize="24px" fontWeight="bold" color="white">
                 권한 없음
               </Text>
-            </Flex>
+            </Flex> */}
           </Flex>
         </Flex>
       </Flex>
