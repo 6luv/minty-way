@@ -1,4 +1,4 @@
-import { ethers } from "ethers";
+import { ethers, JsonRpcSigner } from "ethers";
 import memeData from "../../artifacts/contracts/permissions/memePlan.sol/MintyWay_MintMeme.json";
 import basicData from "../../artifacts/contracts/permissions/basicPlan.sol/MintyWay_MintBasic.json";
 import proData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
@@ -15,6 +15,7 @@ function getData(templateIndex: number) {
 }
 
 export async function getCreateTokenContract(
+  signer: JsonRpcSigner | null,
   newToken: ICreateToken,
   templateIndex: number
 ): Promise<{ newTokenAddress: string; permissions: IPermissions }> {
@@ -31,9 +32,6 @@ export async function getCreateTokenContract(
       },
     };
   }
-
-  const provider = new ethers.BrowserProvider(window.ethereum);
-  const signer = await provider.getSigner();
 
   const data = getData(templateIndex);
   const dataAbi = data.abi;

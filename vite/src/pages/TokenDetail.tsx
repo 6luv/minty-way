@@ -91,9 +91,10 @@ const TokenDetail: FC = () => {
 
     const fetchTotalSupply = async () => {
       try {
+        console.log("totalSupply 1 : ", token.tokenInfo.total_supply);
         if (token.tokenInfo.total_supply == 0) {
           setTotalSupply(
-            Number(await getTotalSupply(token.tokenInfo.token_address))
+            Number(await getTotalSupply(token.tokenInfo.token_address, signer))
           );
         }
       } catch (error) {
@@ -103,7 +104,7 @@ const TokenDetail: FC = () => {
 
     const fetchOwner = async () => {
       try {
-        setOwner(await getOwner(token.tokenInfo.token_address));
+        setOwner(await getOwner(token.tokenInfo.token_address, signer));
       } catch (error) {
         console.error(error);
       }
@@ -113,9 +114,11 @@ const TokenDetail: FC = () => {
     fetchOwner();
   }, []);
 
+  useEffect(() => console.log("totalSupply 2 : ", totalSupply), [totalSupply]);
+
   useEffect(() => {
     const foundLaunchpad = launchpadList.find(
-      (launchpad) => launchpad.tokenAddress === token.token_address
+      (launchpad) => launchpad.tokenAddress === token.tokenInfo.token_address
     );
 
     if (foundLaunchpad) {
@@ -319,9 +322,10 @@ const TokenDetail: FC = () => {
                     발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {token.templateIndex == 0
+                    {Number(token.tokenInfo.total_supply).toLocaleString()}
+                    {/* {token.templateIndex == 0
                       ? Number(token.tokenInfo.total_supply).toLocaleString()
-                      : Number(totalSupply).toLocaleString()}
+                      : Number(totalSupply).toLocaleString()} */}
                   </Text>
                 </Flex>
                 <Flex

@@ -1,15 +1,12 @@
-import { ethers } from "ethers";
+import { ethers, JsonRpcSigner } from "ethers";
 import erc20Data from "../../artifacts/@openzeppelin/contracts/token/ERC20/ERC20.sol/ERC20.json" assert { type: "json" };
 import ownableData from "../../artifacts/@openzeppelin/contracts/access/Ownable.sol/Ownable.json" assert { type: "json" };
 
-export async function getBalance(tokenAddress: string) {
-  if (!window.ethereum) {
-    console.error("Please install MetaMask");
-    return;
-  }
-
-  const provider = new ethers.BrowserProvider(window.ethereum);
-  const signer = await provider.getSigner();
+export async function getBalance(
+  tokenAddress: string,
+  signer: JsonRpcSigner | null
+) {
+  if (!signer) return;
 
   try {
     const contract = new ethers.Contract(tokenAddress, erc20Data.abi, signer);
@@ -22,14 +19,11 @@ export async function getBalance(tokenAddress: string) {
   }
 }
 
-export async function getTotalSupply(tokenAddress: string): Promise<string> {
-  if (!window.ethereum) {
-    console.error("Please install MetaMask");
-    return "";
-  }
-
-  const provider = new ethers.BrowserProvider(window.ethereum);
-  const signer = await provider.getSigner();
+export async function getTotalSupply(
+  tokenAddress: string,
+  signer: JsonRpcSigner | null
+): Promise<string> {
+  if (!signer) throw "";
 
   try {
     const contract = new ethers.Contract(tokenAddress, erc20Data.abi, signer);
@@ -42,14 +36,11 @@ export async function getTotalSupply(tokenAddress: string): Promise<string> {
   }
 }
 
-export async function getOwner(tokenAddress: string): Promise<string> {
-  if (!window.ethereum) {
-    console.error("Please install MetaMask");
-    return "";
-  }
-
-  const provider = new ethers.BrowserProvider(window.ethereum);
-  const signer = await provider.getSigner();
+export async function getOwner(
+  tokenAddress: string,
+  signer: JsonRpcSigner | null
+): Promise<string> {
+  if (!signer) throw "";
 
   try {
     const contract = new ethers.Contract(tokenAddress, ownableData.abi, signer);

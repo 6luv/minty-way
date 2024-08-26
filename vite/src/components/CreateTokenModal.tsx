@@ -18,14 +18,17 @@ import { OutletContext } from "./Layout";
 import useToastNotification from "../hooks/useToastNotification";
 import { getCreateTokenContract } from "../scripts/createTokenContract";
 import { getBalance } from "../scripts/erc20Contract";
+import { JsonRpcSigner } from "ethers";
 
 interface CreateTokenModalProps {
+  signer: JsonRpcSigner | null;
   isOpen: boolean;
   onClose: () => void;
   templateIndex: number;
 }
 
 const CreateTokenModal: FC<CreateTokenModalProps> = ({
+  signer,
   isOpen,
   onClose,
   templateIndex,
@@ -34,8 +37,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [symbol, setSymbol] = useState<string>("");
   const [initialSupply, setInitialSupply] = useState<number>(0);
   const [totalSupply, setTotalSupply] = useState<number>(0);
-  const { signer, newTokenList, setNewTokenList } =
-    useOutletContext<OutletContext>();
+  const { newTokenList, setNewTokenList } = useOutletContext<OutletContext>();
   const [tokenOwner, setTokenOwner] = useState<string | undefined>(
     signer?.address
   );
@@ -55,6 +57,8 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   }, [signer]);
 
   const handleClose = () => {
+    setSelectedImage("");
+    setSelectedFileName("");
     setName("");
     setSymbol("");
     setInitialSupply(0);
@@ -144,12 +148,13 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
 
     try {
       const { newTokenAddress, permissions } = await getCreateTokenContract(
+        signer,
         newToken,
         templateIndex
       );
 
       if (newTokenAddress) {
-        const balance = await getBalance(newTokenAddress);
+        const balance = await getBalance(newTokenAddress, signer);
 
         handleTokenCreation(
           newToken,
@@ -162,6 +167,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
           "",
           "success"
         );
+        onClose();
       } else {
         showToast(
           `${templateData[templateIndex].template} 생성이 실패했습니다.`,
@@ -169,8 +175,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
           "error"
         );
       }
-
-      onClose();
     } catch (error) {
       console.error(error);
       showToast(

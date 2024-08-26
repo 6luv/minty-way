@@ -24,7 +24,7 @@ import { QuestionOutlineIcon } from "@chakra-ui/icons";
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  token: INewToken;
+  token: IToken;
   onLaunchpadCreated: (launchpad: ILaunchpad) => void;
   signer: JsonRpcSigner | null;
 }
@@ -275,9 +275,9 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     }
 
     const newLaunchpad: ILaunchpad = {
-      tokenAddress: token.token_address,
-      name: token.name,
-      symbol: token.symbol,
+      tokenAddress: token.tokenInfo.token_address,
+      name: token.tokenInfo.name,
+      symbol: token.tokenInfo.symbol,
       description,
       image: selectedImage,
       subscriptionStartTime,
@@ -289,7 +289,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       redemptionTime,
       projectInfo: {
         network: "Arbitrum",
-        totalSupply: token.total_supply,
+        totalSupply: token.tokenInfo.total_supply,
       },
       launchpadInfo: {
         pricePerToken,
@@ -303,10 +303,23 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
 
     try {
       const launchpadAddress = await deployLaunchpadContract(
+        signer,
         newLaunchpad,
         newLaunchpad.launchpadInfo.tokenPool
       );
       console.log(`Launchpad deployed at address: ${launchpadAddress}`);
+      const storedLaunchpadList = JSON.parse(
+        localStorage.getItem("launchpadList") || "[]"
+      );
+
+      const updatedLaunchpadList = [...storedLaunchpadList, newLaunchpad];
+      localStorage.setItem(
+        "launchpadList",
+        JSON.stringify(updatedLaunchpadList)
+      );
+      onLaunchpadCreated(newLaunchpad);
+      showToast("런치패드 생성이 완료되었습니다.", "", "success");
+      onClose();
     } catch (error) {
       console.error("Error deploying Launchpad:", error);
       showToast(
@@ -314,21 +327,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
         "다시 시도해 주세요.",
         "error"
       );
+    } finally {
+      setLoading(false);
     }
-
-    const storedLaunchpadList = JSON.parse(
-      localStorage.getItem("launchpadList") || "[]"
-    );
-    const updatedLaunchpadList = [...storedLaunchpadList, newLaunchpad];
-    localStorage.setItem("launchpadList", JSON.stringify(updatedLaunchpadList));
-    onLaunchpadCreated(newLaunchpad);
-    setLoading(false);
-    showToast("런치패드 생성이 완료되었습니다.", "", "success");
-    onClose();
   };
 
   const handleClose = () => {
     setSelectedImage(null);
+    setSelectedFileName("");
     setDescription("");
     setTokenPool(0);
     setWinningTickets(0);
@@ -366,7 +372,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 이름"
-                value={token.name}
+                value={token.tokenInfo.name}
                 isDisabled={true}
                 h="50px"
                 _focus={{
@@ -392,7 +398,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 심볼"
-                value={token.symbol}
+                value={token.tokenInfo.symbol}
                 isDisabled={true}
                 h="50px"
                 _focus={{
@@ -507,7 +513,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="20px"
                 fontWeight="bold"
                 placeholder="총 발행량"
-                value={Number(token.total_supply).toLocaleString()}
+                value={Number(token.tokenInfo.total_supply).toLocaleString()}
                 isDisabled={true}
                 h="50px"
                 _focus={{
