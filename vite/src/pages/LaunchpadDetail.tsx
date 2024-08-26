@@ -55,7 +55,8 @@ const LaunchpadDetail: FC = () => {
   const { tokenAddress, launchpad } = location.state;
 
   const { showToast } = useToastNotification();
-  const { signer, step, point, setPoint } = useOutletContext<OutletContext>();
+  const { signer, step, setStep, point, setPoint } =
+    useOutletContext<OutletContext>();
   const [subscriberCount, setSubscriberCount] = useState<number>(0);
   const [isSubscriber, setIsSubscriber] = useState<boolean>();
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
@@ -72,6 +73,13 @@ const LaunchpadDetail: FC = () => {
   const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null);
   const [claimLoading, setClaimLoading] = useState<boolean>(false);
   const [refundLoading, setRefundLoading] = useState<boolean>(false);
+
+  const [github, setGithub] = useState<string>("");
+  const [x, setX] = useState<string>("");
+  const [telegram, setTelegram] = useState<string>("");
+  const [discord, setDiscord] = useState<string>("");
+  const [whitepaper, setWhitepaper] = useState<string>("");
+  const [website, setWebsite] = useState<string>("");
 
   useEffect(() => {
     if (!tokenAddress || !signer) return;
@@ -95,20 +103,35 @@ const LaunchpadDetail: FC = () => {
     fetchLotteryResult();
   }, [signer]);
 
+  useEffect(() => {
+    const token = tokenAddress;
+    const savedLinks = JSON.parse(
+      localStorage.getItem(`socialLinks_${token}`) || "{}"
+    );
+    if (savedLinks) {
+      setGithub(savedLinks.github || "");
+      setX(savedLinks.x || "");
+      setTelegram(savedLinks.telegram || "");
+      setDiscord(savedLinks.discord || "");
+      setWhitepaper(savedLinks.whitepaper || "");
+      setWebsite(savedLinks.website || "");
+    }
+  }, [tokenAddress]);
+
   const onClickSubscription = async () => {
     if (!tokenAddress || !signer || !launchpad) return;
     setSubscriptionLoading(true);
 
-    if (point < 100) {
+    if (point < 1000) {
       // 미정
-      showToast("포인트가 부족합니다.", "", "error");
+      showToast("포인트 부족", "1,000 포인트로 구독할 수 있습니다.", "error");
       setSubscriptionLoading(false);
     } else {
       try {
         await subscription(signer.address, tokenAddress, point);
         setSubscriberCount(await getSubscriberCount(tokenAddress));
         setIsSubscriber(await isSubscribe(tokenAddress, signer.address));
-        setPoint(point - 100);
+        setPoint(point - 1000);
         showToast("구독이 완료되었습니다.", "", "success");
       } catch (error) {
         console.error(error);
@@ -161,7 +184,7 @@ const LaunchpadDetail: FC = () => {
     };
 
     fetchTotalTicketAmount();
-  }, [totalTicketAmount]);
+  }, [totalTicketAmount, signer, tokenAddress]);
 
   const onClickMax = () => {
     setTicketAmount(30); // 미정
@@ -207,6 +230,11 @@ const LaunchpadDetail: FC = () => {
     }
   }, [now]);
 
+  useEffect(() => {
+    console.log("launchpad : ", step);
+    setStep(step);
+  }, [step]);
+
   const handleLotteryResult = async () => {
     if (!tokenAddress || !signer) return;
 
@@ -223,13 +251,15 @@ const LaunchpadDetail: FC = () => {
 
     try {
       setClaimLoading(true);
-      await claim(tokenAddress, signer.address);
+      await claim(tokenAddress);
       showToast("토큰 전송이 완료되었습니다.", "", "success");
+      setIsWinner(false);
     } catch (error) {
       console.error(error);
       showToast("토큰 전송이 실패했습니다.", "", "error");
     } finally {
       setClaimLoading(false);
+      setIsWinner(await getIsWinner(tokenAddress, signer.address));
     }
   };
 
@@ -244,11 +274,13 @@ const LaunchpadDetail: FC = () => {
         launchpad.launchpadInfo.pricePerTicket
       );
       showToast("ETH 환불이 완료되었습니다.", "", "success");
+      setIsNonWinner(false);
     } catch (error) {
       console.error(error);
       showToast("ETH 환불이 실패했습니다.", "", "error");
     } finally {
       setRefundLoading(false);
+      setIsNonWinner(await getIsNonWinner(tokenAddress, signer.address));
     }
   };
 
@@ -375,15 +407,16 @@ const LaunchpadDetail: FC = () => {
                 {launchpad.name}
               </Text>
               <Flex gap={2}>
-                <ExternalGithubButton href="https://github.com" size="sm" />
-                <ExternalXButton href="https://x.com/" size="sm" />
-                <ExternalTelegramButton
-                  href="https://web.telegram.org/"
-                  size="sm"
-                />
-                <ExternalDiscordButton href="https://discord.com/" size="sm" />
-                <ExternalWhitepaperButton href="https://google.com" size="sm" />
-                <ExternalWebsiterButton href="https://google.com/" size="sm" />
+                {github && <ExternalGithubButton href={github} size="sm" />}
+                {x && <ExternalXButton href={x} size="sm" />}
+                {telegram && (
+                  <ExternalTelegramButton href={telegram} size="sm" />
+                )}
+                {discord && <ExternalDiscordButton href={discord} size="sm" />}
+                {whitepaper && (
+                  <ExternalWhitepaperButton href={whitepaper} size="sm" />
+                )}
+                {website && <ExternalWebsiterButton href={website} size="sm" />}
               </Flex>
             </Flex>
             <Text w="full" fontWeight="bold" fontSize="20px">

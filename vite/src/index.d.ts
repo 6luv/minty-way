@@ -3,9 +3,17 @@ interface Window {
 }
 
 interface INewToken {
-  image: string;
   name: string;
   symbol: string;
+  image: string | ArrayBuffer | null | undefined;
+  initialSupply: number;
+  totalSupply: number;
+  tokenOwner: string | undefined;
+}
+
+interface IToken {
+  tokenAddress: string;
+  token: INewToken;
 }
 
 interface IPermissions {
@@ -14,13 +22,13 @@ interface IPermissions {
   owner: boolean;
 }
 
-interface IToken {
-  tokenName: string;
-  contractAddress: string;
-  permissions: IPermissions;
-  imageUrl: string;
-  link: string;
-}
+// interface IToken {
+//   tokenName: string;
+//   contractAddress: string;
+//   permissions: IPermissions;
+//   imageUrl: string;
+//   link: string;
+// }
 
 interface ITemplate {
   image: string;
@@ -97,4 +105,14 @@ interface ILotteryWinner {
 interface ILotteryNonWinner {
   buyer: string;
   nonWins: number;
+}
+
+interface ITokenHolder {
+  balance: number;
+  balance_formatted: number;
+  is_contract: boolean;
+  owner_address: string;
+  owner_address_label: null;
+  usd_value: null;
+  percentage_relative_to_total_supply: number;
 }

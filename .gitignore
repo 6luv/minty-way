@@ -1,6 +1,8 @@
 .env
 .artifacts
 .cache
+.deps
+.states
 
 # Logs
 logs

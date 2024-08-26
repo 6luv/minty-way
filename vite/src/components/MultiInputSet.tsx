@@ -10,14 +10,25 @@ interface MultiInputSetProps {
   setIsWriting: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const MultiInputSet: FC<MultiInputSetProps> = ({ setInputValue, setIsWriting}) => {
-  const [walletAddr, setWalletAddr] = useState<string[]>([""]); 
-  const [amount, setAmount] = useState<string[]>([""]); 
+const MultiInputSet: FC<MultiInputSetProps> = ({
+  setInputValue,
+  setIsWriting,
+}) => {
+  const [walletAddr, setWalletAddr] = useState<string[]>([""]);
+  const [amount, setAmount] = useState<string[]>([""]);
   const [newAddr, setNewAddr] = useState<string[]>([""]);
 
   const addInputSet = () => {
-    setInputValue((prev) => prev + `${walletAddr[walletAddr.length - 1]}, ${amount[amount.length - 1]}\n`);
-    setNewAddr((prev) => [...prev.slice(0, -1), `${walletAddr[walletAddr.length - 1]}, ${amount[amount.length - 1]}`, ""]);
+    setInputValue(
+      (prev) =>
+        prev +
+        `${walletAddr[walletAddr.length - 1]}, ${amount[amount.length - 1]}\n`
+    );
+    setNewAddr((prev) => [
+      ...prev.slice(0, -1),
+      `${walletAddr[walletAddr.length - 1]}, ${amount[amount.length - 1]}`,
+      "",
+    ]);
     setWalletAddr([...walletAddr, ""]); // 새로운 빈 입력을 받을 준비
     setAmount([...amount, ""]); // 새로운 빈 입력을 받을 준비
     setIsWriting(false);
@@ -27,7 +38,7 @@ const MultiInputSet: FC<MultiInputSetProps> = ({ setInputValue, setIsWriting}) =
     setNewAddr((prev) => prev.filter((_, i) => i !== index)); // 해당 인덱스를 제외하고 필터링
     setWalletAddr((prev) => prev.filter((_, i) => i !== index)); // walletAddr 배열에서 해당 인덱스 제거
     setAmount((prev) => prev.filter((_, i) => i !== index)); // amount 배열에서 해당 인덱스 제거
-    
+
     setInputValue((prev) => {
       const lines = prev.split("\n");
       lines.splice(index, 1); // inputValue에서 해당 라인을 제거
@@ -65,43 +76,52 @@ const MultiInputSet: FC<MultiInputSetProps> = ({ setInputValue, setIsWriting}) =
         <Flex gap={4} mt={4} key={i}>
           {newAddr.length - 1 === i ? (
             <>
-            <Input
-            w="80%"
-            placeholder="지갑주소"
-            onChange={(e) => inputChangeWallet(e, i)}
-            value={walletAddr[i]}
-            />
-            <Input
+              <Input
+                w="80%"
+                placeholder="지갑주소"
+                onChange={(e) => inputChangeWallet(e, i)}
+                value={walletAddr[i]}
+                _focus={{
+                  outline: "none",
+                  boxShadow: "none",
+                  borderColor: "teal",
+                }}
+              />
+              <Input
                 w="15%"
                 placeholder="수량"
                 onChange={(e) => inputChangeAmount(e, i)}
                 value={amount[i]}
-            />
-            <Button w={4} onClick={addInputSet}>
-              +
-            </Button>
+                _focus={{
+                  outline: "none",
+                  boxShadow: "none",
+                  borderColor: "teal",
+                }}
+              />
+              <Button w={4} onClick={addInputSet}>
+                +
+              </Button>
             </>
-            
           ) : (
             <>
-            <Input
-            w="80%"
-            placeholder="지갑주소"
-            onChange={(e) => inputChangeWallet(e, i)}
-            value={walletAddr[i]}
-            disabled={true}
-            />
-            <Input
+              <Input
+                w="80%"
+                placeholder="지갑주소"
+                onChange={(e) => inputChangeWallet(e, i)}
+                value={walletAddr[i]}
+                disabled={true}
+              />
+              <Input
                 w="15%"
                 placeholder="수량"
                 onChange={(e) => inputChangeAmount(e, i)}
                 value={amount[i]}
                 disabled={true}
-            />
-            <Button w={4} onClick={() => subInputSet(i)}>
-            -
-            </Button></>
-           
+              />
+              <Button w={4} onClick={() => subInputSet(i)}>
+                -
+              </Button>
+            </>
           )}
         </Flex>
       ))}

@@ -113,22 +113,27 @@ export const useLaunchpadTimer = (launchpad: Launchpad) => {
   useEffect(() => {
     switch (currentPhase) {
       case "preSubscription":
+        console.log("presubscription : ");
         setStep(0);
         break;
       case "preTicket":
+        console.log("preticket : ");
         setStep(1);
         break;
       case "preLottery":
+        console.log("prelottery : ");
         setStep(2);
         break;
       case "redemption":
+        console.log("redemption : ");
         setStep(3);
         break;
       case "end":
+        console.log("end : ");
         setStep(4);
         break;
     }
-  }, [currentPhase, setStep]);
+  }, [currentPhase, timeLeft]);
 
   return { setStep, timeLeft, getPhaseText };
 };

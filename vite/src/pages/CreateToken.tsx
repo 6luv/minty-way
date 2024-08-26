@@ -7,7 +7,6 @@ import {
   GridItem,
   Text,
   useDisclosure,
-  VStack,
 } from "@chakra-ui/react";
 import { FC, useState } from "react";
 import CreateTokenModal from "../components/CreateTokenModal";
@@ -88,12 +87,7 @@ const CreateToken: FC = () => {
             </GridItem>
             <GridItem colSpan={2} ml={4}>
               <Text fontSize="lg" fontWeight="bold" color="gray.400">
-                토큰 속성
-              </Text>
-            </GridItem>
-            <GridItem colSpan={7} ml={6}>
-              <Text fontSize="lg" fontWeight="bold" color="gray.400">
-                속성 설명
+                토큰 설명
               </Text>
             </GridItem>
           </Grid>
@@ -115,73 +109,56 @@ const CreateToken: FC = () => {
                 onClick={() => handleBoxClick(i)}
                 transition="background-color 0.3s ease"
               >
-                <Grid templateColumns="repeat(12, 1fr)" h="full" gap={6}>
-                  <GridItem colSpan={2}>
-                    <VStack h="full" justifyContent="center">
-                      <Text fontSize="2xl" fontWeight="bold" color="white">
-                        {v.template}
-                      </Text>
-                      <Text fontSize="lg" fontWeight="bold">
-                        {v.price}
-                      </Text>
-                    </VStack>
-                  </GridItem>
-                  <GridItem colSpan={2}>
-                    <Box
-                      h="full"
-                      bgColor="boxColor"
-                      borderRadius="md"
-                      border="2px solid"
-                      borderColor="teal"
+                <Flex h="full">
+                  <Flex
+                    w="20%"
+                    justifyContent="center"
+                    alignItems="center"
+                    flexDir="column"
+                  >
+                    <Text fontSize="24px" fontWeight="bold">
+                      {v.template}
+                    </Text>
+                    <Text fontSize="20px" fontWeight="bold">
+                      {v.price}
+                    </Text>
+                  </Flex>
+                  <Flex flexDir="column" w="full">
+                    <Flex
+                      h="40%"
+                      justifyContent="space-between"
+                      alignItems="center"
                     >
-                      <Flex
-                        flexDir="column"
-                        alignItems="center"
-                        justifyContent="center"
-                        h="full"
-                      >
-                        {v.properties.map((property, index) => (
-                          <Text
-                            key={index}
-                            fontSize="20px"
-                            color="white"
-                            textAlign="center"
-                          >
-                            {property.key}
-                          </Text>
-                        ))}
-                      </Flex>
-                    </Box>
-                  </GridItem>
-                  <GridItem colSpan={8}>
-                    <Box
+                      {v.properties.map((v, i) => (
+                        <Text
+                          key={i}
+                          fontWeight="bold"
+                          fontSize="20px"
+                          borderBottom="2px"
+                          borderColor="teal"
+                          _focus={{ borderColor: "white" }}
+                          p={2}
+                        >
+                          {v.key}
+                        </Text>
+                      ))}
+                    </Flex>
+                    <Flex
                       h="full"
-                      bgColor="boxColor"
-                      borderRadius="md"
-                      border="2px solid"
+                      border="2px"
                       borderColor="teal"
+                      mt={4}
+                      p={2}
+                      rounded="md"
+                      justifyContent="center"
+                      alignItems="center"
                     >
-                      <Flex
-                        flexDir="column"
-                        ml={8}
-                        justifyContent="center"
-                        h="full"
-                      >
-                        {v.properties.map((property, index) => (
-                          <Flex key={index} alignItems="center">
-                            <Text
-                              fontSize="20px"
-                              color="white"
-                              textAlign="center"
-                            >
-                              {property.description}
-                            </Text>
-                          </Flex>
-                        ))}
-                      </Flex>
-                    </Box>
-                  </GridItem>
-                </Grid>
+                      <Text fontWeight="bold" fontSize="20px">
+                        어떤 사람들이 사용하는지에 대한 설명
+                      </Text>
+                    </Flex>
+                  </Flex>
+                </Flex>
               </Box>
             ))}
           </Flex>

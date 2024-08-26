@@ -96,22 +96,21 @@ contract Launchpad {
         return nonWinners[_sender] > 0;
     }
 
-    function claim(address _sender) public {
+    function launchpadClaimToken(address _sender, uint _claimAmount) public {
         require(winners[_sender] > 0, unicode"당첨되지 않았습니다.");
         require(ticketAmount[_sender] > 0, unicode"구매한 티켓이 없습니다.");
-        bool success = token.transferFrom(owner, _sender, winners[_sender]);
-        // bool success = token.transfer(_sender, winners[_sender]); 
+        bool success = token.transfer(_sender, _claimAmount);
         require(success, unicode"토큰 전송이 실패했습니다.");
-        winners[_sender] = 0;
         ticketAmount[_sender] -= winners[_sender];
+        winners[_sender] = 0;
     }
 
-    function refundETH(address _sender, uint _refundAmount) public {
+    function launchpadRefundETH(address _sender, uint _refundAmount) public {
         require(nonWinners[_sender] > 0, unicode"환불받을 수 없습니다.");
         require(ticketAmount[_sender] > 0, unicode"구매한 티켓이 없습니다.");
         payable(_sender).transfer(_refundAmount);
+        ticketAmount[_sender] -= nonWinners[_sender];
         nonWinners[_sender] = 0;
-        ticketAmount[_sender]-= nonWinners[_sender];
     }
 
     function withdraw() public {

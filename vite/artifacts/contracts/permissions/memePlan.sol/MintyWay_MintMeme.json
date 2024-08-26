@@ -1,6 +1,6 @@
 {
   "_format": "hh-sol-artifact-1",
-  "contractName": "MintyWay_MintPro",
+  "contractName": "MintyWay_MintMeme",
   "sourceName": "contracts/permissions/memePlan.sol",
   "abi": [
     {
