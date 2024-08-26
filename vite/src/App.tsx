@@ -18,7 +18,7 @@ const App: FC = () => {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/createToken" element={<CreateToken />} />
-          <Route path="/TokenManagement" element={<TokenManagement />} />
+          <Route path="/tokenManagement" element={<TokenManagement />} />
           <Route path="/permissions" element={<Permissions />} />
           <Route path="/multi" element={<Multi />} />
           <Route path="/my-page" element={<MyPage />} />

@@ -11,20 +11,22 @@ import {
   ModalOverlay,
   Text,
   Textarea,
+  Tooltip,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
-import { OutletContext } from "./Layout";
-import { useOutletContext } from "react-router-dom";
 import useToastNotification from "../hooks/useToastNotification";
 import { deployLaunchpadContract } from "../scripts/launchpadContract";
+import { JsonRpcSigner } from "ethers";
+import { QuestionOutlineIcon } from "@chakra-ui/icons";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
   token: IMyToken;
   onLaunchpadCreated: (launchpad: ILaunchpad) => void;
+  signer: JsonRpcSigner | null;
 }
 
 const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
@@ -32,8 +34,8 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   onClose,
   token,
   onLaunchpadCreated,
+  signer,
 }) => {
-  const { launchpadList } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -83,7 +85,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
 
   const [selectedImage, setSelectedImage] = useState<
     string | ArrayBuffer | null | undefined
-  >();
+  >(null);
   const [selectedFileName, setSelectedFileName] = useState<string>("");
 
   const handleSubscriptionStartTimeClick = () => {
@@ -257,13 +259,13 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   };
 
   const onClickCreateLaunchpad = async () => {
+    if (!signer) return;
+
     setLoading(true);
     if (
       !description ||
       !selectedImage ||
-      pricePerToken <= 0 ||
       tokenPool <= 0 ||
-      pricePerTicket <= 0 ||
       winningTickets <= 0 ||
       totalRaisedAmount <= 0
     ) {
@@ -300,7 +302,10 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     };
 
     try {
-      const launchpadAddress = await deployLaunchpadContract(newLaunchpad);
+      const launchpadAddress = await deployLaunchpadContract(
+        newLaunchpad,
+        newLaunchpad.launchpadInfo.tokenPool
+      );
       console.log(`Launchpad deployed at address: ${launchpadAddress}`);
     } catch (error) {
       console.error("Error deploying Launchpad:", error);
@@ -322,8 +327,17 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     onClose();
   };
 
+  const handleClose = () => {
+    setSelectedImage(null);
+    setDescription("");
+    setTokenPool(0);
+    setWinningTickets(0);
+    setTotalRaisedAmount(0);
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="6xl" isCentered>
+    <Modal isOpen={isOpen} onClose={handleClose} size="6xl" isCentered>
       <ModalOverlay />
       <ModalContent
         bgColor="boxColor"
@@ -510,15 +524,34 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 justifyContent="start"
                 alignItems="center"
                 borderRadius="md"
+                gap={2}
               >
                 <Text fontWeight="bold" fontSize="20px">
                   토큰 당 가격
                 </Text>
+                <Tooltip
+                  label="목표 모금액 / 토큰 풀"
+                  fontSize="lg"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 당 가격"
+                value={
+                  totalRaisedAmount !== 0 && tokenPool !== 0
+                    ? totalRaisedAmount / tokenPool
+                    : ""
+                }
+                isDisabled={true}
                 onChange={(e) => setPricePerToken(Number(e.target.value))}
                 h="50px"
                 _focus={{
@@ -531,10 +564,22 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
           </Flex>
           <Flex justifyContent="center" gap={2}>
             <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex h="40px" justifyContent="start" alignItems="center">
+              <Flex h="40px" justifyContent="start" alignItems="center" gap={2}>
                 <Text fontWeight="bold" fontSize="20px">
                   토큰 풀
                 </Text>
+                <Tooltip
+                  label="나눠줄 토큰의 양"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
@@ -556,10 +601,23 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 justifyContent="start"
                 alignItems="center"
                 borderRadius="md"
+                gap={2}
               >
                 <Text fontWeight="bold" fontSize="20px">
                   티켓 당 가격
                 </Text>
+                <Tooltip
+                  label="목표 모금액 / 당첨 티켓 수"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
@@ -567,6 +625,12 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 placeholder="티켓 당 가격"
                 onChange={(e) => setPricePerTicket(Number(e.target.value))}
                 h="50px"
+                isDisabled={true}
+                value={
+                  totalRaisedAmount !== 0 && winningTickets !== 0
+                    ? totalRaisedAmount / winningTickets
+                    : ""
+                }
                 _focus={{
                   bgColor: "gray.700",
                   borderColor: "teal",
@@ -581,10 +645,23 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 justifyContent="start"
                 alignItems="center"
                 borderRadius="md"
+                gap={2}
               >
                 <Text fontWeight="bold" fontSize="20px">
                   당첨 티켓
                 </Text>
+                <Tooltip
+                  label="당첨될 티켓의 수"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
@@ -602,15 +679,27 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
           </Flex>
           <Flex justifyContent="center" gap={2}>
             <Flex flexDir="column" color="white" p={4} w="41%">
-              <Flex h="40px" justifyContent="start" alignItems="center">
+              <Flex h="40px" justifyContent="start" alignItems="center" gap={2}>
                 <Text fontWeight="bold" fontSize="20px">
-                  총 모금액
+                  목표 모금액
                 </Text>
+                <Tooltip
+                  label="모금할 금액"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
               </Flex>
               <Input
                 fontSize="24px"
                 fontWeight="bold"
-                placeholder="총 모금액"
+                placeholder="목표 모금액"
                 onChange={(e) => setTotalRaisedAmount(Number(e.target.value))}
                 h="50px"
                 _focus={{

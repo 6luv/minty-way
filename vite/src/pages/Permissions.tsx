@@ -33,7 +33,7 @@ import useToastNotification from "../hooks/useToastNotification";
 import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
-import erc20PermissionsControlData from "../../artifacts/contracts/Permissions/Permissions.sol/MintyWay_MintPro.json";
+import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 
 // Permissions 타입 정의
 type Permissions = {
@@ -45,7 +45,7 @@ type Permissions = {
   owner?: boolean;
 };
 
-const c_addr = "0x64871D2A24ABFC920E9463fd531245697f4daE01"; // 현재는 하드코딩이지만 사용자의 목록을 읽어올 때 바뀌어야 함
+const c_addr = "0x64871D2A24ABFC920E9463fd531245697f4daE01"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
@@ -344,50 +344,54 @@ const Permissions: React.FC = () => {
                     </Flex>
                   </Td>
                   <Td textAlign="left">
-                    {["발행권한", "소각권한", "동결권한", "블랙리스트권한", "복구권한"].map(
-                      (roleType) => (
-                        <Menu key={roleType}>
-                          <MenuButton
-                            as={Button}
-                            size="sm"
-                            colorScheme="teal"
-                            variant="solid"
-                            rightIcon={<TbCaretDownFilled />}
-                            mr={2}
-                            isDisabled={
-                              !isPermissionGranted(data.permissions, roleType)
-                            }
+                    {[
+                      "발행권한",
+                      "소각권한",
+                      "동결권한",
+                      "블랙리스트권한",
+                      "복구권한",
+                    ].map((roleType) => (
+                      <Menu key={roleType}>
+                        <MenuButton
+                          as={Button}
+                          size="sm"
+                          colorScheme="teal"
+                          variant="solid"
+                          rightIcon={<TbCaretDownFilled />}
+                          mr={2}
+                          isDisabled={
+                            !isPermissionGranted(data.permissions, roleType)
+                          }
+                          _hover={{ bg: "teal.600" }}
+                        >
+                          {roleType}
+                        </MenuButton>
+                        <MenuList bgColor={"gray.700"} color="white">
+                          <MenuItem
+                            bgColor={"gray.700"}
                             _hover={{ bg: "teal.600" }}
+                            onClick={() => {
+                              setSelectedTokenName(data.tokenName);
+                              setSelectedRoleType(roleType);
+                              onOpen();
+                            }}
                           >
-                            {roleType}
-                          </MenuButton>
-                          <MenuList bgColor={"gray.700"} color="white">
-                            <MenuItem
-                              bgColor={"gray.700"}
-                              _hover={{ bg: "teal.600" }}
-                              onClick={() => {
-                                setSelectedTokenName(data.tokenName);
-                                setSelectedRoleType(roleType);
-                                onOpen();
-                              }}
-                            >
-                              {roleType} 권한 관리하기
-                            </MenuItem>
-                            <MenuItem
-                              bgColor={"gray.700"}
-                              _hover={{ bg: "teal.600" }}
-                              onClick={() => {
-                                setSelectedTokenName(data.tokenName);
-                                setSelectedRoleType(roleType);
-                                onRevokeModalOpen();
-                              }}
-                            >
-                              권한 및 기능 없애기
-                            </MenuItem>
-                          </MenuList>
-                        </Menu>
-                      )
-                    )}
+                            {roleType} 권한 관리하기
+                          </MenuItem>
+                          <MenuItem
+                            bgColor={"gray.700"}
+                            _hover={{ bg: "teal.600" }}
+                            onClick={() => {
+                              setSelectedTokenName(data.tokenName);
+                              setSelectedRoleType(roleType);
+                              onRevokeModalOpen();
+                            }}
+                          >
+                            권한 및 기능 없애기
+                          </MenuItem>
+                        </MenuList>
+                      </Menu>
+                    ))}
                   </Td>
                 </Tr>
               ))}

@@ -33,7 +33,7 @@ import useToastNotification from "../hooks/useToastNotification";
 import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
-import erc20PermissionsControlData from "../../artifacts/contracts/Permissions/Permissions.sol/MintyWay_MintPro.json";
+import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 
 const c_addr = "0x54CB808BCE4F7580f00a6b4Fb97102D74eBfe35d"; // 컨트랙트 주소
 
@@ -240,11 +240,12 @@ const TokenManagement: React.FC = () => {
                         _hover={{ bg: "teal.600" }}
                       >
                         토큰 관리
-                      </MenuButton><MenuList bgColor={"gray.700"} color="white">
+                      </MenuButton>
+                      <MenuList bgColor={"gray.700"} color="white">
                         {/* 토큰 관리 메뉴 */}
                         {[
                           ["Mint", "Burn"], // 첫 번째 그룹: Mint와 Burn
-                          ["Recover"],       // 두 번째 그룹: Recover
+                          ["Recover"], // 두 번째 그룹: Recover
                         ].map((group, groupIndex) => (
                           <React.Fragment key={groupIndex}>
                             {group.map((actionType) => (
@@ -253,18 +254,21 @@ const TokenManagement: React.FC = () => {
                                 bgColor={"gray.700"}
                                 _hover={{ bg: "teal.600" }}
                                 onClick={() =>
-                                  handleOpenActionModal(data.tokenName, actionType)
+                                  handleOpenActionModal(
+                                    data.tokenName,
+                                    actionType
+                                  )
                                 }
                               >
                                 {actionType}
                                 {/* 실행 */}
                               </MenuItem>
                             ))}
-                            {groupIndex < 1 && <Divider />} {/* 첫 번째 그룹 뒤에 구분선 추가 */}
+                            {groupIndex < 1 && <Divider />}{" "}
+                            {/* 첫 번째 그룹 뒤에 구분선 추가 */}
                           </React.Fragment>
                         ))}
                       </MenuList>
-
                     </Menu>
 
                     {/* 사용자 관리 그룹 */}
