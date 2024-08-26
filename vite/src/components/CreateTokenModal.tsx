@@ -17,6 +17,7 @@ import { useOutletContext } from "react-router-dom";
 import { OutletContext } from "./Layout";
 import useToastNotification from "../hooks/useToastNotification";
 import { getCreateTokenContract } from "../scripts/createTokenContract";
+import { getBalance } from "../scripts/erc20Contract";
 
 interface CreateTokenModalProps {
   isOpen: boolean;
@@ -33,13 +34,12 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [symbol, setSymbol] = useState<string>("");
   const [initialSupply, setInitialSupply] = useState<number>(0);
   const [totalSupply, setTotalSupply] = useState<number>(0);
-  const { signer } = useOutletContext<OutletContext>();
+  const { signer, newTokenList, setNewTokenList } =
+    useOutletContext<OutletContext>();
   const [tokenOwner, setTokenOwner] = useState<string | undefined>(
     signer?.address
   );
-  const [selectedImage, setSelectedImage] = useState<
-    string | ArrayBuffer | null | undefined
-  >(null);
+  const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedFileName, setSelectedFileName] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const { showToast } = useToastNotification();
@@ -67,7 +67,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       const reader = new FileReader();
       reader.onloadend = () => {
         const imageUrl = reader.result;
-        setSelectedImage(imageUrl);
+        setSelectedImage(imageUrl!.toString());
         setSelectedFileName(file.name);
       };
       reader.readAsDataURL(file);
@@ -77,11 +77,24 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const handleTokenCreation = (
     newToken: INewToken,
     newTokenAddress: string,
-    templateIndex: number
+    balance: number
   ) => {
-    const token: IToken = {
-      tokenAddress: newTokenAddress,
-      token: newToken,
+    const token: IMyToken = {
+      balance,
+      decimals: 18,
+      logo: newToken.image as string,
+      name: newToken.name,
+      percentage_relative_to_total_supply:
+        (balance / newToken.totalSupply) * 100,
+      possible_spam: false,
+      symbol: newToken.symbol,
+      thumbnail: newToken.image as string,
+      token_address: newTokenAddress,
+      total_supply: newToken.totalSupply,
+      total_supply_formatted: (
+        Number(newToken.totalSupply) / Math.pow(10, 18)
+      ).toFixed(18),
+      verified_contract: false,
     };
 
     const storedNewTokenList = JSON.parse(
@@ -90,6 +103,8 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
 
     const updateNewTokenList = [...storedNewTokenList, token];
     localStorage.setItem("newTokens", JSON.stringify(updateNewTokenList));
+
+    setNewTokenList([...newTokenList, token]);
   };
 
   const onClickCreateToken = async () => {
@@ -125,7 +140,13 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       );
 
       if (newTokenAddress) {
-        handleTokenCreation(newToken, newTokenAddress!, templateIndex);
+        const balance = await getBalance(newTokenAddress);
+
+        handleTokenCreation(
+          newToken,
+          newTokenAddress.toLocaleLowerCase()!,
+          Number(balance)
+        );
         showToast(
           `${templateData[templateIndex].template} 생성이 완료되었습니다.`,
           "",

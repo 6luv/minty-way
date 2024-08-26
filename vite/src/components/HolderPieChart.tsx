@@ -43,7 +43,6 @@ const HolderPieChart: React.FC<HolderPieChartProps> = ({ holders }) => {
         }))
         .slice(0, 10);
 
-      console.log("mappedData: ", mappedData);
       setData(mappedData);
     };
 

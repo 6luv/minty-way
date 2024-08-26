@@ -44,7 +44,31 @@ const MyPage: FC = () => {
         try {
           setLoading(true);
           await startMoralis();
-          const tokens = await getWalletTokens(signer.address);
+          let tokens = await getWalletTokens(signer.address);
+
+          const storedNewTokenList = JSON.parse(
+            localStorage.getItem("newTokens") || "[]"
+          );
+
+          tokens = tokens.map((token) => {
+            const storedToken = storedNewTokenList.find((stored: IMyToken) => {
+              return (
+                stored.token_address &&
+                typeof stored.token_address === "string" &&
+                stored.token_address.toLowerCase() ===
+                  token.token_address.toLowerCase()
+              );
+            });
+
+            if (storedToken) {
+              token.logo = storedToken.logo;
+            } else {
+              token.logo = "/coin.png";
+            }
+            return token;
+          });
+
+          setTokens(tokens);
           setTokens(tokens);
         } catch (error) {
           console.error(error);
@@ -129,8 +153,12 @@ const MyPage: FC = () => {
                       src={v.logo}
                       alt="coin"
                       w="70px"
+                      h="70px"
                       m={4}
                       borderRadius="full"
+                      border="3px solid"
+                      borderColor="teal"
+                      objectFit="cover"
                     />
                     <Flex flexDir="column">
                       <Flex>
@@ -147,10 +175,7 @@ const MyPage: FC = () => {
                           size="sm"
                           onCopy={handleCopyAddress}
                         />
-                        <ExternalLinkButton
-                          href="https//github.com"
-                          size="sm"
-                        />
+                        <ExternalLinkButton href={v.token_address} size="sm" />
                       </Flex>
                     </Flex>
                     <Flex w="full" justifyContent="end" alignSelf="flex-end">

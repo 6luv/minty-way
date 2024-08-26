@@ -30,7 +30,7 @@ const CreateToken: FC = () => {
     if (selectedTemplateIndex !== null) {
       onOpen();
     } else {
-      alert("템플릿이 선택되지 않았습니다.");
+      showToast("템플릿이 선택되지 않았습니다.", "", "error");
     }
   };
 

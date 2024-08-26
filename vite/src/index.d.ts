@@ -13,6 +13,7 @@ interface INewToken {
 
 interface IToken {
   tokenAddress: string;
+  balance: number;
   token: INewToken;
 }
 

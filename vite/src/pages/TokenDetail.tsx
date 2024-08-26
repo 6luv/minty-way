@@ -64,7 +64,7 @@ const TokenDetail: FC = () => {
   const [whitepaper, setWhitepaper] = useState<string>("");
   const [website, setWebsite] = useState<string>("");
 
-  const [foundToken, setFoundToken] = useState<IToken>();
+  const [foundToken, setFoundToken] = useState<IMyToken>();
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -76,7 +76,6 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
-    console.log("token_address : ", token.token_address);
     const storedLaunchpadList = JSON.parse(
       localStorage.getItem("launchpadList") || "[]"
     );
@@ -86,26 +85,21 @@ const TokenDetail: FC = () => {
       localStorage.getItem("newTokens") || "[]"
     );
 
-    console.log("storedNewTokens: ", storedNewTokenList);
-
-    const foundToken = storedNewTokenList.find((storedToken: IToken) => {
+    const foundToken = storedNewTokenList.find((storedToken: IMyToken) => {
       if (
-        storedToken.tokenAddress &&
-        typeof storedToken.tokenAddress === "string"
+        storedToken.token_address &&
+        typeof storedToken.token_address === "string"
       ) {
-        return (
-          storedToken.tokenAddress.toLocaleLowerCase() ===
-          token.token_address.toLocaleLowerCase()
-        );
+        return storedToken.token_address === token.token_address;
       }
       return false;
     });
+
     if (!foundToken) {
-      setFoundToken(token.token_address);
+      setFoundToken(token);
     } else {
       setFoundToken(foundToken);
     }
-    console.log("foundToken : ", foundToken);
   }, []);
 
   useEffect(() => {
@@ -122,8 +116,6 @@ const TokenDetail: FC = () => {
       setHasTokenAddress(false);
     }
   }, [launchpadList]);
-
-  useEffect(() => console.log(hasTokenAddress), [hasTokenAddress]);
 
   const updateLaunchpadList = (newLaunchpad: ILaunchpad) => {
     setLaunchpadList([...launchpadList, newLaunchpad]);
@@ -193,7 +185,7 @@ const TokenDetail: FC = () => {
             <Image
               position="absolute"
               top={-12}
-              src={foundToken?.token?.image || "/coin.png"}
+              src={foundToken ? foundToken.logo : "/coin.png"}
               alt={token.name}
               border="4px"
               borderColor="teal"
@@ -201,6 +193,7 @@ const TokenDetail: FC = () => {
               w="120px"
               h="120px"
               bgColor="backgroundColor"
+              objectFit="cover"
             />
             <Text fontWeight="bold" fontSize="24px" mt={20}>
               {token.name}
@@ -285,7 +278,7 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {foundToken?.token?.tokenOwner || ""}
+                  {""}
                 </Text>
                 <CopyAddressButton
                   address={token.contractAddress}

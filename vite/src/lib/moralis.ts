@@ -27,7 +27,6 @@ export async function getWalletTokens(address: string): Promise<IMyToken[]> {
       token.balance = Number(formattedBalance);
     });
 
-    console.log("raw", response.raw);
     return tokens as IMyToken[];
   } catch (error) {
     console.error(error);
@@ -44,8 +43,6 @@ export async function getTokenHolders(
       order: "DESC",
       tokenAddress: address,
     });
-
-    console.log("response : ", response.raw().result);
 
     return response.raw().result as ITokenHolder[];
   } catch (error) {
