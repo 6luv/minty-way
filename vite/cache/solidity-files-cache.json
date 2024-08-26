@@ -565,47 +565,6 @@
         "EnumerableSet"
       ]
     },
-    "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\contracts\\permissions\\proPlan.sol": {
-      "lastModificationDate": 1724586966018,
-      "contentHash": "fc4a29350b9dbb19508d1e66a882d6ee",
-      "sourceName": "contracts/permissions/proPlan.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "evmVersion": "paris",
-          "optimizer": {
-            "enabled": false,
-            "runs": 200
-          },
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-        "@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol",
-        "@openzeppelin/contracts/utils/structs/EnumerableSet.sol",
-        "@openzeppelin/contracts/access/Ownable.sol"
-      ],
-      "versionPragmas": [
-        ">=0.8.2 <0.9.0"
-      ],
-      "artifacts": [
-        "MintyWay_MintPro"
-      ]
-    },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\node_modules\\@openzeppelin\\contracts\\access\\Ownable.sol": {
       "lastModificationDate": 1724057425963,
       "contentHash": "d3c790edc9ccf808a17c5a6cd13614fd",
@@ -644,9 +603,51 @@
         "Ownable"
       ]
     },
+    "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\contracts\\permissions\\proPlan.sol": {
+      "lastModificationDate": 1724649727468,
+      "contentHash": "2ff0f784d5c4e53939b3fd0c80a77180",
+      "sourceName": "contracts/permissions/proPlan.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol",
+        "@openzeppelin/contracts/utils/structs/EnumerableSet.sol",
+        "@openzeppelin/contracts/access/Ownable.sol"
+      ],
+      "versionPragmas": [
+        ">=0.8.2 <0.9.0"
+      ],
+      "artifacts": [
+        "IPointsManager",
+        "MintyWay_MintPro"
+      ]
+    },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\contracts\\permissions\\memePlan.sol": {
-      "lastModificationDate": 1724586969427,
-      "contentHash": "5a0a536f063a3049a15e8f3854d32640",
+      "lastModificationDate": 1724649869579,
+      "contentHash": "4c40d400146e053375232d7cabf59b89",
       "sourceName": "contracts/permissions/memePlan.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -680,12 +681,13 @@
         ">=0.8.2 <0.9.0"
       ],
       "artifacts": [
+        "IPointsManager",
         "MintyWay_MintPro"
       ]
     },
     "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\contracts\\permissions\\basicPlan.sol": {
-      "lastModificationDate": 1724586969114,
-      "contentHash": "a7e9fce89616e3ca1b99f39fa58caee0",
+      "lastModificationDate": 1724649829734,
+      "contentHash": "a40711d87e51e55fbf4d2362aae949d4",
       "sourceName": "contracts/permissions/basicPlan.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -721,7 +723,44 @@
         ">=0.8.2 <0.9.0"
       ],
       "artifacts": [
+        "IPointsManager",
         "MintyWay_MintBasic"
+      ]
+    },
+    "D:\\blockchain_school\\BCS프로젝트\\mintyway\\minty-way\\vite\\contracts\\points\\pointsManager.sol": {
+      "lastModificationDate": 1724649938025,
+      "contentHash": "f159e16d51a173011b187e7620bbbb0b",
+      "sourceName": "contracts/points/pointsManager.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        ">=0.8.2 <0.9.0"
+      ],
+      "artifacts": [
+        "PointsManager"
       ]
     }
   }
