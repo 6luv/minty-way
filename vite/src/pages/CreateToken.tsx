@@ -43,7 +43,7 @@ const CreateToken: FC = () => {
     <>
       <Flex
         w="100%"
-        h="85vh"
+        h="100vh"
         p={4}
         my={8}
         mt={12}
@@ -56,7 +56,7 @@ const CreateToken: FC = () => {
       >
         <Box
           w="80%"
-          h="85vh"
+          h="100vh"
           p={6}
           borderRadius="lg"
           bgColor="boxColor"
@@ -103,7 +103,7 @@ const CreateToken: FC = () => {
               <Box
                 key={i}
                 w="full"
-                h="200px"
+                h="260px"
                 p="4"
                 borderRadius="md"
                 boxShadow="lg"
