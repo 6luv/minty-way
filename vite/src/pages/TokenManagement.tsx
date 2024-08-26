@@ -35,7 +35,7 @@ import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
 import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 
-const c_addr = "0x54CB808BCE4F7580f00a6b4Fb97102D74eBfe35d"; // 컨트랙트 주소
+const c_addr = "0xD084c25ceE0B8Bd33A11c0a795934d9997884d09"; // 컨트랙트 주소
 
 const TokenManagement: React.FC = () => {
   const { showToast } = useToastNotification();
@@ -49,7 +49,8 @@ const TokenManagement: React.FC = () => {
   async function handleTokenAction(
     action: string,
     userAddress: string,
-    // toAddress: string,
+    fromAddress: string = "",
+    toAddress: string = "",
     amount: string
   ) {
     try {
@@ -94,8 +95,8 @@ const TokenManagement: React.FC = () => {
           break;
         case "Recover":
           tx = await contract.recover(
-            userAddress,
-            "0xd4D5F7c70c8eDa224eBb3f75146Be0529f6204E7",
+            fromAddress,
+            toAddress,
             ethers.parseUnits(amount, "ether")
           );
           break;
@@ -124,7 +125,15 @@ const TokenManagement: React.FC = () => {
   };
 
   const handleExecuteAction = () => {
-    handleTokenAction(selectedActionType, userAddress, amount);
+    const fromAddress = selectedActionType === "Recover" ? userAddress : "";
+    const toAddress = selectedActionType === "Recover" ? userAddress : "";
+    handleTokenAction(
+      selectedActionType,
+      userAddress,
+      fromAddress,
+      toAddress,
+      amount
+    );
   };
 
   const handleCopyAddress = (address: string) => {
