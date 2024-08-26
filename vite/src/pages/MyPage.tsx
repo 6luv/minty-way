@@ -69,7 +69,6 @@ const MyPage: FC = () => {
           });
 
           setTokens(tokens);
-          setTokens(tokens);
         } catch (error) {
           console.error(error);
         } finally {

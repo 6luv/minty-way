@@ -1,10 +1,10 @@
 import { ethers } from "ethers";
 import launchpadData from "../../artifacts/contracts/launchpad/Launchpad.sol/Launchpad.json" assert { type: "json" };
+import erc20Data from "../../artifacts/@openzeppelin/contracts/token/ERC20/ERC20.sol/ERC20.json" assert { type: "json" };
 import {
   getWallet,
   getLaunchpadManagerContract,
 } from "../scripts/launchpadManagerContract";
-import erc20Abi from "../lib/erc20Abi.json";
 
 async function getSigner() {
   if (!window.ethereum) {
@@ -84,7 +84,11 @@ export async function depositToken(
 
     console.log("signer address: ", signer.address);
 
-    const tokenContract = new ethers.Contract(tokenAddress, erc20Abi, signer);
+    const tokenContract = new ethers.Contract(
+      tokenAddress,
+      erc20Data.abi,
+      signer
+    );
     const tx = await tokenContract.approve(
       spender,
       ethers.parseUnits(amount.toString(), 18)
@@ -292,7 +296,11 @@ export async function claim(tokenAddress: string) {
 
     if (!signer) return;
 
-    const tokenContract = new ethers.Contract(tokenAddress, erc20Abi, signer);
+    const tokenContract = new ethers.Contract(
+      tokenAddress,
+      erc20Data.abi,
+      signer
+    );
     const decimals = await tokenContract.decimals();
 
     const launchpadContract = await getLaunchpadContract(tokenAddress);

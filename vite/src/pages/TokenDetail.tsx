@@ -33,6 +33,7 @@ import LaunchpadTimer from "../components/LaunchpadTimer";
 import { getTokenHolders, startMoralis } from "../lib/moralis";
 import { TbEdit } from "react-icons/tb";
 import SocialLinkEditModal from "../components/SocialLinkEditModal";
+import { getOwner, getTotalSupply } from "../scripts/erc20Contract";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
@@ -65,6 +66,8 @@ const TokenDetail: FC = () => {
   const [website, setWebsite] = useState<string>("");
 
   const [foundToken, setFoundToken] = useState<IMyToken>();
+  const [totalSupply, setTotalSupply] = useState<number>(0);
+  const [owner, setOwner] = useState<string>("");
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -101,6 +104,33 @@ const TokenDetail: FC = () => {
       setFoundToken(foundToken);
     }
   }, []);
+
+  useEffect(() => {
+    if (!foundToken) return;
+
+    const fetchTotalSupply = async () => {
+      try {
+        if (foundToken.total_supply == 0) {
+          setTotalSupply(
+            Number(await getTotalSupply(foundToken.token_address))
+          );
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    const fetchOwner = async () => {
+      try {
+        setOwner(await getOwner(foundToken.token_address));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchTotalSupply();
+    fetchOwner();
+  }, [foundToken]);
 
   useEffect(() => {
     const foundLaunchpad = launchpadList.find(
@@ -278,7 +308,7 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {""}
+                  {owner}
                 </Text>
                 <CopyAddressButton
                   address={token.contractAddress}
@@ -305,7 +335,9 @@ const TokenDetail: FC = () => {
                     발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    5,423,123
+                    {foundToken?.total_supply === 0
+                      ? Number(totalSupply).toLocaleString()
+                      : token.total_supply.toLocaleString()}
                   </Text>
                 </Flex>
                 <Flex
@@ -324,7 +356,9 @@ const TokenDetail: FC = () => {
                     최대 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {Number(token.total_supply).toLocaleString()}
+                    {foundToken?.total_supply === 0
+                      ? "제한 없음"
+                      : Number(foundToken?.total_supply).toLocaleString()}
                   </Text>
                 </Flex>
               </Flex>
@@ -424,15 +458,22 @@ const TokenDetail: FC = () => {
                   <Text fontSize="28px" fontWeight="bold">
                     미진행
                   </Text>
-                  <Button
-                    bgColor="teal"
-                    _hover={{ bgColor: "teal.400" }}
-                    onClick={onLaunchpadModalOpen}
-                  >
-                    <Text fontSize="28px" fontWeight="bold" color="white" p={4}>
-                      런치패드 생성
-                    </Text>
-                  </Button>
+                  {owner == signer?.address && (
+                    <Button
+                      bgColor="teal"
+                      _hover={{ bgColor: "teal.400" }}
+                      onClick={onLaunchpadModalOpen}
+                    >
+                      <Text
+                        fontSize="28px"
+                        fontWeight="bold"
+                        color="white"
+                        p={4}
+                      >
+                        런치패드 생성
+                      </Text>
+                    </Button>
+                  )}
                 </Flex>
               )}
             </Flex>

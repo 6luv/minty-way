@@ -310,25 +310,31 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
               <Flex flexDir="column" p={4} w="85%">
                 <Flex flexDir="column" alignItems="start" mb={2} gap={1}>
                   <Text fontWeight="bold" fontSize="20px" color="white">
-                    총 토큰 발행량
+                    최대 토큰 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                    총 토큰 발행량에 대한 설명
+                    최대 토큰 발행량에 대한 설명
                   </Text>
                 </Flex>
                 <Input
                   fontSize="24px"
                   fontWeight="bold"
-                  placeholder="총 토큰 발행량"
+                  placeholder="최대 토큰 발행량"
                   h="50px"
                   color="white"
-                  value={totalSupply === 0 ? "" : totalSupply}
+                  value={
+                    totalSupply === 0
+                      ? templateIndex === 0
+                        ? ""
+                        : "제한 없음"
+                      : totalSupply
+                  }
                   onChange={(e) => {
                     if (templateIndex !== 0) {
                       setTotalSupply(Number(e.target.value));
                     }
                   }}
-                  isDisabled={templateIndex === 0}
+                  isDisabled={true}
                   _focus={{
                     bgColor: "gray.700",
                     borderColor: "teal",
