@@ -24,7 +24,7 @@ import { QuestionOutlineIcon } from "@chakra-ui/icons";
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  token: IMyToken;
+  token: INewToken;
   onLaunchpadCreated: (launchpad: ILaunchpad) => void;
   signer: JsonRpcSigner | null;
 }

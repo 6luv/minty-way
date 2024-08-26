@@ -6,6 +6,7 @@ import { TbZoom } from "react-icons/tb";
 import Search from "./Search";
 import { truncateAddress } from "../utils/formatting";
 import { useNavigate } from "react-router-dom";
+import { startMoralis } from "../lib/moralis";
 
 interface HeaderProps {
   signer: JsonRpcSigner | null;
@@ -15,6 +16,18 @@ interface HeaderProps {
 
 const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
   const navigator = useNavigate();
+
+  useEffect(() => {
+    const fetchMoralis = async () => {
+      try {
+        await startMoralis();
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchMoralis();
+  }, []);
 
   const getSigner = async () => {
     if (!window.ethereum) return;

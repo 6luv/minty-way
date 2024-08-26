@@ -30,7 +30,7 @@ import HolderAreaChart from "../components/HolderAreaChart";
 import { OutletContext } from "../components/Layout";
 import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
 import LaunchpadTimer from "../components/LaunchpadTimer";
-import { getTokenHolders, startMoralis } from "../lib/moralis";
+import { getTokenHolders } from "../lib/moralis";
 import { TbEdit } from "react-icons/tb";
 import SocialLinkEditModal from "../components/SocialLinkEditModal";
 import { getOwner, getTotalSupply } from "../scripts/erc20Contract";
@@ -65,7 +65,7 @@ const TokenDetail: FC = () => {
   const [whitepaper, setWhitepaper] = useState<string>("");
   const [website, setWebsite] = useState<string>("");
 
-  const [foundToken, setFoundToken] = useState<IMyToken>();
+  // const [foundToken, setFoundToken] = useState<INewToken>();
   const [totalSupply, setTotalSupply] = useState<number>(0);
   const [owner, setOwner] = useState<string>("");
 
@@ -84,35 +84,35 @@ const TokenDetail: FC = () => {
     );
     setLaunchpadList(storedLaunchpadList);
 
-    const storedNewTokenList = JSON.parse(
-      localStorage.getItem("newTokens") || "[]"
-    );
+    // const storedNewTokenList = JSON.parse(
+    //   localStorage.getItem("newTokens") || "[]"
+    // );
 
-    const foundToken = storedNewTokenList.find((storedToken: IMyToken) => {
-      if (
-        storedToken.token_address &&
-        typeof storedToken.token_address === "string"
-      ) {
-        return storedToken.token_address === token.token_address;
-      }
-      return false;
-    });
+    // const foundToken = storedNewTokenList.find((storedToken: INewToken) => {
+    //   if (
+    //     storedToken.token_address &&
+    //     typeof storedToken.token_address === "string"
+    //   ) {
+    //     return storedToken.token_address === token.token_address;
+    //   }
+    //   return false;
+    // });
 
-    if (!foundToken) {
-      setFoundToken(token);
-    } else {
-      setFoundToken(foundToken);
-    }
+    // if (!foundToken) {
+    //   setFoundToken(token);
+    // } else {
+    //   setFoundToken(foundToken);
+    // }
   }, []);
 
   useEffect(() => {
-    if (!foundToken) return;
+    if (!token) return;
 
     const fetchTotalSupply = async () => {
       try {
-        if (foundToken.total_supply == 0) {
+        if (token.tokenInfo.total_supply == 0) {
           setTotalSupply(
-            Number(await getTotalSupply(foundToken.token_address))
+            Number(await getTotalSupply(token.tokenInfo.token_address))
           );
         }
       } catch (error) {
@@ -122,7 +122,7 @@ const TokenDetail: FC = () => {
 
     const fetchOwner = async () => {
       try {
-        setOwner(await getOwner(foundToken.token_address));
+        setOwner(await getOwner(token.tokenInfo.token_address));
       } catch (error) {
         console.error(error);
       }
@@ -130,7 +130,7 @@ const TokenDetail: FC = () => {
 
     fetchTotalSupply();
     fetchOwner();
-  }, [foundToken]);
+  }, []);
 
   useEffect(() => {
     const foundLaunchpad = launchpadList.find(
@@ -164,13 +164,12 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
-    if (!token.token_address) return;
+    if (!token.tokenInfo.token_address) return;
 
     const fetchHolder = async () => {
       try {
         setHolderLoading(true);
-        await startMoralis();
-        setHolders(await getTokenHolders(token.token_address));
+        setHolders(await getTokenHolders(token.tokenInfo.token_address));
       } catch (error) {
         console.error(error);
       } finally {
@@ -179,7 +178,7 @@ const TokenDetail: FC = () => {
     };
 
     fetchHolder();
-  }, [tokenAddress]);
+  }, [token]);
 
   return (
     <>
@@ -215,8 +214,8 @@ const TokenDetail: FC = () => {
             <Image
               position="absolute"
               top={-12}
-              src={foundToken ? foundToken.logo : "/coin.png"}
-              alt={token.name}
+              src={token.tokenInfo.logo}
+              alt={token.tokenInfo.name}
               border="4px"
               borderColor="teal"
               borderRadius="full"
@@ -226,10 +225,10 @@ const TokenDetail: FC = () => {
               objectFit="cover"
             />
             <Text fontWeight="bold" fontSize="24px" mt={20}>
-              {token.name}
+              {token.tokenInfo.name}
             </Text>
             <Text fontWeight="bold" fontSize="18px">
-              {token.balance.toLocaleString()} {token.symbol}
+              {token.tokenInfo.balance} {token.tokenInfo.symbol}
             </Text>
           </Flex>
           <Flex position="absolute" top={4} right={8} gap={2}>
@@ -243,7 +242,10 @@ const TokenDetail: FC = () => {
               colorScheme="teal"
               onClick={onSocialLinkModalOpen}
             />
-            <ExternalLinkButton href={token.token_address} size="md" />
+            <ExternalLinkButton
+              href={token.tokenInfo.token_address}
+              size="md"
+            />
           </Flex>
           <Flex
             gap={2}
@@ -285,10 +287,10 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {token.token_address}
+                  {token.tokenInfo.token_address}
                 </Text>
                 <CopyAddressButton
-                  address={token.token_address}
+                  address={token.tokenInfo.token_address}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -335,9 +337,12 @@ const TokenDetail: FC = () => {
                     발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {foundToken?.total_supply === 0
+                    {token.templateIndex == 0
+                      ? token.tokenInfo.total_supply
+                      : Number(totalSupply).toLocaleString()}
+                    {/* {foundToken?.total_supply === 0
                       ? Number(totalSupply).toLocaleString()
-                      : token.total_supply.toLocaleString()}
+                      : token.total_supply.toLocaleString()} */}
                   </Text>
                 </Flex>
                 <Flex
@@ -356,9 +361,12 @@ const TokenDetail: FC = () => {
                     최대 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {foundToken?.total_supply === 0
+                    {token.templateIndex == 0
+                      ? Number(token.tokenInfo.total_supply)
+                      : "제한 없음"}
+                    {/* {foundToken?.total_supply === 0
                       ? "제한 없음"
-                      : Number(foundToken?.total_supply).toLocaleString()}
+                      : Number(foundToken?.total_supply).toLocaleString()} */}
                   </Text>
                 </Flex>
               </Flex>

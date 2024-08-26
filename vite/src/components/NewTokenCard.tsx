@@ -21,8 +21,8 @@ const NewTokenCard: FC = () => {
   const navigate = useNavigate();
   const { newTokenList, setNewTokenList } = useOutletContext<OutletContext>();
 
-  const onClickToken = (token: IMyToken) => {
-    navigate(`/token/${token.token_address}`, { state: token });
+  const onClickToken = (token: IToken) => {
+    navigate(`/token/${token.tokenInfo.token_address}`, { state: token });
   };
 
   useEffect(() => {
@@ -64,7 +64,7 @@ const NewTokenCard: FC = () => {
           >
             <Flex flexDir="column" alignItems="center">
               <Image
-                src={v.logo}
+                src={v.tokenInfo?.logo ? v.tokenInfo.logo : "/coin.png"}
                 alt="coin"
                 w="40px"
                 h="40px"
@@ -72,10 +72,12 @@ const NewTokenCard: FC = () => {
               />
 
               <Text fontSize="md" mt={2} color="white" fontWeight="bold">
-                {v.name.length > 14 ? `${v.name.slice(0, 14)}...` : v.name}
+                {v.tokenInfo.name.length > 14
+                  ? `${v.tokenInfo.name.slice(0, 14)}...`
+                  : v.tokenInfo.name}
               </Text>
               <Text fontSize="sm" color="white" fontWeight="bold">
-                {v.symbol}
+                {v.tokenInfo.symbol}
               </Text>
             </Flex>
           </Button>

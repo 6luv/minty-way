@@ -14,8 +14,8 @@ export interface OutletContext {
   setStep: Dispatch<SetStateAction<number>>;
   point: number;
   setPoint: Dispatch<SetStateAction<number>>;
-  newTokenList: IMyToken[];
-  setNewTokenList: Dispatch<SetStateAction<IMyToken[]>>;
+  newTokenList: IToken[];
+  setNewTokenList: Dispatch<SetStateAction<IToken[]>>;
 }
 
 const Layout: FC = () => {
@@ -23,7 +23,7 @@ const Layout: FC = () => {
   const [launchpadList, setLaunchpadList] = useState<ILaunchpad[]>([]);
   const [step, setStep] = useState<number>(0);
   const [point, setPoint] = useState<number>(200);
-  const [newTokenList, setNewTokenList] = useState<IMyToken[]>([]);
+  const [newTokenList, setNewTokenList] = useState<IToken[]>([]);
 
   return (
     <Flex minH="100vh" flexDir="column" bgColor="backgroundColor">

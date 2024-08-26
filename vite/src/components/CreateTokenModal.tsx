@@ -75,11 +75,12 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   };
 
   const handleTokenCreation = (
-    newToken: INewToken,
+    newToken: ICreateToken,
     newTokenAddress: string,
-    balance: number
+    balance: number,
+    permissions: IPermissions
   ) => {
-    const token: IMyToken = {
+    const token: INewToken = {
       balance,
       decimals: 18,
       logo: newToken.image as string,
@@ -97,14 +98,20 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       verified_contract: false,
     };
 
+    const createToken: IToken = {
+      tokenInfo: token,
+      templateIndex,
+      permissions,
+    };
+
     const storedNewTokenList = JSON.parse(
       localStorage.getItem("newTokens") || "[]"
     );
 
-    const updateNewTokenList = [...storedNewTokenList, token];
+    const updateNewTokenList = [...storedNewTokenList, createToken];
     localStorage.setItem("newTokens", JSON.stringify(updateNewTokenList));
 
-    setNewTokenList([...newTokenList, token]);
+    setNewTokenList([...newTokenList, createToken]);
   };
 
   const onClickCreateToken = async () => {
@@ -124,7 +131,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       return;
     }
 
-    const newToken: INewToken = {
+    const newToken: ICreateToken = {
       name,
       symbol,
       image: selectedImage,
@@ -134,7 +141,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     };
 
     try {
-      const newTokenAddress = await getCreateTokenContract(
+      const { newTokenAddress, permissions } = await getCreateTokenContract(
         newToken,
         templateIndex
       );
@@ -145,7 +152,8 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
         handleTokenCreation(
           newToken,
           newTokenAddress.toLocaleLowerCase()!,
-          Number(balance)
+          Number(balance),
+          permissions
         );
         showToast(
           `${templateData[templateIndex].template} 생성이 완료되었습니다.`,

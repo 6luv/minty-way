@@ -52,7 +52,6 @@ export async function deployLaunchpadContract(
   await launchpadContract.waitForDeployment();
 
   try {
-    console.log("launchpad address : ", launchpadContract.target.toString());
     await depositToken(
       tokenAddress,
       launchpadContract.target.toString(),
@@ -82,8 +81,6 @@ export async function depositToken(
 
     if (!signer) return;
 
-    console.log("signer address: ", signer.address);
-
     const tokenContract = new ethers.Contract(
       tokenAddress,
       erc20Data.abi,
@@ -94,17 +91,12 @@ export async function depositToken(
       ethers.parseUnits(amount.toString(), 18)
     );
     await tx.wait();
-    console.log("tx : ", tx);
 
     const decimals = await tokenContract.decimals();
-    console.log("Decimals: ", decimals);
-
     const transferAmount = ethers.parseUnits(amount.toString(), decimals);
-    console.log("Adjusted Amount: ", transferAmount.toString());
 
     const transferTx = await tokenContract.transfer(spender, transferAmount);
     await transferTx.wait();
-    console.log("transferTx : ", transferTx);
   } catch (error) {
     console.error(error);
     throw error;
