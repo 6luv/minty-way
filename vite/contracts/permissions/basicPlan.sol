@@ -18,6 +18,9 @@ contract MintyWay_MintBasic is ERC20, AccessControlEnumerable, Ownable {
 
     bool public isMintable = true;
     bool public isBurnable = true;
+    bool public isFreezable = false;
+    bool public isBlacklistable = false;
+    bool public isRecoverable = false;    
 
     IPointsManager public pointsManager;
 
