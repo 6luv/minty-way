@@ -8,7 +8,7 @@ import {
 } from "../scripts/launchpadManagerContract";
 import { ethToWei } from "../utils/formatEthWei";
 import pointData from "../../artifacts/contracts/points/pointsManager.sol/PointsManager.json";
-import { pointManagerContractAddress } from "../lib/pointManagerContractAddress";
+import { pointManagerContractAddress } from "../lib/contractAddresses";
 
 async function getLaunchpadContract(
   tokenAddress: string,
@@ -52,6 +52,8 @@ export async function deployLaunchpadContract(
   console.log("launchpadAddress : ", launchpadContract.target);
   try {
     const launchpadAmount = BigInt("1000000000000");
+
+    // const launchpadAmount = BigInt("100000000000000000");
     const transferTx = await signer.sendTransaction({
       to: launchpadContract.target.toString(),
       value: launchpadAmount,

@@ -36,7 +36,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [name, setName] = useState<string>("");
   const [symbol, setSymbol] = useState<string>("");
   const [initialSupply, setInitialSupply] = useState<number>(0);
-  // const [totalSupply, setTotalSupply] = useState<number>(0);
   const { newTokenList, setNewTokenList } = useOutletContext<OutletContext>();
   const [tokenOwner, setTokenOwner] = useState<string | undefined>(
     signer?.address
@@ -45,12 +44,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [selectedFileName, setSelectedFileName] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const { showToast } = useToastNotification();
-
-  // useEffect(() => {
-  //   if (templateIndex === 0) {
-  //     setTotalSupply(initialSupply);
-  //   }
-  // }, [initialSupply, templateIndex]);
 
   useEffect(() => {
     handleClose();
@@ -62,7 +55,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     setName("");
     setSymbol("");
     setInitialSupply(0);
-    // setTotalSupply(0);
     setTokenOwner(signer?.address);
     onClose();
   };
@@ -129,7 +121,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       !name ||
       !symbol ||
       initialSupply < 0 ||
-      // totalSupply < 0 ||
       !tokenOwner
     ) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
@@ -142,7 +133,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       symbol,
       image: selectedImage,
       initialSupply,
-      // totalSupply,
       tokenOwner,
     };
 
@@ -308,9 +298,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   color="white"
                   onChange={(e) => {
                     setInitialSupply(Number(e.target.value));
-                    // if (templateIndex === 0) {
-                    //   setTotalSupply(Number(e.target.value));
-                    // }
                   }}
                   _focus={{
                     bgColor: "gray.700",
@@ -336,19 +323,9 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   placeholder="최대 토큰 발행량"
                   h="50px"
                   color="white"
-                  value={
-                    initialSupply === 0 ? "" : initialSupply
-                    // totalSupply === 0
-                    //   ? templateIndex === 0
-                    //     ? ""
-                    //     : "제한 없음"
-                    //   : totalSupply
-                  }
+                  value={initialSupply === 0 ? "" : initialSupply}
                   onChange={() => {
                     initialSupply;
-                    // if (templateIndex !== 0) {
-                    //   setTotalSupply(Number(e.target.value));
-                    // }
                   }}
                   isDisabled={true}
                   _focus={{

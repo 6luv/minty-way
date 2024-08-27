@@ -2,7 +2,7 @@ import { ethers, JsonRpcSigner } from "ethers";
 import memeData from "../../artifacts/contracts/permissions/memePlan.sol/MintyWay_MintMeme.json";
 import basicData from "../../artifacts/contracts/permissions/basicPlan.sol/MintyWay_MintBasic.json";
 import proData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
-import { pointManagerContractAddress } from "../lib/pointManagerContractAddress";
+import { pointManagerContractAddress } from "../lib/contractAddresses";
 import { transferETH } from "./erc20Contract";
 
 function getData(templateIndex: number) {

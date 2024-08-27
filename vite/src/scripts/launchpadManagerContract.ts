@@ -1,6 +1,6 @@
 import { ethers } from "ethers";
 import launchpadManagerData from "../../artifacts/contracts/launchpad/LaunchpadManager.sol/LaunchpadManager.json" assert { type: "json" };
-import { launchpadManagerContractAddress } from "../lib/launchpadManagerContractAddress";
+import { launchpadManagerContractAddress } from "../lib/contractAddresses";
 
 export async function getWallet() {
   const provider = new ethers.JsonRpcProvider("https://arb1.arbitrum.io/rpc");

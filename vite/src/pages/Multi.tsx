@@ -10,7 +10,8 @@ import { OutletContext } from "../components/Layout";
 import { Contract } from "ethers";
 import multiContractAbi from "../lib/multiContractAbi.json";
 import useToastNotification from "../hooks/useToastNotification";
-
+import { multisenderContractAddress } from "../lib/contractAddresses";
+import { addPoints } from "../scripts/pointContract";
 
 const Multi: FC = () => {
   const textareaRef = useRef<HTMLTextAreaElement>(null); // Textarea를 참조할 ref
@@ -46,7 +47,7 @@ const Multi: FC = () => {
   };
 
   const checkFormat = async () => {
-    if(!signer) {
+    if (!signer) {
       showToast("지갑 연결 후 이용해주세요.", "", "error");
       return;
     }
@@ -93,17 +94,26 @@ const Multi: FC = () => {
       const tx = await multiContract.multisender(addresses, amounts, {
         value: totalValue + lines.length * 10 ** 14,
       });
-      showToast("토큰 전송 중", "토큰을 전송하고 있습니다. 잠시만 기다려주세요.", "info");
+      showToast(
+        "토큰 전송 중",
+        "토큰을 전송하고 있습니다. 잠시만 기다려주세요.",
+        "info"
+      );
       await tx.wait();
 
-      showToast("전송 완료!", "토큰 전송이 성공적으로 완료되었습니다.", "success");
+      showToast(
+        "전송 완료!",
+        "토큰 전송이 성공적으로 완료되었습니다.",
+        "success"
+      );
+
+      await addPoints(signer, 10 * lines.length);
     } catch (error) {
       console.log(error);
       showToast("전송 실패", "토큰 전송 중 오류가 발생했습니다.", "error");
     } finally {
       setIsLoading(false);
     }
-    
 
     if (!isValid) {
       setIsError(true);
@@ -204,11 +214,7 @@ const Multi: FC = () => {
 
   useEffect(() => {
     setMultiContract(
-      new Contract(
-        "0x93F6eA6D0F0Fd05963C131db47257BA61FBF436b",
-        multiContractAbi,
-        signer
-      )
+      new Contract(multisenderContractAddress, multiContractAbi, signer)
     );
   }, [signer]);
 
@@ -218,7 +224,7 @@ const Multi: FC = () => {
 
   useEffect(() => {
     console.log(isLoading);
-  },[isLoading])
+  }, [isLoading]);
 
   return (
     <Flex

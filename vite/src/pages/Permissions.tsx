@@ -36,7 +36,6 @@ import { TbCaretDownFilled } from "react-icons/tb";
 import Search from "../components/Search";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
-import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
 import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
@@ -52,15 +51,6 @@ type Permissions = {
   복구권한?: boolean;
   소유권변경?: boolean;
 };
-
-// const c_addr = "0x6Eb8fD78bd0805fa28a00e0053EC737d3126df20"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
-
-// const isPermissionGranted = (
-//   permissions: Permissions,
-//   roleType: string
-// ): boolean => {
-//   return permissions[roleType.toLowerCase() as keyof Permissions] === true;
-// };
 
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
@@ -90,6 +80,10 @@ const Permissions: React.FC = () => {
 
   const [tokenList, setTokenList] = useState<IToken[]>([]);
   const [selectedTokenAddress, setSelectedTokenAddress] = useState<string>("");
+
+  const [permissionLoading, setPermissionLoading] = useState<boolean>(false);
+  const [revokeLoading, setRevokeLoading] = useState<boolean>(false);
+  const [tokenActionLoading, setTokenActionLoading] = useState<boolean>(false);
 
   const permissionTypeMap: { [key: string]: string } = {
     isMintable: "발행권한",
@@ -121,6 +115,7 @@ const Permissions: React.FC = () => {
     }
 
     try {
+      setPermissionLoading(true);
       const contractAddress = selectedTokenAddress;
       const contract = new ethers.Contract(
         contractAddress,
@@ -204,6 +199,7 @@ const Permissions: React.FC = () => {
       showToast("실패", errorMessage, "error");
     } finally {
       onClose();
+      setPermissionLoading(false);
     }
   }
 
@@ -228,6 +224,7 @@ const Permissions: React.FC = () => {
 
   const handleRevokeRole = async (roleType: string) => {
     try {
+      setRevokeLoading(true);
       const contractAddress = selectedTokenAddress;
       const contract = new ethers.Contract(
         contractAddress,
@@ -286,6 +283,7 @@ const Permissions: React.FC = () => {
       );
     } finally {
       onRevokeModalClose();
+      setRevokeLoading(false);
     }
   };
 
@@ -320,6 +318,7 @@ const Permissions: React.FC = () => {
     amount: string
   ) {
     try {
+      setTokenActionLoading(true);
       const contractAddress = selectedTokenAddress;
       const contract = new ethers.Contract(
         contractAddress,
@@ -332,32 +331,43 @@ const Permissions: React.FC = () => {
         case "추가발행":
           tx = await contract.mint(
             userAddressManager,
-            ethers.parseUnits(amount, "ether")
+            ethers.parseUnits(amount, "ether"),
+            { gasLimit: 55000 }
           );
           break;
         case "소각":
           tx = await contract.burn(
             userAddressManager,
-            ethers.parseUnits(amount, "ether")
+            ethers.parseUnits(amount, "ether"),
+            { gasLimit: 55000 }
           );
           break;
         case "주소 동결":
-          tx = await contract.freezeAccount(userAddressManager);
+          tx = await contract.freezeAccount(userAddressManager, {
+            gasLimit: 55000,
+          });
           break;
         case "주소 동결 해제":
-          tx = await contract.unfreezeAccount(userAddressManager);
+          tx = await contract.unfreezeAccount(userAddressManager, {
+            gasLimit: 55000,
+          });
           break;
         case "블랙리스트 등록":
-          tx = await contract.addToBlacklist(userAddressManager);
+          tx = await contract.addToBlacklist(userAddressManager, {
+            gasLimit: 55000,
+          });
           break;
         case "블랙리스트 해제":
-          tx = await contract.removeFromBlacklist(userAddressManager);
+          tx = await contract.removeFromBlacklist(userAddressManager, {
+            gasLimit: 55000,
+          });
           break;
         case "복구":
           tx = await contract.recover(
             fromAddress,
             toAddress,
-            ethers.parseUnits(amount, "ether")
+            ethers.parseUnits(amount, "ether"),
+            { gasLimit: 55000 }
           );
           break;
         default:
@@ -375,6 +385,7 @@ const Permissions: React.FC = () => {
       showToast("실패", `${action} 작업 중 오류가 발생했습니다.`, "error");
     } finally {
       onCloseTokenManager();
+      setTokenActionLoading(false);
     }
   }
 
@@ -901,14 +912,23 @@ const Permissions: React.FC = () => {
             />
           </ModalBody>
           <ModalFooter>
-            <Button colorScheme="blue" mr={3} onClick={handleAddRole}>
+            <Button
+              colorScheme="blue"
+              mr={3}
+              onClick={handleAddRole}
+              isLoading={permissionLoading}
+              isDisabled={permissionLoading}
+            >
               <Text fontWeight="bold">권한 부여</Text>
             </Button>
             <Button
               colorScheme="red"
               mr={3}
               onClick={handleRemoveRole}
-              isDisabled={selectedRoleType === "소유권변경"}
+              isLoading={permissionLoading}
+              isDisabled={
+                selectedRoleType === "소유권변경" || permissionLoading
+              }
             >
               <Text fontWeight="bold">권한 회수</Text>
             </Button>
@@ -917,6 +937,8 @@ const Permissions: React.FC = () => {
               onClick={onClose}
               bgColor="white"
               _hover={{ bgColor: "gray.300" }}
+              isLoading={permissionLoading}
+              isDisabled={permissionLoading}
             >
               <Text fontWeight="bold">취소</Text>
             </Button>
@@ -948,6 +970,8 @@ const Permissions: React.FC = () => {
               colorScheme="red"
               mr={3}
               onClick={() => handleRevokeRole(selectedRoleType)}
+              isLoading={revokeLoading}
+              isDisabled={revokeLoading}
             >
               권한 없애기
             </Button>
@@ -956,6 +980,8 @@ const Permissions: React.FC = () => {
               onClick={onRevokeModalClose}
               bgColor="white"
               _hover={{ bgColor: "gray.300" }}
+              isLoading={revokeLoading}
+              isDisabled={revokeLoading}
             >
               취소
             </Button>
@@ -1041,7 +1067,13 @@ const Permissions: React.FC = () => {
             )}
           </ModalBody>
           <ModalFooter>
-            <Button colorScheme="blue" mr={3} onClick={handleExecuteAction}>
+            <Button
+              colorScheme="blue"
+              mr={3}
+              onClick={handleExecuteAction}
+              isLoading={tokenActionLoading}
+              isDisabled={tokenActionLoading}
+            >
               <Text fontWeight="bold">실행</Text>
             </Button>
             <Button
@@ -1049,6 +1081,8 @@ const Permissions: React.FC = () => {
               onClick={onCloseTokenManager}
               bgColor="white"
               _hover={{ bgColor: "gray.400" }}
+              isLoading={tokenActionLoading}
+              isDisabled={tokenActionLoading}
             >
               <Text fontWeight="bold">취소</Text>
             </Button>
