@@ -22,6 +22,7 @@ contract MintyWay_MintBasic is ERC20, AccessControlEnumerable, Ownable {
     bool public isFreezable = false;
     bool public isBlacklistable = false;
     bool public isRecoverable = false;    
+    bool public isOwnerChangeable = true;
 
     IPointsManager public pointsManager;
 
@@ -51,6 +52,13 @@ contract MintyWay_MintBasic is ERC20, AccessControlEnumerable, Ownable {
         pointsManager.addPoints(msg.sender, 40);
     }
 
+    function transferOwnership(address newOwner) public override onlyOwner {
+        require(isOwnerChangeable = true, "this contract is not Owner Changeable");
+        if (newOwner == address(0)) {
+            revert OwnableInvalidOwner(address(0));
+        }
+        _transferOwnership(newOwner);
+    }
 
     function addMinter(address account) public onlyOwner {
         grantRole(MINTER_ROLE, account);
@@ -91,4 +99,9 @@ contract MintyWay_MintBasic is ERC20, AccessControlEnumerable, Ownable {
 
     function revokeMinter() public onlyOwner revokeRoleAndDisable(MINTER_ROLE, isMintable) {}
     function revokeBurner() public onlyOwner revokeRoleAndDisable(BURNER_ROLE, isBurnable) {}
+
+    function revokeOwnership() public onlyOwner {
+    _transferOwnership(address(0));
+    isOwnerChangeable = false;
+    }
 }

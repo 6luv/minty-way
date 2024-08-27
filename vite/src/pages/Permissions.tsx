@@ -40,18 +40,20 @@ import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
 import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
+import { useOutletContext } from "react-router-dom";
+import { OutletContext } from "../components/Layout";
 
 // Permissions 타입 정의
 type Permissions = {
-  mint?: boolean;
-  burn?: boolean;
-  freeze?: boolean;
-  blacklist?: boolean;
-  recover?: boolean;
-  owner?: boolean;
+  발행권한?: boolean;
+  소각권한?: boolean;
+  동결권한?: boolean;
+  블랙리스트권한?: boolean;
+  복구권한?: boolean;
+  오너변경?: boolean;
 };
 
-const c_addr = "0xD084c25ceE0B8Bd33A11c0a795934d9997884d09"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
+const c_addr = "0x6Eb8fD78bd0805fa28a00e0053EC737d3126df20"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
@@ -63,6 +65,7 @@ const isPermissionGranted = (
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { signer } = useOutletContext<OutletContext>();
   const {
     isOpen: isRevokeModalOpen,
     onOpen: onRevokeModalOpen,
@@ -78,6 +81,8 @@ const Permissions: React.FC = () => {
   const [selectedRoleType, setSelectedRoleType] = useState("");
 
   const [userAddressManager, setUserAddressMananger] = useState("");
+  const [fromAddress, setFromAddress] = useState(""); // 상태 변수 추가
+  const [toAddress, setToAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [selectedTokenNameManager, setSelectedTokenNameManager] = useState("");
   const [selectedActionType, setSelectedActionType] = useState("");
@@ -94,18 +99,11 @@ const Permissions: React.FC = () => {
     }
 
     try {
-      const provider = new ethers.JsonRpcProvider(
-        "https://arb1.arbitrum.io/rpc"
-      );
-      const wallet = new ethers.Wallet(
-        import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
-        provider
-      );
       const contractAddress = c_addr;
       const contract = new ethers.Contract(
         contractAddress,
         erc20PermissionsControlData.abi,
-        wallet
+        signer
       );
 
       let tx;
@@ -125,6 +123,9 @@ const Permissions: React.FC = () => {
             break;
           case "복구권한":
             tx = await contract.addRecoverer(userAddress);
+            break;
+          case "오너변경":
+            tx = await contract.transferOwnership(userAddress);
             break;
           default:
             throw new Error("Unknown role type");
@@ -201,18 +202,11 @@ const Permissions: React.FC = () => {
 
   const handleRevokeRole = async (roleType: string) => {
     try {
-      const provider = new ethers.JsonRpcProvider(
-        "https://arb1.arbitrum.io/rpc"
-      );
-      const wallet = new ethers.Wallet(
-        import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
-        provider
-      );
       const contractAddress = c_addr;
       const contract = new ethers.Contract(
         contractAddress,
         erc20PermissionsControlData.abi,
-        wallet
+        signer
       );
 
       let tx;
@@ -231,6 +225,9 @@ const Permissions: React.FC = () => {
           break;
         case "복구권한":
           tx = await contract.revokeRecoverer();
+          break;
+        case "오너변경":
+          tx = await contract.revokeOwnership();
           break;
         default:
           throw new Error("Unknown role type");
@@ -282,46 +279,40 @@ const Permissions: React.FC = () => {
     amount: string
   ) {
     try {
-      const provider = new ethers.JsonRpcProvider(
-        "https://arb1.arbitrum.io/rpc"
-      );
-      const wallet = new ethers.Wallet(
-        import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
-        provider
-      );
+      const contractAddress = c_addr;
       const contract = new ethers.Contract(
-        c_addr,
+        contractAddress,
         erc20PermissionsControlData.abi,
-        wallet
+        signer
       );
 
       let tx;
       switch (action) {
-        case "Mint":
+        case "추가발행":
           tx = await contract.mint(
             userAddressManager,
             ethers.parseUnits(amount, "ether")
           );
           break;
-        case "Burn":
+        case "소각":
           tx = await contract.burn(
             userAddressManager,
             ethers.parseUnits(amount, "ether")
           );
           break;
-        case "Freeze":
+        case "주소 동결":
           tx = await contract.freezeAccount(userAddressManager);
           break;
-        case "Unfreeze":
+        case "주소 동결 해제":
           tx = await contract.unfreezeAccount(userAddressManager);
           break;
-        case "Blacklist":
+        case "블랙리스트 등록":
           tx = await contract.addToBlacklist(userAddressManager);
           break;
-        case "Remove from Blacklist":
+        case "블랙리스트 해제":
           tx = await contract.removeFromBlacklist(userAddressManager);
           break;
-        case "Recover":
+        case "복구":
           tx = await contract.recover(
             fromAddress,
             toAddress,
@@ -347,15 +338,13 @@ const Permissions: React.FC = () => {
   }
 
   const handleExecuteAction = () => {
-    const fromAddress =
-      selectedActionType === "Recover" ? userAddressManager : "";
-    const toAddress =
-      selectedActionType === "Recover" ? userAddressManager : "";
+    const fromAddr = selectedActionType === "Recover" ? fromAddress : "";
+    const toAddr = selectedActionType === "Recover" ? toAddress : "";
     handleTokenAction(
       selectedActionType,
       userAddressManager,
-      fromAddress,
-      toAddress,
+      fromAddr,
+      toAddr,
       amount
     );
   };
@@ -439,7 +428,7 @@ const Permissions: React.FC = () => {
                           fontWeight="bold"
                           color="gray.400"
                         >
-                          액션
+                          토큰 및 사용자 관리
                         </Th>
                       </Tr>
                     </Thead>
@@ -499,8 +488,8 @@ const Permissions: React.FC = () => {
                               <MenuList bgColor={"gray.700"} color="white">
                                 {/* 토큰 관리 메뉴 */}
                                 {[
-                                  ["Mint", "Burn"], // 첫 번째 그룹: Mint와 Burn
-                                  ["Recover"], // 두 번째 그룹: Recover
+                                  ["추가발행", "소각"], // 첫 번째 그룹: Mint와 Burn
+                                  ["복구"], // 두 번째 그룹: Recover
                                 ].map((group, groupIndex) => (
                                   <React.Fragment key={groupIndex}>
                                     {group.map((actionType) => (
@@ -541,8 +530,8 @@ const Permissions: React.FC = () => {
                               </MenuButton>
                               <MenuList bgColor={"gray.700"} color="white">
                                 {[
-                                  ["Freeze", "Unfreeze"],
-                                  ["Blacklist", "Remove from Blacklist"],
+                                  ["주소 동결", "주소 동결 해제"],
+                                  ["블랙리스트 등록", "블랙리스트 해제"],
                                 ].map((group, groupIndex) => (
                                   <React.Fragment key={groupIndex}>
                                     {group.map((actionType) => (
@@ -599,7 +588,7 @@ const Permissions: React.FC = () => {
                           fontWeight="bold"
                           color="gray.400"
                         >
-                          권한 변경
+                          권한 및 기능 관리
                         </Th>
                       </Tr>
                     </Thead>
@@ -649,6 +638,7 @@ const Permissions: React.FC = () => {
                               "동결권한",
                               "블랙리스트권한",
                               "복구권한",
+                              "오너변경",
                             ].map((roleType) => (
                               <Menu key={roleType}>
                                 <MenuButton
@@ -736,7 +726,12 @@ const Permissions: React.FC = () => {
             <Button colorScheme="blue" mr={3} onClick={handleAddRole}>
               <Text fontWeight="bold">권한 부여</Text>
             </Button>
-            <Button colorScheme="red" mr={3} onClick={handleRemoveRole}>
+            <Button
+              colorScheme="red"
+              mr={3}
+              onClick={handleRemoveRole}
+              isDisabled={selectedRoleType === "오너변경"}
+            >
               <Text fontWeight="bold">권한 회수</Text>
             </Button>
             <Button
@@ -804,30 +799,67 @@ const Permissions: React.FC = () => {
           </ModalHeader>
           <ModalCloseButton color="white" />
           <ModalBody>
-            <Input
-              placeholder="지갑 주소를 입력하세요"
-              value={userAddressManager}
-              onChange={(e) => setUserAddressMananger(e.target.value)}
-              _focus={{
-                outline: "none",
-                boxShadow: "none",
-                borderColor: "teal",
-              }}
-            />
-            {(selectedActionType === "Mint" ||
-              selectedActionType === "Burn" ||
-              selectedActionType === "Recover") && (
+            {/* Recover가 아닌 경우에만 userAddressManager 필드를 표시 */}
+            {selectedActionType !== "Recover" && (
+              <Input
+                placeholder="지갑 주소를 입력하세요"
+                value={userAddressManager}
+                textColor="white"
+                onChange={(e) => setUserAddressMananger(e.target.value)}
+                _focus={{
+                  outline: "none",
+                  boxShadow: "none",
+                  borderColor: "teal",
+                  textColor: "white",
+                }}
+              />
+            )}
+            {(selectedActionType === "추가발행" ||
+              selectedActionType === "소각" ||
+              selectedActionType === "복구") && (
               <Input
                 mt={4}
                 placeholder="수량을 입력하세요"
                 value={amount}
+                textColor="white"
                 onChange={(e) => setAmount(e.target.value)}
                 _focus={{
                   outline: "none",
                   boxShadow: "none",
                   borderColor: "teal",
+                  textColor: "white",
                 }}
               />
+            )}
+            {selectedActionType === "Recover" && (
+              <>
+                <Input
+                  mt={4}
+                  placeholder="보내는 사람의 주소를 입력하세요"
+                  value={fromAddress}
+                  textColor="white"
+                  onChange={(e) => setFromAddress(e.target.value)}
+                  _focus={{
+                    outline: "none",
+                    boxShadow: "none",
+                    borderColor: "teal",
+                    textColor: "white",
+                  }}
+                />
+                <Input
+                  mt={4}
+                  placeholder="받는 사람의 주소를 입력하세요"
+                  value={toAddress}
+                  textColor="white"
+                  onChange={(e) => setToAddress(e.target.value)}
+                  _focus={{
+                    outline: "none",
+                    boxShadow: "none",
+                    borderColor: "teal",
+                    textColor: "white",
+                  }}
+                />
+              </>
             )}
           </ModalBody>
           <ModalFooter>
