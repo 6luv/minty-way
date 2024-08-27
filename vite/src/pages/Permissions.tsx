@@ -247,23 +247,23 @@ const Permissions: React.FC = () => {
       let tx;
       switch (roleType) {
         case "발행권한":
-          tx = await contract.revokeMinter();
+          tx = await contract.revokeMinter({ gasLimit: 5000 });
           foundToken.permissions.isMintable = false;
           break;
         case "소각권한":
-          tx = await contract.revokeBurner();
+          tx = await contract.revokeBurner({ gasLimit: 5000 });
           foundToken.permissions.isBurnable = false;
           break;
         case "동결권한":
-          tx = await contract.revokeFreezer();
+          tx = await contract.revokeFreezer({ gasLimit: 5000 });
           foundToken.permissions.isFreezable = false;
           break;
         case "블랙리스트권한":
-          tx = await contract.revokeBlacklistManager();
+          tx = await contract.revokeBlacklistManager({ gasLimit: 5000 });
           foundToken.permissions.isBlacklistable = false;
           break;
         case "복구권한":
-          tx = await contract.revokeRecoverer();
+          tx = await contract.revokeRecoverer({ gasLimit: 5000 });
           foundToken.permissions.isRecoverable = false;
           break;
         case "소유권변경":
@@ -336,34 +336,34 @@ const Permissions: React.FC = () => {
           tx = await contract.mint(
             userAddressManager,
             ethers.parseUnits(amount, "ether"),
-            { gasLimit: 55000 }
+            { gasLimit: 80000 }
           );
           break;
         case "소각":
           tx = await contract.burn(
             userAddressManager,
             ethers.parseUnits(amount, "ether"),
-            { gasLimit: 55000 }
+            { gasLimit: 80000 }
           );
           break;
         case "주소 동결":
           tx = await contract.freezeAccount(userAddressManager, {
-            gasLimit: 55000,
+            gasLimit: 500000,
           });
           break;
         case "주소 동결 해제":
           tx = await contract.unfreezeAccount(userAddressManager, {
-            gasLimit: 55000,
+            gasLimit: 80000,
           });
           break;
         case "블랙리스트 등록":
           tx = await contract.addToBlacklist(userAddressManager, {
-            gasLimit: 55000,
+            gasLimit: 80000,
           });
           break;
         case "블랙리스트 해제":
           tx = await contract.removeFromBlacklist(userAddressManager, {
-            gasLimit: 55000,
+            gasLimit: 80000,
           });
           break;
         case "복구":
@@ -371,7 +371,7 @@ const Permissions: React.FC = () => {
             fromAddress,
             toAddress,
             ethers.parseUnits(amount, "ether"),
-            { gasLimit: 55000 }
+            { gasLimit: 80000 }
           );
           break;
         default:
@@ -609,7 +609,7 @@ const Permissions: React.FC = () => {
                                 mr={2}
                                 _hover={{ bg: "teal.600" }}
                                 isDisabled={
-                                  data.templateIndex == 2 ? true : false
+                                  data.templateIndex == 2 ? false : true
                                 }
                               >
                                 사용자 관리
