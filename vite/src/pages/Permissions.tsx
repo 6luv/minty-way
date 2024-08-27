@@ -243,27 +243,28 @@ const Permissions: React.FC = () => {
       const foundToken = storedNewTokenList.find(
         (token: IToken) => token.tokenInfo.token_address === contractAddress
       );
+      console.log("foundToken : ", foundToken);
 
       let tx;
       switch (roleType) {
         case "발행권한":
-          tx = await contract.revokeMinter({ gasLimit: 5000 });
+          tx = await contract.revokeMinter({ gasLimit: 50000 });
           foundToken.permissions.isMintable = false;
           break;
         case "소각권한":
-          tx = await contract.revokeBurner({ gasLimit: 5000 });
+          tx = await contract.revokeBurner({ gasLimit: 50000 });
           foundToken.permissions.isBurnable = false;
           break;
         case "동결권한":
-          tx = await contract.revokeFreezer({ gasLimit: 5000 });
+          tx = await contract.revokeFreezer({ gasLimit: 50000 });
           foundToken.permissions.isFreezable = false;
           break;
         case "블랙리스트권한":
-          tx = await contract.revokeBlacklistManager({ gasLimit: 5000 });
+          tx = await contract.revokeBlacklistManager({ gasLimit: 50000 });
           foundToken.permissions.isBlacklistable = false;
           break;
         case "복구권한":
-          tx = await contract.revokeRecoverer({ gasLimit: 5000 });
+          tx = await contract.revokeRecoverer({ gasLimit: 50000 });
           foundToken.permissions.isRecoverable = false;
           break;
         case "소유권변경":
@@ -358,7 +359,7 @@ const Permissions: React.FC = () => {
           break;
         case "블랙리스트 등록":
           tx = await contract.addToBlacklist(userAddressManager, {
-            gasLimit: 80000,
+            gasLimit: 550000,
           });
           break;
         case "블랙리스트 해제":
