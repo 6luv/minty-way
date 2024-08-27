@@ -141,6 +141,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
       borderBottomColor="white"
       borderBottomWidth="2px"
       px={4}
+      zIndex={2}
     >
       <Flex gap={2} position="relative">
         <Button
@@ -161,7 +162,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
           <TbZoom color="teal" size="24px" />
         </Flex>
         {filteredData?.map((v,i) => (
-          <Flex rounded="md" border="2px solid teal" _hover={{ bg: "hoverColor" }} width="640px" h="70px" bgColor="gray.900" position="absolute" right={-60} top={-5 + (i+1) * 60} cursor="pointer" onClick={() => {onClickToken(v);setFilteredData(null);}}>
+          <Flex rounded="md" border="2px solid teal" _hover={{ bg: "hoverColor" }} width="640px" h="70px" bgColor="gray.900" position="absolute" right={-60} top={3 + (i+1) * 60} cursor="pointer" onClick={() => {onClickToken(v);setFilteredData(null);}}>
             <Image src={v.tokenInfo?.logo ? v.tokenInfo.logo : "/coin.png"} alt="coin" w="26px" h="26px" m={4} borderRadius="full"/>
             <Box display="flex" flexDir="column" w="100%" key={i} color="white" fontSize="20px" >
               <Text>{v.tokenInfo.name}</Text>

@@ -53,7 +53,7 @@ type Permissions = {
   오너변경?: boolean;
 };
 
-const c_addr = "0x6Eb8fD78bd0805fa28a00e0053EC737d3126df20"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
+const c_addr = "0xeb6385de3f89b20196dac904b2b50fb5c13a1682"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
@@ -228,7 +228,7 @@ const Permissions: React.FC = () => {
           tx = await contract.revokeRecoverer();
           break;
         case "오너변경":
-          tx = await contract.revokeOwnership();
+          tx = await contract.revokeOwnership({gasLimit:55000});
           break;
         default:
           throw new Error("Unknown role type");
