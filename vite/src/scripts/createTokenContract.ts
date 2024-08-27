@@ -3,6 +3,7 @@ import memeData from "../../artifacts/contracts/permissions/memePlan.sol/MintyWa
 import basicData from "../../artifacts/contracts/permissions/basicPlan.sol/MintyWay_MintBasic.json";
 import proData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 import { pointManagerContractAddress } from "../lib/pointManagerContractAddress";
+import { transferETH } from "./erc20Contract";
 
 function getData(templateIndex: number) {
   if (templateIndex == 0) {
@@ -29,9 +30,12 @@ export async function getCreateTokenContract(
         isFreezable: false,
         isBlacklistable: false,
         isRecoverable: false,
+        isOwnerChangeable: false,
       },
     };
   }
+
+  await transferETH(signer, templateIndex);
 
   const data = getData(templateIndex);
   const dataAbi = data.abi;
@@ -69,6 +73,7 @@ export async function getCreateTokenContract(
         isFreezable: false,
         isBlacklistable: false,
         isRecoverable: false,
+        isOwnerChangeable: false,
       },
     };
   }
@@ -86,6 +91,7 @@ export async function getPermission(
       isFreezable: false,
       isBlacklistable: false,
       isRecoverable: false,
+      isOwnerChangeable: false,
     };
   }
 
@@ -101,6 +107,7 @@ export async function getPermission(
     const isFreezable = await contract.isFreezable();
     const isBlacklistable = await contract.isBlacklistable();
     const isRecoverable = await contract.isRecoverable();
+    const isOwnerChangeable = await contract.isOwnerChangeable();
 
     return {
       isMintable,
@@ -108,6 +115,7 @@ export async function getPermission(
       isFreezable,
       isBlacklistable,
       isRecoverable,
+      isOwnerChangeable,
     };
   } catch (error) {
     console.error(error);

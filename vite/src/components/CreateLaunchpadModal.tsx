@@ -21,7 +21,6 @@ import { deployLaunchpadContract } from "../scripts/launchpadContract";
 import { JsonRpcSigner } from "ethers";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
 import BigNumber from "bignumber.js";
-import { addPoints } from "../scripts/pointContract";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
@@ -580,7 +579,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                   토큰 풀
                 </Text>
                 <Tooltip
-                  label="나눠줄 토큰의 양"
+                  label="나눠줄 토큰의 총량"
                   fontSize="xl"
                   border="3px solid"
                   borderColor="teal"

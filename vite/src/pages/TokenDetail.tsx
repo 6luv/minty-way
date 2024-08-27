@@ -71,6 +71,15 @@ const TokenDetail: FC = () => {
   const [totalSupply, setTotalSupply] = useState<number>(0);
   const [owner, setOwner] = useState<string>("");
 
+  const permissionTypeMap: { [key: string]: string } = {
+    isMintable: "발행 권한",
+    isBurnable: "소각 권한",
+    isFreezable: "동결 권한",
+    isBlacklistable: "블랙리스트 권한",
+    isRecoverable: "복구 권한",
+    isOwnerChangeable: "오너 변경",
+  };
+
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
     showToast(
@@ -103,6 +112,10 @@ const TokenDetail: FC = () => {
       }
     };
 
+    fetchTotalSupply();
+  }, [signer, token]);
+
+  useEffect(() => {
     const fetchOwner = async () => {
       try {
         setOwner(await getOwner(token.tokenInfo.token_address, signer));
@@ -111,11 +124,8 @@ const TokenDetail: FC = () => {
       }
     };
 
-    fetchTotalSupply();
     fetchOwner();
-  }, []);
-
-  useEffect(() => console.log("totalSupply 2 : ", totalSupply), [totalSupply]);
+  }, [signer, token]);
 
   useEffect(() => {
     const foundLaunchpad = launchpadList.find(
@@ -322,11 +332,9 @@ const TokenDetail: FC = () => {
                   <Text fontWeight="bold" fontSize="20px" mb={2}>
                     발행량
                   </Text>
+
                   <Text fontWeight="bold" fontSize="24px">
                     {weiToEth(token.tokenInfo.total_supply).toLocaleString()}
-                    {/* {token.templateIndex == 0
-                      ? Number(token.tokenInfo.total_supply).toLocaleString()
-                      : Number(totalSupply).toLocaleString()} */}
                   </Text>
                 </Flex>
                 <Flex
@@ -483,10 +491,12 @@ const TokenDetail: FC = () => {
                 <Text fontSize="24px" fontWeight="bold">
                   토큰 권한
                 </Text>
-                <ExternalRightArrowButton
-                  href={`${window.location.origin}/permissions`}
-                  size="md"
-                />
+                {owner == signer?.address && (
+                  <ExternalRightArrowButton
+                    href={`${window.location.origin}/permissions`}
+                    size="md"
+                  />
+                )}
               </Flex>
               <Divider borderColor="gray.600" />
             </Flex>
@@ -509,17 +519,17 @@ const TokenDetail: FC = () => {
                 >
                   <Flex alignItems="center" gap={2}>
                     <Text fontSize="24px" fontWeight="bold" color="white">
-                      {key.replace(/^is/, "").replace(/([A-Z])/g, " $1")}
+                      {permissionTypeMap[key]}
                     </Text>
                   </Flex>
                   <Flex justifyContent="center" alignItems="center" gap={2}>
                     <Icon
-                      as={value ? TbCircleCheck : TbCircleX}
-                      color={value ? "green.400" : "red.400"}
+                      as={value ? TbCircleX : TbCircleCheck}
+                      color={value ? "red.400" : "green.400"}
                       boxSize="24px"
                     />
                     <Text fontSize="20px" fontWeight="bold" color="white">
-                      {value ? "권한 없음" : "권한 있음"}
+                      {value ? "권한 있음" : "권한 없음"}
                     </Text>
                   </Flex>
                 </GridItem>
@@ -536,7 +546,7 @@ const TokenDetail: FC = () => {
         signer={signer}
       />
       <SocialLinkEditModal
-        tokenAddress={token.token_address}
+        tokenAddress={token.tokenInfo.token_address}
         isOpen={isSocialLinkModalOpen}
         onClose={onSocialLinkModalClose}
         github={github}

@@ -18,6 +18,7 @@ import {
   StepStatus,
   StepTitle,
   Text,
+  Tooltip,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import { useLocation, useOutletContext } from "react-router-dom";
@@ -55,6 +56,7 @@ import { getLotteryResult } from "../utils/random";
 import { getOwner } from "../scripts/erc20Contract";
 import { ethToWei, weiToEth } from "../utils/formatEthWei";
 import { deductPoints } from "../scripts/pointContract";
+import { QuestionOutlineIcon } from "@chakra-ui/icons";
 
 const LaunchpadDetail: FC = () => {
   const location = useLocation();
@@ -123,9 +125,11 @@ const LaunchpadDetail: FC = () => {
 
   useEffect(() => {
     const token = tokenAddress;
+    console.log("token", tokenAddress);
     const savedLinks = JSON.parse(
       localStorage.getItem(`socialLinks_${token}`) || "{}"
     );
+
     if (savedLinks) {
       setGithub(savedLinks.github || "");
       setX(savedLinks.x || "");
@@ -166,7 +170,7 @@ const LaunchpadDetail: FC = () => {
     setBuyTicketLoading(true);
 
     if (!isSubscriber) {
-      showToast("구독자가 아닙니다..", "", "error");
+      showToast("구독자가 아닙니다.", "", "error");
       setBuyTicketLoading(false);
       return;
     }
@@ -293,6 +297,8 @@ const LaunchpadDetail: FC = () => {
     console.log("launchpad : ", step);
     setStep(step);
   }, [step]);
+
+  useEffect(() => console.log("github", github), []);
 
   const handleLotteryResult = async () => {
     if (!tokenAddress || !signer) return;
@@ -610,17 +616,22 @@ const LaunchpadDetail: FC = () => {
             <LaunchpadTimer launchpad={launchpad} />
             {now >= launchpad.subscriptionStartTime + KST_OFFSET &&
               now < launchpad.subscriptionEndTime + KST_OFFSET && (
-                <Button
-                  bgColor="teal"
-                  _hover={{ bgColor: "teal.400" }}
-                  onClick={onClickSubscription}
-                  isLoading={subscriptionLoading}
-                  isDisabled={subscriptionLoading || isSubscriber}
-                >
-                  <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
-                    구독
+                <Flex flexDir="column" gap={1}>
+                  <Text color="#ffd700" fontWeight="bold" fontSize="20px">
+                    -1,000 포인트
                   </Text>
-                </Button>
+                  <Button
+                    bgColor="teal"
+                    _hover={{ bgColor: "teal.400" }}
+                    onClick={onClickSubscription}
+                    isLoading={subscriptionLoading}
+                    isDisabled={subscriptionLoading || isSubscriber}
+                  >
+                    <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
+                      구독
+                    </Text>
+                  </Button>
+                </Flex>
               )}
             {now >= launchpad.ticketStartTime + KST_OFFSET &&
               now < launchpad.ticketEndTime + KST_OFFSET && (
@@ -748,9 +759,25 @@ const LaunchpadDetail: FC = () => {
             borderColor="teal"
             borderRadius="lg"
           >
-            <Text fontWeight="bold" fontSize="18px" p={2}>
-              토큰 풀
-            </Text>
+            <Flex justifyContent="space-between">
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                토큰 풀
+              </Text>
+              <Flex alignSelf="center" p={2} color="gray.400">
+                <Tooltip
+                  label="나눠줄 토큰의 총량"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
+              </Flex>
+            </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
               {Number(launchpad.launchpadInfo.tokenPool).toLocaleString()}
@@ -799,7 +826,10 @@ const LaunchpadDetail: FC = () => {
           >
             <Flex justifyContent="space-between" alignItems="center">
               <Text fontWeight="bold" fontSize="18px" p={2}>
-                총 모금액
+                목표 모금액
+              </Text>
+              <Text fontWeight="bold" fontSize="18px" p={2} color="gray.500">
+                ETH
               </Text>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />

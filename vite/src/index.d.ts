@@ -11,18 +11,13 @@ interface ICreateToken {
   tokenOwner: string | undefined;
 }
 
-// interface IToken {
-//   tokenAddress: string;
-//   balance: number;
-//   token: ICreateToken;
-// }
-
 interface IPermissions {
   isMintable: boolean;
   isBurnable: boolean;
   isFreezable: boolean;
   isBlacklistable: boolean;
   isRecoverable: boolean;
+  isOwnerChangeable: boolean;
 }
 
 interface ITemplate {

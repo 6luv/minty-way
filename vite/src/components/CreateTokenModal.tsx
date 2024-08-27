@@ -361,7 +361,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
               <Flex flexDir="column" p={4} w="85%">
                 <Flex flexDir="column" alignItems="start" mb={2} gap={1}>
                   <Text fontWeight="bold" fontSize="20px" color="white">
-                    토큰 Owner
+                    토큰 소유자
                   </Text>
                   <Text fontWeight="bold" fontSize="16px" color="gray.400">
                     토큰 소유자 지갑 주소
@@ -395,10 +395,10 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     w="50%"
                   >
                     <Text fontWeight="bold" fontSize="20px" color="white">
-                      Mintable
+                      추가 발행
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                      다른 지갑 주소에 생성된 토큰을 추가 발행할 수 있는 권한 부여 가능
+                      토큰을 추가 발행할 수 있는 기능
                     </Text>
                   </Flex>
                   <Flex
@@ -409,10 +409,10 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     w="50%"
                   >
                     <Text fontWeight="bold" fontSize="20px" color="white">
-                      Burnable
+                      토큰 소각
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                      다른 지갑 주소에 생성된 토큰을 소각할 수 있는 권한 부여 가능
+                      토큰을 소각할 수 있는 기능
                     </Text>
                   </Flex>
                 </Flex>
@@ -429,7 +429,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     w="40%"
                   >
                     <Text fontWeight="bold" fontSize="20px" color="white">
-                      Freeze
+                      동결
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
                       특정 지갑 주소의 토큰 전송 기능을 제한
@@ -443,7 +443,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     w="40%"
                   >
                     <Text fontWeight="bold" fontSize="20px" color="white">
-                      Blacklist
+                      블랙리스트
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
                       특정 지갑 주소의 토큰 전송/수령 기능을 제한
@@ -457,10 +457,10 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     w="40%"
                   >
                     <Text fontWeight="bold" fontSize="20px" color="white">
-                      Recover
+                      토큰 복구
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                      특정 지갑에서 타 지갑으로 토큰 강제 전송 가능
+                      잘못 전송된 토큰을 복구할 수 있는 기능
                     </Text>
                   </Flex>
                 </Flex>

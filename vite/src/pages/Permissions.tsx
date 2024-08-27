@@ -420,7 +420,7 @@ const Permissions: React.FC = () => {
                           토큰 이름
                         </Th>
                         <Th
-                          w="25%"
+                          w="20%"
                           fontSize="md"
                           fontWeight="bold"
                           color="gray.400"
@@ -428,7 +428,7 @@ const Permissions: React.FC = () => {
                           컨트랙트 주소
                         </Th>
                         <Th
-                          w="40%"
+                          w="45%"
                           textAlign="left"
                           fontSize="md"
                           fontWeight="bold"
@@ -466,6 +466,7 @@ const Permissions: React.FC = () => {
                             <Flex alignItems="center" gap={1}>
                               <Text
                                 mr={2}
+                                w="40%"
                                 wordBreak="break-all"
                                 color="teal.300"
                                 fontWeight="bold"
@@ -586,7 +587,7 @@ const Permissions: React.FC = () => {
                           토큰 이름
                         </Th>
                         <Th
-                          w="25%"
+                          w="20%"
                           fontSize="md"
                           fontWeight="bold"
                           color="gray.400"
@@ -594,7 +595,7 @@ const Permissions: React.FC = () => {
                           컨트랙트 주소
                         </Th>
                         <Th
-                          w="40%"
+                          w="45%"
                           textAlign="left"
                           fontSize="md"
                           fontWeight="bold"
@@ -629,6 +630,7 @@ const Permissions: React.FC = () => {
                             <Flex alignItems="center" gap={1}>
                               <Text
                                 mr={2}
+                                w="40%"
                                 wordBreak="break-all"
                                 color="teal.300"
                                 fontWeight="bold"

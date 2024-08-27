@@ -1,6 +1,7 @@
 import { ethers, JsonRpcSigner } from "ethers";
 import erc20Data from "../../artifacts/@openzeppelin/contracts/token/ERC20/ERC20.sol/ERC20.json" assert { type: "json" };
 import ownableData from "../../artifacts/@openzeppelin/contracts/access/Ownable.sol/Ownable.json" assert { type: "json" };
+import { getWallet } from "./launchpadManagerContract";
 
 export async function getBalance(
   tokenAddress: string,
@@ -47,6 +48,39 @@ export async function getOwner(
     const owner = await contract.owner();
     console.log("owner : ", owner);
     return owner;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}
+
+export async function transferETH(
+  signer: JsonRpcSigner | null,
+  templateIndex: number
+) {
+  if (!signer) return;
+
+  try {
+    const wallet = await getWallet();
+
+    let amount;
+    if (templateIndex == 0) {
+      amount = BigInt("200000000000000");
+    } else if (templateIndex == 1) {
+      amount = BigInt("2000000000");
+    } else {
+      amount = BigInt("2000000000");
+    }
+
+    const tx = await signer.sendTransaction({
+      to: wallet.address,
+      value: amount,
+      gasLimit: 30000,
+    });
+
+    await tx.wait();
+
+    console.log(tx);
   } catch (error) {
     console.error(error);
     throw error;
