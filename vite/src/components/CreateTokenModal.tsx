@@ -36,7 +36,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [name, setName] = useState<string>("");
   const [symbol, setSymbol] = useState<string>("");
   const [initialSupply, setInitialSupply] = useState<number>(0);
-  const [totalSupply, setTotalSupply] = useState<number>(0);
+  // const [totalSupply, setTotalSupply] = useState<number>(0);
   const { newTokenList, setNewTokenList } = useOutletContext<OutletContext>();
   const [tokenOwner, setTokenOwner] = useState<string | undefined>(
     signer?.address
@@ -46,11 +46,11 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
   const { showToast } = useToastNotification();
 
-  useEffect(() => {
-    if (templateIndex === 0) {
-      setTotalSupply(initialSupply);
-    }
-  }, [initialSupply, templateIndex]);
+  // useEffect(() => {
+  //   if (templateIndex === 0) {
+  //     setTotalSupply(initialSupply);
+  //   }
+  // }, [initialSupply, templateIndex]);
 
   useEffect(() => {
     handleClose();
@@ -62,7 +62,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     setName("");
     setSymbol("");
     setInitialSupply(0);
-    setTotalSupply(0);
+    // setTotalSupply(0);
     setTokenOwner(signer?.address);
     onClose();
   };
@@ -92,14 +92,14 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       logo: newToken.image as string,
       name: newToken.name,
       percentage_relative_to_total_supply:
-        (balance / newToken.totalSupply) * 100,
+        (balance / newToken.initialSupply) * 100,
       possible_spam: false,
       symbol: newToken.symbol,
       thumbnail: newToken.image as string,
       token_address: newTokenAddress,
-      total_supply: newToken.totalSupply,
+      total_supply: newToken.initialSupply,
       total_supply_formatted: (
-        Number(newToken.totalSupply) / Math.pow(10, 18)
+        Number(newToken.initialSupply) / Math.pow(10, 18)
       ).toFixed(18),
       verified_contract: false,
     };
@@ -129,7 +129,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       !name ||
       !symbol ||
       initialSupply < 0 ||
-      totalSupply < 0 ||
+      // totalSupply < 0 ||
       !tokenOwner
     ) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
@@ -142,7 +142,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       symbol,
       image: selectedImage,
       initialSupply,
-      totalSupply,
+      // totalSupply,
       tokenOwner,
     };
 
@@ -308,9 +308,9 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   color="white"
                   onChange={(e) => {
                     setInitialSupply(Number(e.target.value));
-                    if (templateIndex === 0) {
-                      setTotalSupply(Number(e.target.value));
-                    }
+                    // if (templateIndex === 0) {
+                    //   setTotalSupply(Number(e.target.value));
+                    // }
                   }}
                   _focus={{
                     bgColor: "gray.700",
@@ -337,16 +337,18 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   h="50px"
                   color="white"
                   value={
-                    totalSupply === 0
-                      ? templateIndex === 0
-                        ? ""
-                        : "제한 없음"
-                      : totalSupply
+                    initialSupply === 0 ? "" : initialSupply
+                    // totalSupply === 0
+                    //   ? templateIndex === 0
+                    //     ? ""
+                    //     : "제한 없음"
+                    //   : totalSupply
                   }
-                  onChange={(e) => {
-                    if (templateIndex !== 0) {
-                      setTotalSupply(Number(e.target.value));
-                    }
+                  onChange={() => {
+                    initialSupply;
+                    // if (templateIndex !== 0) {
+                    //   setTotalSupply(Number(e.target.value));
+                    // }
                   }}
                   isDisabled={true}
                   _focus={{

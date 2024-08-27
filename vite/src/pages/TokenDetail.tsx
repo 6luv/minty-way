@@ -101,19 +101,16 @@ const TokenDetail: FC = () => {
 
     const fetchTotalSupply = async () => {
       try {
-        console.log("totalSupply 1 : ", token.tokenInfo.total_supply);
-        if (token.tokenInfo.total_supply == 0) {
-          setTotalSupply(
-            Number(await getTotalSupply(token.tokenInfo.token_address, signer))
-          );
-        }
+        setTotalSupply(
+          await getTotalSupply(token.tokenInfo.token_address, signer)
+        );
       } catch (error) {
         console.error(error);
       }
     };
 
     fetchTotalSupply();
-  }, [signer, token]);
+  }, [signer, token, window.location.href]);
 
   useEffect(() => {
     const fetchOwner = async () => {
@@ -332,9 +329,8 @@ const TokenDetail: FC = () => {
                   <Text fontWeight="bold" fontSize="20px" mb={2}>
                     발행량
                   </Text>
-
                   <Text fontWeight="bold" fontSize="24px">
-                    {weiToEth(token.tokenInfo.total_supply).toLocaleString()}
+                    {Number(totalSupply).toLocaleString()}
                   </Text>
                 </Flex>
                 <Flex

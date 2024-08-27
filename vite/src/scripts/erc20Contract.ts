@@ -2,6 +2,7 @@ import { ethers, JsonRpcSigner } from "ethers";
 import erc20Data from "../../artifacts/@openzeppelin/contracts/token/ERC20/ERC20.sol/ERC20.json" assert { type: "json" };
 import ownableData from "../../artifacts/@openzeppelin/contracts/access/Ownable.sol/Ownable.json" assert { type: "json" };
 import { getWallet } from "./launchpadManagerContract";
+import { weiToEth } from "../utils/formatEthWei";
 
 export async function getBalance(
   tokenAddress: string,
@@ -23,13 +24,15 @@ export async function getBalance(
 export async function getTotalSupply(
   tokenAddress: string,
   signer: JsonRpcSigner | null
-): Promise<string> {
+): Promise<number> {
   if (!signer) throw "";
 
   try {
     const contract = new ethers.Contract(tokenAddress, erc20Data.abi, signer);
     const totalSupply = await contract.totalSupply();
-    const totalSupplyToEth = ethers.formatEther(totalSupply.toString());
+    const totalSupplyToEth = weiToEth(totalSupply.toString());
+    console.log("totalSupply", totalSupply);
+    console.log("totalSupplyToEth", totalSupplyToEth);
     return totalSupplyToEth;
   } catch (error) {
     console.error(error);

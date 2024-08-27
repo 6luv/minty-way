@@ -9,7 +9,6 @@ import {
   Box,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
-import Search from "../components/Search";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
@@ -134,7 +133,13 @@ const MyPage: FC = () => {
               <Text color="white" fontSize="2xl" fontWeight="bold">
                 내 토큰
               </Text>
-              <SearchMy tokens={tokens} filteredData={filteredData} setFilteredData={setFilteredData} width="300px" placeholder="토큰 검색" />
+              <SearchMy
+                tokens={tokens}
+                filteredData={filteredData}
+                setFilteredData={setFilteredData}
+                width="300px"
+                placeholder="토큰 검색"
+              />
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Grid
@@ -144,7 +149,10 @@ const MyPage: FC = () => {
               mt={4}
               className="styled-scrollbar"
             >
-              {(filteredData && filteredData.length > 0 ? filteredData : tokens).map((v, i) => (
+              {(filteredData && filteredData.length > 0
+                ? filteredData
+                : tokens
+              ).map((v, i) => (
                 <GridItem
                   key={i}
                   w="95%"

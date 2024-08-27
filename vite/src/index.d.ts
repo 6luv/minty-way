@@ -7,7 +7,6 @@ interface ICreateToken {
   symbol: string;
   image: string | ArrayBuffer | null | undefined;
   initialSupply: number;
-  totalSupply: number;
   tokenOwner: string | undefined;
 }
 
