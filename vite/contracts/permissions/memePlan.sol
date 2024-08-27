@@ -45,4 +45,9 @@ contract MintyWay_MintMeme is ERC20, Ownable {
         require(isOwnerChangeable = true, "this contract is not Owner Changeable");
     }
 
+    function revokeOwnership() public onlyOwner {
+        _transferOwnership(address(0));
+        isOwnerChangeable = false;
+    }
+
 }

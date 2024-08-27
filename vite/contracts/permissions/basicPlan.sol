@@ -52,6 +52,13 @@ contract MintyWay_MintBasic is ERC20, AccessControlEnumerable, Ownable {
         pointsManager.addPoints(msg.sender, 40);
     }
 
+    function transferOwnership(address newOwner) public override onlyOwner {
+        require(isOwnerChangeable = true, "this contract is not Owner Changeable");
+        if (newOwner == address(0)) {
+            revert OwnableInvalidOwner(address(0));
+        }
+        _transferOwnership(newOwner);
+    }
 
     function addMinter(address account) public onlyOwner {
         grantRole(MINTER_ROLE, account);
