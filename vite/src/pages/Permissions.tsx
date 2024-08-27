@@ -336,34 +336,34 @@ const Permissions: React.FC = () => {
           tx = await contract.mint(
             userAddressManager,
             ethers.parseUnits(amount, "ether"),
-            { gasLimit: 55000 }
+            { gasLimit: 80000 }
           );
           break;
         case "소각":
           tx = await contract.burn(
             userAddressManager,
             ethers.parseUnits(amount, "ether"),
-            { gasLimit: 55000 }
+            { gasLimit: 80000 }
           );
           break;
         case "주소 동결":
           tx = await contract.freezeAccount(userAddressManager, {
-            gasLimit: 55000,
+            gasLimit: 500000,
           });
           break;
         case "주소 동결 해제":
           tx = await contract.unfreezeAccount(userAddressManager, {
-            gasLimit: 55000,
+            gasLimit: 80000,
           });
           break;
         case "블랙리스트 등록":
           tx = await contract.addToBlacklist(userAddressManager, {
-            gasLimit: 55000,
+            gasLimit: 80000,
           });
           break;
         case "블랙리스트 해제":
           tx = await contract.removeFromBlacklist(userAddressManager, {
-            gasLimit: 55000,
+            gasLimit: 80000,
           });
           break;
         case "복구":
@@ -371,7 +371,7 @@ const Permissions: React.FC = () => {
             fromAddress,
             toAddress,
             ethers.parseUnits(amount, "ether"),
-            { gasLimit: 55000 }
+            { gasLimit: 80000 }
           );
           break;
         default:
@@ -609,7 +609,7 @@ const Permissions: React.FC = () => {
                                 mr={2}
                                 _hover={{ bg: "teal.600" }}
                                 isDisabled={
-                                  data.templateIndex == 2 ? true : false
+                                  data.templateIndex == 2 ? false : true
                                 }
                               >
                                 사용자 관리
