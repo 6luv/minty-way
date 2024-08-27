@@ -21,6 +21,7 @@ import { deployLaunchpadContract } from "../scripts/launchpadContract";
 import { JsonRpcSigner } from "ethers";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
 import BigNumber from "bignumber.js";
+import { addPoints } from "../scripts/pointContract";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;

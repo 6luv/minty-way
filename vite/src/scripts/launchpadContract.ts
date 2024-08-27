@@ -6,8 +6,9 @@ import {
   getLaunchpadManagerContract,
   getLaunchpad,
 } from "../scripts/launchpadManagerContract";
-import BigNumber from "bignumber.js";
 import { ethToWei } from "../utils/formatEthWei";
+import pointData from "../../artifacts/contracts/points/pointsManager.sol/PointsManager.json";
+import { pointManagerContractAddress } from "../lib/pointManagerContractAddress";
 
 async function getLaunchpadContract(
   tokenAddress: string,
@@ -45,6 +46,14 @@ export async function deployLaunchpadContract(
 
   const launchpadContract = await contractFactory.deploy(tokenAddress);
   await launchpadContract.waitForDeployment();
+
+  const pointContract = new ethers.Contract(
+    pointManagerContractAddress,
+    pointData.abi,
+    wallet
+  );
+
+  await pointContract.addPoints(signer, 500);
 
   try {
     await depositToken(

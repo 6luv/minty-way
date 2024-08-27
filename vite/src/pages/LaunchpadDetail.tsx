@@ -54,6 +54,7 @@ import {
 import { getLotteryResult } from "../utils/random";
 import { getOwner } from "../scripts/erc20Contract";
 import { ethToWei, weiToEth } from "../utils/formatEthWei";
+import { deductPoints } from "../scripts/pointContract";
 
 const LaunchpadDetail: FC = () => {
   const location = useLocation();
@@ -139,12 +140,13 @@ const LaunchpadDetail: FC = () => {
     if (!tokenAddress || !signer || !launchpad) return;
     setSubscriptionLoading(true);
 
-    if (point < -1000) {
+    if (point < 1000) {
       // 미정
       showToast("포인트 부족", "1,000 포인트로 구독할 수 있습니다.", "error");
       setSubscriptionLoading(false);
     } else {
       try {
+        await deductPoints(signer, 1000);
         await subscription(signer, tokenAddress);
         setSubscriberCount(await getSubscriberCount(tokenAddress, signer));
         setIsSubscriber(await isSubscribe(tokenAddress, signer));
@@ -269,7 +271,11 @@ const LaunchpadDetail: FC = () => {
       const targetAmountToWei = await ethToWei(
         launchpad.launchpadInfo.targetAmount
       );
-      await redemption(launchpad.tokenAddress, owner, targetAmountToWei);
+      await redemption(
+        launchpad.tokenAddress,
+        owner,
+        Number(targetAmountToWei)
+      );
     } catch (error) {
       console.error(error);
     }
@@ -676,11 +682,6 @@ const LaunchpadDetail: FC = () => {
                   )}
                 </Flex>
               )}
-            <Text
-              color="white"
-              fontWeight="bold"
-              fontSize="24px"
-            >{`${winnerTicket}장 당첨`}</Text>
             {now >= launchpad.redemptionTime + KST_OFFSET && (
               <Flex gap={4}>
                 {isWinner && (
