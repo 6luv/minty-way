@@ -42,7 +42,7 @@ import erc20PermissionsControlData from "../../artifacts/contracts/permissions/p
 import { useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 
-// Permissions 타입 정의
+//  Permissions 타입 정의
 type Permissions = {
   발행권한?: boolean;
   소각권한?: boolean;
