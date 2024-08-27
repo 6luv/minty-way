@@ -34,6 +34,8 @@ import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
 import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
+import { useOutletContext } from "react-router-dom";
+import { OutletContext } from "../components/Layout";
 
 // Permissions 타입 정의
 type Permissions = {
@@ -45,7 +47,7 @@ type Permissions = {
   owner?: boolean;
 };
 
-const c_addr = "0xD084c25ceE0B8Bd33A11c0a795934d9997884d09"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
+const c_addr = "0x2EEf13cDc290c703950C867740827FeeBfe72589"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
@@ -57,6 +59,7 @@ const isPermissionGranted = (
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { signer } = useOutletContext<OutletContext>();
   const {
     isOpen: isRevokeModalOpen,
     onOpen: onRevokeModalOpen,
@@ -78,18 +81,18 @@ const Permissions: React.FC = () => {
     }
 
     try {
-      const provider = new ethers.JsonRpcProvider(
-        "https://arb1.arbitrum.io/rpc"
-      );
-      const wallet = new ethers.Wallet(
-        import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
-        provider
-      );
+      // const provider = new ethers.JsonRpcProvider(
+      //   "https://arb1.arbitrum.io/rpc"
+      // );
+      // const wallet = new ethers.Wallet(
+      //   import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
+      //   provider
+      // );
       const contractAddress = c_addr;
       const contract = new ethers.Contract(
         contractAddress,
         erc20PermissionsControlData.abi,
-        wallet
+        signer
       );
 
       let tx;

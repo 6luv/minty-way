@@ -35,7 +35,7 @@ import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { ethers } from "ethers";
 import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 
-const c_addr = "0xD084c25ceE0B8Bd33A11c0a795934d9997884d09"; // 컨트랙트 주소
+const c_addr = "0x2EEf13cDc290c703950C867740827FeeBfe72589"; // 컨트랙트 주소
 
 const TokenManagement: React.FC = () => {
   const { showToast } = useToastNotification();

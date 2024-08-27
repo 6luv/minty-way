@@ -16,6 +16,7 @@ contract MintyWay_MintMeme is ERC20, Ownable {
     bool public isFreezable = false;
     bool public isBlacklistable = false;
     bool public isRecoverable = false;
+    bool public isOwnerChangeable = false;
 
     IPointsManager public pointsManager;
 
@@ -38,6 +39,10 @@ contract MintyWay_MintMeme is ERC20, Ownable {
     function burn(address from, uint256 amount) public onlyOwner {
         _burn(from, amount);
         pointsManager.addPoints(msg.sender, 40);
+    }
+
+    function transferOwnership(address newOwner) public override onlyOwner {
+        require(isOwnerChangeable = true, "this contract is not Owner Changeable");
     }
 
 }
