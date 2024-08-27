@@ -165,6 +165,7 @@ const CreateToken: FC = () => {
         </Box>
       </Flex>
       <CreateTokenModal
+        signer={signer}
         isOpen={isOpen}
         onClose={onClose}
         templateIndex={selectedTemplateIndex}

@@ -47,8 +47,14 @@ import {
   getIsNonWinner,
   claim,
   refund,
+  redemption,
+  getWinnerTicket,
+  getIsRedemptionExcuted,
 } from "../scripts/launchpadContract";
 import { getLotteryResult } from "../utils/random";
+import { getOwner } from "../scripts/erc20Contract";
+import { ethToWei, weiToEth } from "../utils/formatEthWei";
+import { deductPoints } from "../scripts/pointContract";
 
 const LaunchpadDetail: FC = () => {
   const location = useLocation();
@@ -60,6 +66,7 @@ const LaunchpadDetail: FC = () => {
   const [subscriberCount, setSubscriberCount] = useState<number>(0);
   const [isSubscriber, setIsSubscriber] = useState<boolean>();
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
+  const [owner, setOwner] = useState<string>("");
 
   const [ticketAmount, setTicketAmount] = useState<number>(0);
   const [totalTicketAmount, setTotalTicketAmount] = useState<number>(0);
@@ -69,6 +76,7 @@ const LaunchpadDetail: FC = () => {
   const [now, setNow] = useState(() => new Date().getTime() + KST_OFFSET);
   const [isWinner, setIsWinner] = useState<boolean>(false);
   const [isNonWinner, setIsNonWinner] = useState<boolean>(false);
+  const [winnerTicket, setWinnerTicket] = useState<number>(0);
 
   const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null);
   const [claimLoading, setClaimLoading] = useState<boolean>(false);
@@ -85,23 +93,33 @@ const LaunchpadDetail: FC = () => {
     if (!tokenAddress || !signer) return;
 
     const fetchData = async () => {
-      setIsSubscriber(await isSubscribe(tokenAddress, signer.address));
-      setSubscriberCount(await getSubscriberCount(tokenAddress));
-      setIsExcuted(await getIsExcuted(tokenAddress));
-      setTotalTicketAmount(
-        Number(await getTicketAmount(tokenAddress, signer.address))
-      );
+      setIsSubscriber(await isSubscribe(tokenAddress, signer));
+      setSubscriberCount(await getSubscriberCount(tokenAddress, signer));
+      setIsExcuted(await getIsExcuted(tokenAddress, signer));
+      setTotalTicketAmount(Number(await getTicketAmount(tokenAddress, signer)));
     };
 
     const fetchLotteryResult = async () => {
       if (!isExecuted) return;
-      setIsWinner(await getIsWinner(tokenAddress, signer.address));
-      setIsNonWinner(await getIsNonWinner(tokenAddress, signer.address));
+      setIsWinner(await getIsWinner(tokenAddress, signer));
+      setIsNonWinner(await getIsNonWinner(tokenAddress, signer));
     };
 
     fetchData();
     fetchLotteryResult();
   }, [signer]);
+
+  useEffect(() => {
+    const fetchOwner = async () => {
+      try {
+        setOwner(await getOwner(launchpad.tokenAddress, signer));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchOwner();
+  }, [launchpad]);
 
   useEffect(() => {
     const token = tokenAddress;
@@ -128,9 +146,10 @@ const LaunchpadDetail: FC = () => {
       setSubscriptionLoading(false);
     } else {
       try {
-        await subscription(signer.address, tokenAddress, point);
-        setSubscriberCount(await getSubscriberCount(tokenAddress));
-        setIsSubscriber(await isSubscribe(tokenAddress, signer.address));
+        await deductPoints(signer, 1000);
+        await subscription(signer, tokenAddress);
+        setSubscriberCount(await getSubscriberCount(tokenAddress, signer));
+        setIsSubscriber(await isSubscribe(tokenAddress, signer));
         setPoint(point - 1000);
         showToast("구독이 완료되었습니다.", "", "success");
       } catch (error) {
@@ -157,15 +176,17 @@ const LaunchpadDetail: FC = () => {
       setBuyTicketLoading(false);
     } else {
       try {
+        console.log(
+          "ticketPrice : ",
+          ethToWei(launchpad.launchpadInfo.pricePerTicket)
+        );
         await buyTicket(
           tokenAddress,
-          signer.address,
+          signer,
           launchpad.launchpadInfo.pricePerTicket,
           ticketAmount
         );
-        setTotalTicketAmount(
-          await getTicketAmount(tokenAddress, signer.address)
-        );
+        setTotalTicketAmount(await getTicketAmount(tokenAddress, signer));
         showToast(`${ticketAmount}장 구매되었습니다.`, "", "success");
       } catch (error) {
         console.error(error);
@@ -180,7 +201,7 @@ const LaunchpadDetail: FC = () => {
     const fetchTotalTicketAmount = async () => {
       if (!signer || !tokenAddress) return;
 
-      setTotalTicketAmount(await getTicketAmount(tokenAddress, signer.address));
+      setTotalTicketAmount(await getTicketAmount(tokenAddress, signer));
     };
 
     fetchTotalTicketAmount();
@@ -205,10 +226,10 @@ const LaunchpadDetail: FC = () => {
       now < launchpad.lotteryEndTime + KST_OFFSET
     ) {
       const getBuyerList = async () => {
-        if ((await getIsExcuted(tokenAddress)) || isExecuted) return;
+        if ((await getIsExcuted(tokenAddress, signer)) || isExecuted) return;
 
         try {
-          const buyerList = await getBuyer(tokenAddress);
+          const buyerList = await getBuyer(tokenAddress, signer);
           const { winners, nonWinners } = getLotteryResult(
             buyerList,
             launchpad.launchpadInfo.winningTickets
@@ -225,10 +246,48 @@ const LaunchpadDetail: FC = () => {
     }
 
     if (now > launchpad.redemptionTime + KST_OFFSET && intervalId) {
+      handleWinnerTicket(tokenAddress);
+      handleRedemption(launchpad);
       clearInterval(intervalId);
       handleLotteryResult();
     }
   }, [now]);
+
+  const handleRedemption = async (launchpad: ILaunchpad) => {
+    try {
+      const isRedemptionExcuted = await getIsRedemptionExcuted(
+        tokenAddress,
+        signer
+      );
+      console.log("isRedemptionExcuted : ", isRedemptionExcuted);
+      if (isRedemptionExcuted) return;
+
+      const owner = await getOwner(launchpad.tokenAddress, signer);
+      console.log("redemption owner :", owner);
+      console.log(
+        "launchpadInfo :",
+        await ethToWei(launchpad.launchpadInfo.targetAmount)
+      );
+      const targetAmountToWei = await ethToWei(
+        launchpad.launchpadInfo.targetAmount
+      );
+      await redemption(
+        launchpad.tokenAddress,
+        owner,
+        Number(targetAmountToWei)
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleWinnerTicket = async (tokenAddress: string) => {
+    try {
+      setWinnerTicket(await getWinnerTicket(tokenAddress, signer));
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
     console.log("launchpad : ", step);
@@ -239,8 +298,8 @@ const LaunchpadDetail: FC = () => {
     if (!tokenAddress || !signer) return;
 
     try {
-      setIsWinner(await getIsWinner(tokenAddress, signer.address));
-      setIsNonWinner(await getIsNonWinner(tokenAddress, signer.address));
+      setIsWinner(await getIsWinner(tokenAddress, signer));
+      setIsNonWinner(await getIsNonWinner(tokenAddress, signer));
     } catch (error) {
       console.log(error);
     }
@@ -251,7 +310,14 @@ const LaunchpadDetail: FC = () => {
 
     try {
       setClaimLoading(true);
-      await claim(tokenAddress);
+
+      const claimTokenAmount =
+        launchpad.launchpadInfo.pricePerTicket /
+        launchpad.launchpadInfo.pricePerToken;
+
+      console.log("claimTokenAmount : ", Math.floor(claimTokenAmount));
+
+      await claim(tokenAddress, signer, Math.floor(claimTokenAmount));
       showToast("토큰 전송이 완료되었습니다.", "", "success");
       setIsWinner(false);
     } catch (error) {
@@ -259,7 +325,7 @@ const LaunchpadDetail: FC = () => {
       showToast("토큰 전송이 실패했습니다.", "", "error");
     } finally {
       setClaimLoading(false);
-      setIsWinner(await getIsWinner(tokenAddress, signer.address));
+      setIsWinner(await getIsWinner(tokenAddress, signer));
     }
   };
 
@@ -270,7 +336,7 @@ const LaunchpadDetail: FC = () => {
       setRefundLoading(true);
       await refund(
         tokenAddress,
-        signer.address,
+        signer,
         launchpad.launchpadInfo.pricePerTicket
       );
       showToast("ETH 환불이 완료되었습니다.", "", "success");
@@ -280,7 +346,7 @@ const LaunchpadDetail: FC = () => {
       showToast("ETH 환불이 실패했습니다.", "", "error");
     } finally {
       setRefundLoading(false);
-      setIsNonWinner(await getIsNonWinner(tokenAddress, signer.address));
+      setIsNonWinner(await getIsNonWinner(tokenAddress, signer));
     }
   };
 
@@ -462,10 +528,10 @@ const LaunchpadDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {launchpad.tokenAddress}
+                  {owner}
                 </Text>
                 <CopyAddressButton
-                  address={launchpad.tokenAddress}
+                  address={owner}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -511,7 +577,7 @@ const LaunchpadDetail: FC = () => {
               </Flex>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                {Number(launchpad.projectInfo.totalSupply).toLocaleString()}
+                {weiToEth(launchpad.projectInfo.totalSupply).toLocaleString()}
               </Text>
             </GridItem>
           </Grid>
@@ -738,9 +804,7 @@ const LaunchpadDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(
-                launchpad.launchpadInfo.totalRaisedAmount
-              ).toLocaleString()}{" "}
+              {launchpad.launchpadInfo.targetAmount}
             </Text>
           </GridItem>
           <GridItem

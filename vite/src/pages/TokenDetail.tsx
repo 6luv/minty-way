@@ -36,6 +36,7 @@ import { getTokenHolders } from "../lib/moralis";
 import { TbEdit } from "react-icons/tb";
 import SocialLinkEditModal from "../components/SocialLinkEditModal";
 import { getOwner, getTotalSupply } from "../scripts/erc20Contract";
+import { weiToEth } from "../utils/formatEthWei";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
@@ -91,9 +92,10 @@ const TokenDetail: FC = () => {
 
     const fetchTotalSupply = async () => {
       try {
+        console.log("totalSupply 1 : ", token.tokenInfo.total_supply);
         if (token.tokenInfo.total_supply == 0) {
           setTotalSupply(
-            Number(await getTotalSupply(token.tokenInfo.token_address))
+            Number(await getTotalSupply(token.tokenInfo.token_address, signer))
           );
         }
       } catch (error) {
@@ -103,7 +105,7 @@ const TokenDetail: FC = () => {
 
     const fetchOwner = async () => {
       try {
-        setOwner(await getOwner(token.tokenInfo.token_address));
+        setOwner(await getOwner(token.tokenInfo.token_address, signer));
       } catch (error) {
         console.error(error);
       }
@@ -113,9 +115,11 @@ const TokenDetail: FC = () => {
     fetchOwner();
   }, []);
 
+  useEffect(() => console.log("totalSupply 2 : ", totalSupply), [totalSupply]);
+
   useEffect(() => {
     const foundLaunchpad = launchpadList.find(
-      (launchpad) => launchpad.tokenAddress === token.token_address
+      (launchpad) => launchpad.tokenAddress === token.tokenInfo.token_address
     );
 
     if (foundLaunchpad) {
@@ -209,7 +213,8 @@ const TokenDetail: FC = () => {
               {token.tokenInfo.name}
             </Text>
             <Text fontWeight="bold" fontSize="18px">
-              {token.tokenInfo.balance} {token.tokenInfo.symbol}
+              {Number(token.tokenInfo.balance).toLocaleString()}{" "}
+              {token.tokenInfo.symbol}
             </Text>
           </Flex>
           <Flex position="absolute" top={4} right={8} gap={2}>
@@ -294,7 +299,7 @@ const TokenDetail: FC = () => {
                   {owner}
                 </Text>
                 <CopyAddressButton
-                  address={token.contractAddress}
+                  address={owner}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -318,9 +323,10 @@ const TokenDetail: FC = () => {
                     발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {token.templateIndex == 0
-                      ? token.tokenInfo.total_supply
-                      : Number(totalSupply).toLocaleString()}
+                    {weiToEth(token.tokenInfo.total_supply).toLocaleString()}
+                    {/* {token.templateIndex == 0
+                      ? Number(token.tokenInfo.total_supply).toLocaleString()
+                      : Number(totalSupply).toLocaleString()} */}
                   </Text>
                 </Flex>
                 <Flex
@@ -340,7 +346,7 @@ const TokenDetail: FC = () => {
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
                     {token.templateIndex == 0
-                      ? Number(token.tokenInfo.total_supply)
+                      ? weiToEth(token.tokenInfo.total_supply).toLocaleString()
                       : "제한 없음"}
                   </Text>
                 </Flex>
@@ -502,7 +508,7 @@ const TokenDetail: FC = () => {
                   flexDir="column"
                 >
                   <Flex alignItems="center" gap={2}>
-                    <Text fontSize="20px" fontWeight="bold" color="white">
+                    <Text fontSize="24px" fontWeight="bold" color="white">
                       {key.replace(/^is/, "").replace(/([A-Z])/g, " $1")}
                     </Text>
                   </Flex>
@@ -517,66 +523,8 @@ const TokenDetail: FC = () => {
                     </Text>
                   </Flex>
                 </GridItem>
-                // <Flex
-                //   key={key}
-                //   bgColor="gray.800"
-                //   border="2px"
-                //   borderColor="teal"
-                //   justifyContent="space-between"
-                //   borderRadius="md"
-                //   p={4}
-                // >
-                //   <Flex alignItems="center" gap={2}>
-                //     <Icon as={TbCircleX} color="red" boxSize="20px" />
-                //     <Text fontSize="20px" fontWeight="bold" color="white">
-                //       Mint
-                //     </Text>
-                //   </Flex>
-                //   <Text fontSize="20px" fontWeight="bold" color="white">
-                //     {value ? "권한 있음" : "권한 없음"}
-                //   </Text>
-                // </Flex>
               ))}
             </Grid>
-
-            {/* <Flex
-              w="full"
-              bgColor="gray.800"
-              border="2px"
-              borderColor="teal"
-              justifyContent="space-between"
-              borderRadius="md"
-              p={4}
-            >
-              <Flex alignItems="center" gap={2}>
-                <Icon as={TbCircleX} color="red" boxSize="32px" />
-                <Text fontSize="24px" fontWeight="bold" color="white">
-                  Owner
-                </Text>
-              </Flex>
-              <Text fontSize="24px" fontWeight="bold" color="white">
-                권한 있음
-              </Text>
-            </Flex>
-            <Flex
-              w="full"
-              bgColor="gray.800"
-              border="2px"
-              borderColor="teal"
-              justifyContent="space-between"
-              borderRadius="md"
-              p={4}
-            >
-              <Flex alignItems="center" gap={2}>
-                <Icon as={TbCircleCheck} color="green" boxSize="32px" />
-                <Text fontSize="24px" fontWeight="bold" color="white">
-                  Freeze
-                </Text>
-              </Flex>
-              <Text fontSize="24px" fontWeight="bold" color="white">
-                권한 없음
-              </Text>
-            </Flex> */}
           </Flex>
         </Flex>
       </Flex>

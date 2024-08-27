@@ -28,6 +28,7 @@ contract Launchpad {
         tokenAddress = _tokenAddress;
         owner = msg.sender;
         isLotteryExcuted = false;
+        isRedemptionExcuted = false;
         token = IERC20(_tokenAddress);
     }
 
@@ -37,11 +38,11 @@ contract Launchpad {
     mapping(address => uint) public winners;
     mapping(address => uint) public nonWinners;
     address[] public buyer;
-    bool isLotteryExcuted;
+    bool public isLotteryExcuted;
+    bool public isRedemptionExcuted;
 
-    function subscription(address _sender, uint _point) public {
+    function subscription(address _sender) public {
         require(!subscribers[_sender], unicode"이미 구독 중입니다.");
-        require(_point >= 100, unicode"포인트가 부족합니다.");
         subscribers[_sender] = true;
         subscriberCount++;
     }
@@ -116,5 +117,14 @@ contract Launchpad {
     function withdraw() public {
         require(msg.sender == owner, unicode"Owner가 아닙니다.");
         payable(owner).transfer(address(this).balance);
+    }
+
+    function redemption(uint _targetAmount, address payable _launchpadOwner, address payable _mintyWay) public {
+        require(!isRedemptionExcuted, unicode"이미 분배되었습니다.");
+        require(_mintyWay != address(0), unicode"주소가 잘못되었습니다.");
+        require(_launchpadOwner != address(0), unicode"주소가 잘못되었습니다.");
+        _mintyWay.transfer(_targetAmount * 8 / 100);
+        _launchpadOwner.transfer(_targetAmount * 92 / 100);
+        isRedemptionExcuted = true;
     }
 }

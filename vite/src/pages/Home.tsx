@@ -94,10 +94,10 @@ const Home: FC = () => {
         </Flex>
         <Flex flexGrow={0.3} justifyContent="center" alignItems="center">
           <Image
-            src="../public/coin.png"
+            src="/mintyWay/MintyWay_logo1024x1024.webp"
             alt="coin"
-            width="400px"
-            height="400px"
+            width="650px"
+            height="650px"
             mr={12}
             className="animated-image"
           />
