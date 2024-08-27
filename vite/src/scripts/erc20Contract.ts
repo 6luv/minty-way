@@ -67,9 +67,9 @@ export async function transferETH(
     if (templateIndex == 0) {
       amount = BigInt("200000000000000");
     } else if (templateIndex == 1) {
-      amount = BigInt("20000000000000000");
+      amount = BigInt("2000000000");
     } else {
-      amount = BigInt("100000000000000000");
+      amount = BigInt("2000000000");
     }
 
     const tx = await signer.sendTransaction({

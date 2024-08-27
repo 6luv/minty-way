@@ -80,6 +80,7 @@ const MyPage: FC = () => {
                   isFreezable: false,
                   isBlacklistable: false,
                   isRecoverable: false,
+                  isOwnerChangeable: false,
                 },
               };
             }

@@ -30,6 +30,7 @@ export async function getCreateTokenContract(
         isFreezable: false,
         isBlacklistable: false,
         isRecoverable: false,
+        isOwnerChangeable: false,
       },
     };
   }
@@ -72,6 +73,7 @@ export async function getCreateTokenContract(
         isFreezable: false,
         isBlacklistable: false,
         isRecoverable: false,
+        isOwnerChangeable: false,
       },
     };
   }
@@ -89,6 +91,7 @@ export async function getPermission(
       isFreezable: false,
       isBlacklistable: false,
       isRecoverable: false,
+      isOwnerChangeable: false,
     };
   }
 
@@ -104,6 +107,7 @@ export async function getPermission(
     const isFreezable = await contract.isFreezable();
     const isBlacklistable = await contract.isBlacklistable();
     const isRecoverable = await contract.isRecoverable();
+    const isOwnerChangeable = await contract.isOwnerChangeable();
 
     return {
       isMintable,
@@ -111,6 +115,7 @@ export async function getPermission(
       isFreezable,
       isBlacklistable,
       isRecoverable,
+      isOwnerChangeable,
     };
   } catch (error) {
     console.error(error);
