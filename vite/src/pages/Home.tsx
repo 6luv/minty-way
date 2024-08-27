@@ -42,7 +42,6 @@ const Home: FC = () => {
         >
           <Text
             w="100%"
-            // textAlign="center"
             alignSelf="center"
             width="800px"
             mb={12}
@@ -51,31 +50,27 @@ const Home: FC = () => {
             fontSize="20px"
           >
             <Text
-              // textAlign="center"
-              fontSize="100px"
+              textAlign="center"
+              fontSize="96px"
               fontWeight="bold"
-              mb={10}
+              mb={8}
               color="white"
             >
               Minty Way
             </Text>
-            <Flex
-              flexDir="column"
-              border="2px solid"
-              borderColor="white"
-              w="80%"
-            >
-              <Text fontWeight="bold" fontSize="28px" textAlign="left">
+            <Flex flexDir="column" ml={24}>
+              <Text fontWeight="bold" fontSize="24px" textAlign="left">
                 <Box
                   as="span"
                   color="teal.400"
-                  fontSize="28px"
+                  fontSize="24px"
                   fontWeight="bold"
                 >
                   클릭 한번으로 토큰 생성
+                  <Divider my={2} w="32%" />
                 </Box>
-                <Divider />
               </Text>
+
               <Text fontWeight="bold" fontSize="18px">
                 손쉽게 ERC20 토큰을 생성하세요!
               </Text>
@@ -83,33 +78,47 @@ const Home: FC = () => {
                 스마트 계약을 통해 맞춤형 코인을 생성하고 블록체인 네트워크에
                 배포할 수 있습니다
               </Text>
+
+              <Text mt={2} fontWeight="bold" fontSize="28px" textAlign="left">
+                <Box
+                  as="span"
+                  color="teal.400"
+                  fontSize="24px"
+                  fontWeight="bold"
+                >
+                  프리미엄 토큰 권한 관리
+                  <Divider my={2} w="32%" />
+                </Box>
+              </Text>
+
+              <Text fontWeight="bold" fontSize="18px">
+                MintyWay에서만 누릴 수 있는 특별한 권한 기능을 사용해 보세요!
+              </Text>
+              <Text fontWeight="bold" fontSize="18px">
+                토큰 추가발행, 소각, 동결, 블랙리스트 기능을 통해 프로젝트를
+                관리할 수 있습니다
+              </Text>
+
+              <Text mt={2} fontWeight="bold" fontSize="28px" textAlign="left">
+                <Box
+                  as="span"
+                  color="teal.400"
+                  fontSize="24px"
+                  fontWeight="bold"
+                >
+                  스마트한 런치패드
+                  <Divider my={2} w="24%" />
+                </Box>
+              </Text>
+
+              <Text fontWeight="bold" fontSize="18px">
+                토큰 프로젝트를 MintyWay 플랫폼에서 선보이세요!
+              </Text>
+              <Text fontWeight="bold" fontSize="18px">
+                프로젝트를 초기 투자자들에게 성공적으로 소개하고 빠르게 토큰
+                세일을 시작할 수 있습니다
+              </Text>
             </Flex>
-            <br />
-            <Text fontWeight="bold" fontSize="28px" textAlign="left">
-              <Box as="span" color="teal.400" fontSize="28px" fontWeight="bold">
-                프리미엄 토큰 권한 관리
-              </Box>
-            </Text>
-            <Text fontWeight="bold" fontSize="18px">
-              MintyWay에서만 누릴 수 있는 특별한 권한 기능을 사용해 보세요!
-            </Text>
-            <Text fontWeight="bold" fontSize="18px">
-              토큰 추가발행, 소각, 동결, 블랙리스트 기능을 통해 프로젝트를
-              관리할 수 있습니다
-            </Text>{" "}
-            <br />
-            <Text fontWeight="bold" fontSize="28px" textAlign="left">
-              <Box as="span" color="teal.400" fontSize="28px" fontWeight="bold">
-                스마트한 런치패드
-              </Box>
-            </Text>
-            <Text fontWeight="bold" fontSize="18px">
-              토큰 프로젝트를 MintyWay 플랫폼에서 선보이세요!
-            </Text>
-            <Text fontWeight="bold" fontSize="18px">
-              여러분의 프로젝트를 초기 투자자들에게 성공적으로 소개하고 빠르게
-              토큰 세일을 시작할 수 있습니다
-            </Text>
           </Text>
 
           <Button
