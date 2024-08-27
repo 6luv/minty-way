@@ -428,7 +428,7 @@ const Permissions: React.FC = () => {
                           fontWeight="bold"
                           color="gray.400"
                         >
-                          액션
+                          토큰 및 사용자 관리
                         </Th>
                       </Tr>
                     </Thead>
@@ -588,7 +588,7 @@ const Permissions: React.FC = () => {
                           fontWeight="bold"
                           color="gray.400"
                         >
-                          권한 변경
+                          권한 및 기능 관리
                         </Th>
                       </Tr>
                     </Thead>
