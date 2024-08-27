@@ -1,27 +1,37 @@
-import { ethers } from "ethers";
+import { ethers, JsonRpcSigner } from "ethers";
 import memeData from "../../artifacts/contracts/permissions/memePlan.sol/MintyWay_MintMeme.json";
+import basicData from "../../artifacts/contracts/permissions/basicPlan.sol/MintyWay_MintBasic.json";
 import proData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 import { pointManagerContractAddress } from "../lib/pointManagerContractAddress";
 
 function getData(templateIndex: number) {
   if (templateIndex == 0) {
     return memeData;
+  } else if (templateIndex == 1) {
+    return basicData;
   } else {
     return proData;
   }
 }
 
 export async function getCreateTokenContract(
-  newToken: INewToken,
+  signer: JsonRpcSigner | null,
+  newToken: ICreateToken,
   templateIndex: number
-) {
+): Promise<{ newTokenAddress: string; permissions: IPermissions }> {
   if (!window.ethereum) {
     console.error("Please install MetaMask");
-    return;
+    return {
+      newTokenAddress: "",
+      permissions: {
+        isMintable: false,
+        isBurnable: false,
+        isFreezable: false,
+        isBlacklistable: false,
+        isRecoverable: false,
+      },
+    };
   }
-
-  const provider = new ethers.BrowserProvider(window.ethereum);
-  const signer = await provider.getSigner();
 
   const data = getData(templateIndex);
   const dataAbi = data.abi;
@@ -45,8 +55,62 @@ export async function getCreateTokenContract(
       pointManagerContractAddress
     );
     await tokenContract.waitForDeployment();
-    return tokenContract.target.toString();
+
+    const newTokenAddress = tokenContract.target.toString();
+    const permissions = await getPermission(newTokenAddress, templateIndex);
+    return { newTokenAddress, permissions };
   } catch (error) {
     console.error(error);
+    return {
+      newTokenAddress: "",
+      permissions: {
+        isMintable: false,
+        isBurnable: false,
+        isFreezable: false,
+        isBlacklistable: false,
+        isRecoverable: false,
+      },
+    };
+  }
+}
+
+export async function getPermission(
+  tokenAddress: string,
+  templateIndex: number
+): Promise<IPermissions> {
+  if (!window.ethereum) {
+    console.error("Please install MetaMask");
+    return {
+      isMintable: false,
+      isBurnable: false,
+      isFreezable: false,
+      isBlacklistable: false,
+      isRecoverable: false,
+    };
+  }
+
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  const signer = await provider.getSigner();
+
+  const data = getData(templateIndex);
+  const contract = new ethers.Contract(tokenAddress, data.abi, signer);
+
+  try {
+    const isMintable = await contract.isMintable();
+    const isBurnable = await contract.isBurnable();
+    const isFreezable = await contract.isFreezable();
+    const isBlacklistable = await contract.isBlacklistable();
+    const isRecoverable = await contract.isRecoverable();
+
+    return {
+      isMintable,
+      isBurnable,
+      isFreezable,
+      isBlacklistable,
+      isRecoverable,
+    };
+  } catch (error) {
+    console.error(error);
+    throw error;
   }
 }

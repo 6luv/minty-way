@@ -20,11 +20,13 @@ import useToastNotification from "../hooks/useToastNotification";
 import { deployLaunchpadContract } from "../scripts/launchpadContract";
 import { JsonRpcSigner } from "ethers";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
+import BigNumber from "bignumber.js";
+import { addPoints } from "../scripts/pointContract";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  token: IMyToken;
+  token: IToken;
   onLaunchpadCreated: (launchpad: ILaunchpad) => void;
   signer: JsonRpcSigner | null;
 }
@@ -77,11 +79,9 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     useState<boolean>(false);
 
   const [description, setDescription] = useState<string>("");
-  const [pricePerToken, setPricePerToken] = useState<number>(0);
   const [tokenPool, setTokenPool] = useState<number>(0);
-  const [pricePerTicket, setPricePerTicket] = useState<number>(0);
   const [winningTickets, setWinningTickets] = useState<number>(0);
-  const [totalRaisedAmount, setTotalRaisedAmount] = useState<number>(0);
+  const [targetAmount, setTargetAmount] = useState<number>(0);
 
   const [selectedImage, setSelectedImage] = useState<
     string | ArrayBuffer | null | undefined
@@ -267,7 +267,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       !selectedImage ||
       tokenPool <= 0 ||
       winningTickets <= 0 ||
-      totalRaisedAmount <= 0
+      targetAmount <= 0
     ) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
       setLoading(false);
@@ -275,9 +275,9 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     }
 
     const newLaunchpad: ILaunchpad = {
-      tokenAddress: token.token_address,
-      name: token.name,
-      symbol: token.symbol,
+      tokenAddress: token.tokenInfo.token_address,
+      name: token.tokenInfo.name,
+      symbol: token.tokenInfo.symbol,
       description,
       image: selectedImage,
       subscriptionStartTime,
@@ -289,24 +289,43 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       redemptionTime,
       projectInfo: {
         network: "Arbitrum",
-        totalSupply: token.total_supply,
+        totalSupply: token.tokenInfo.total_supply,
       },
       launchpadInfo: {
-        pricePerToken,
+        pricePerToken: Number(
+          new BigNumber(targetAmount).div(new BigNumber(tokenPool)).toFixed(6)
+        ),
         tokenPool,
-        pricePerTicket,
+        pricePerTicket: Number(
+          new BigNumber(targetAmount)
+            .div(new BigNumber(winningTickets))
+            .toFixed(6)
+        ),
         winningTickets,
-        totalRaisedAmount,
+        targetAmount: Number(new BigNumber(targetAmount).toFixed(6)),
         participants: 0,
       },
     };
 
     try {
       const launchpadAddress = await deployLaunchpadContract(
+        signer,
         newLaunchpad,
         newLaunchpad.launchpadInfo.tokenPool
       );
       console.log(`Launchpad deployed at address: ${launchpadAddress}`);
+      const storedLaunchpadList = JSON.parse(
+        localStorage.getItem("launchpadList") || "[]"
+      );
+
+      const updatedLaunchpadList = [...storedLaunchpadList, newLaunchpad];
+      localStorage.setItem(
+        "launchpadList",
+        JSON.stringify(updatedLaunchpadList)
+      );
+      onLaunchpadCreated(newLaunchpad);
+      showToast("런치패드 생성이 완료되었습니다.", "", "success");
+      onClose();
     } catch (error) {
       console.error("Error deploying Launchpad:", error);
       showToast(
@@ -314,25 +333,18 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
         "다시 시도해 주세요.",
         "error"
       );
+    } finally {
+      setLoading(false);
     }
-
-    const storedLaunchpadList = JSON.parse(
-      localStorage.getItem("launchpadList") || "[]"
-    );
-    const updatedLaunchpadList = [...storedLaunchpadList, newLaunchpad];
-    localStorage.setItem("launchpadList", JSON.stringify(updatedLaunchpadList));
-    onLaunchpadCreated(newLaunchpad);
-    setLoading(false);
-    showToast("런치패드 생성이 완료되었습니다.", "", "success");
-    onClose();
   };
 
   const handleClose = () => {
     setSelectedImage(null);
+    setSelectedFileName("");
     setDescription("");
     setTokenPool(0);
     setWinningTickets(0);
-    setTotalRaisedAmount(0);
+    setTargetAmount(0);
     onClose();
   };
 
@@ -366,7 +378,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 이름"
-                value={token.name}
+                value={token.tokenInfo.name}
                 isDisabled={true}
                 h="50px"
                 _focus={{
@@ -392,7 +404,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 심볼"
-                value={token.symbol}
+                value={token.tokenInfo.symbol}
                 isDisabled={true}
                 h="50px"
                 _focus={{
@@ -507,7 +519,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="20px"
                 fontWeight="bold"
                 placeholder="총 발행량"
-                value={Number(token.total_supply).toLocaleString()}
+                value={Number(token.tokenInfo.total_supply).toLocaleString()}
                 isDisabled={true}
                 h="50px"
                 _focus={{
@@ -547,12 +559,11 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontWeight="bold"
                 placeholder="토큰 당 가격"
                 value={
-                  totalRaisedAmount !== 0 && tokenPool !== 0
-                    ? totalRaisedAmount / tokenPool
+                  targetAmount !== 0 && tokenPool !== 0
+                    ? targetAmount / tokenPool
                     : ""
                 }
                 isDisabled={true}
-                onChange={(e) => setPricePerToken(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -623,12 +634,11 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="티켓 당 가격"
-                onChange={(e) => setPricePerTicket(Number(e.target.value))}
                 h="50px"
                 isDisabled={true}
                 value={
-                  totalRaisedAmount !== 0 && winningTickets !== 0
-                    ? totalRaisedAmount / winningTickets
+                  targetAmount !== 0 && winningTickets !== 0
+                    ? targetAmount / winningTickets
                     : ""
                 }
                 _focus={{
@@ -700,7 +710,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="목표 모금액"
-                onChange={(e) => setTotalRaisedAmount(Number(e.target.value))}
+                onChange={(e) => setTargetAmount(Number(e.target.value))}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",

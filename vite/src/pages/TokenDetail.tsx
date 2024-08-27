@@ -3,6 +3,8 @@ import {
   Button,
   Divider,
   Flex,
+  Grid,
+  GridItem,
   Icon,
   IconButton,
   Image,
@@ -30,9 +32,11 @@ import HolderAreaChart from "../components/HolderAreaChart";
 import { OutletContext } from "../components/Layout";
 import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
 import LaunchpadTimer from "../components/LaunchpadTimer";
-import { getTokenHolders, startMoralis } from "../lib/moralis";
+import { getTokenHolders } from "../lib/moralis";
 import { TbEdit } from "react-icons/tb";
 import SocialLinkEditModal from "../components/SocialLinkEditModal";
+import { getOwner, getTotalSupply } from "../scripts/erc20Contract";
+import { weiToEth } from "../utils/formatEthWei";
 
 const TokenDetail: FC = () => {
   const location = useLocation();
@@ -64,7 +68,8 @@ const TokenDetail: FC = () => {
   const [whitepaper, setWhitepaper] = useState<string>("");
   const [website, setWebsite] = useState<string>("");
 
-  const [foundToken, setFoundToken] = useState<IToken>();
+  const [totalSupply, setTotalSupply] = useState<number>(0);
+  const [owner, setOwner] = useState<string>("");
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -76,41 +81,45 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
-    console.log("token_address : ", token.token_address);
     const storedLaunchpadList = JSON.parse(
       localStorage.getItem("launchpadList") || "[]"
     );
     setLaunchpadList(storedLaunchpadList);
-
-    const storedNewTokenList = JSON.parse(
-      localStorage.getItem("newTokens") || "[]"
-    );
-
-    console.log("storedNewTokens: ", storedNewTokenList);
-
-    const foundToken = storedNewTokenList.find((storedToken: IToken) => {
-      if (
-        storedToken.tokenAddress &&
-        typeof storedToken.tokenAddress === "string"
-      ) {
-        return (
-          storedToken.tokenAddress.toLocaleLowerCase() ===
-          token.token_address.toLocaleLowerCase()
-        );
-      }
-      return false;
-    });
-    if (!foundToken) {
-      setFoundToken(token.token_address);
-    } else {
-      setFoundToken(foundToken);
-    }
-    console.log("foundToken : ", foundToken);
   }, []);
 
   useEffect(() => {
+    if (!token) return;
+
+    const fetchTotalSupply = async () => {
+      try {
+        console.log("totalSupply 1 : ", token.tokenInfo.total_supply);
+        if (token.tokenInfo.total_supply == 0) {
+          setTotalSupply(
+            Number(await getTotalSupply(token.tokenInfo.token_address, signer))
+          );
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    const fetchOwner = async () => {
+      try {
+        setOwner(await getOwner(token.tokenInfo.token_address, signer));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchTotalSupply();
+    fetchOwner();
+  }, []);
+
+  useEffect(() => console.log("totalSupply 2 : ", totalSupply), [totalSupply]);
+
+  useEffect(() => {
     const foundLaunchpad = launchpadList.find(
-      (launchpad) => launchpad.tokenAddress === token.token_address
+      (launchpad) => launchpad.tokenAddress === token.tokenInfo.token_address
     );
 
     if (foundLaunchpad) {
@@ -122,8 +131,6 @@ const TokenDetail: FC = () => {
       setHasTokenAddress(false);
     }
   }, [launchpadList]);
-
-  useEffect(() => console.log(hasTokenAddress), [hasTokenAddress]);
 
   const updateLaunchpadList = (newLaunchpad: ILaunchpad) => {
     setLaunchpadList([...launchpadList, newLaunchpad]);
@@ -142,13 +149,12 @@ const TokenDetail: FC = () => {
   };
 
   useEffect(() => {
-    if (!token.token_address) return;
+    if (!token.tokenInfo.token_address) return;
 
     const fetchHolder = async () => {
       try {
         setHolderLoading(true);
-        await startMoralis();
-        setHolders(await getTokenHolders(token.token_address));
+        setHolders(await getTokenHolders(token.tokenInfo.token_address));
       } catch (error) {
         console.error(error);
       } finally {
@@ -157,7 +163,7 @@ const TokenDetail: FC = () => {
     };
 
     fetchHolder();
-  }, [tokenAddress]);
+  }, [token]);
 
   return (
     <>
@@ -193,20 +199,22 @@ const TokenDetail: FC = () => {
             <Image
               position="absolute"
               top={-12}
-              src={foundToken?.token?.image || "/coin.png"}
-              alt={token.name}
+              src={token.tokenInfo.logo}
+              alt={token.tokenInfo.name}
               border="4px"
               borderColor="teal"
               borderRadius="full"
               w="120px"
               h="120px"
               bgColor="backgroundColor"
+              objectFit="cover"
             />
             <Text fontWeight="bold" fontSize="24px" mt={20}>
-              {token.name}
+              {token.tokenInfo.name}
             </Text>
             <Text fontWeight="bold" fontSize="18px">
-              {token.balance.toLocaleString()} {token.symbol}
+              {Number(token.tokenInfo.balance).toLocaleString()}{" "}
+              {token.tokenInfo.symbol}
             </Text>
           </Flex>
           <Flex position="absolute" top={4} right={8} gap={2}>
@@ -220,7 +228,10 @@ const TokenDetail: FC = () => {
               colorScheme="teal"
               onClick={onSocialLinkModalOpen}
             />
-            <ExternalLinkButton href={token.token_address} size="md" />
+            <ExternalLinkButton
+              href={token.tokenInfo.token_address}
+              size="md"
+            />
           </Flex>
           <Flex
             gap={2}
@@ -262,10 +273,10 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {token.token_address}
+                  {token.tokenInfo.token_address}
                 </Text>
                 <CopyAddressButton
-                  address={token.token_address}
+                  address={token.tokenInfo.token_address}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -285,10 +296,10 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {foundToken?.token?.tokenOwner || ""}
+                  {owner}
                 </Text>
                 <CopyAddressButton
-                  address={token.contractAddress}
+                  address={owner}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -312,7 +323,10 @@ const TokenDetail: FC = () => {
                     발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    5,423,123
+                    {weiToEth(token.tokenInfo.total_supply).toLocaleString()}
+                    {/* {token.templateIndex == 0
+                      ? Number(token.tokenInfo.total_supply).toLocaleString()
+                      : Number(totalSupply).toLocaleString()} */}
                   </Text>
                 </Flex>
                 <Flex
@@ -331,7 +345,9 @@ const TokenDetail: FC = () => {
                     최대 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {Number(token.total_supply).toLocaleString()}
+                    {token.templateIndex == 0
+                      ? weiToEth(token.tokenInfo.total_supply).toLocaleString()
+                      : "제한 없음"}
                   </Text>
                 </Flex>
               </Flex>
@@ -431,15 +447,22 @@ const TokenDetail: FC = () => {
                   <Text fontSize="28px" fontWeight="bold">
                     미진행
                   </Text>
-                  <Button
-                    bgColor="teal"
-                    _hover={{ bgColor: "teal.400" }}
-                    onClick={onLaunchpadModalOpen}
-                  >
-                    <Text fontSize="28px" fontWeight="bold" color="white" p={4}>
-                      런치패드 생성
-                    </Text>
-                  </Button>
+                  {owner == signer?.address && (
+                    <Button
+                      bgColor="teal"
+                      _hover={{ bgColor: "teal.400" }}
+                      onClick={onLaunchpadModalOpen}
+                    >
+                      <Text
+                        fontSize="28px"
+                        fontWeight="bold"
+                        color="white"
+                        p={4}
+                      >
+                        런치패드 생성
+                      </Text>
+                    </Button>
+                  )}
                 </Flex>
               )}
             </Flex>
@@ -467,64 +490,41 @@ const TokenDetail: FC = () => {
               </Flex>
               <Divider borderColor="gray.600" />
             </Flex>
-
-            <Flex
-              w="full"
-              bgColor="gray.800"
-              border="2px"
-              borderColor="teal"
-              justifyContent="space-between"
+            <Grid
+              templateColumns="repeat(2, 1fr)"
               borderRadius="md"
-              p={4}
+              h="full"
+              gap={4}
             >
-              <Flex alignItems="center" gap={2}>
-                <Icon as={TbCircleX} color="red" boxSize="32px" />
-                <Text fontSize="24px" fontWeight="bold" color="white">
-                  Mint
-                </Text>
-              </Flex>
-              <Text fontSize="24px" fontWeight="bold" color="white">
-                권한 있음
-              </Text>
-            </Flex>
-            <Flex
-              w="full"
-              bgColor="gray.800"
-              border="2px"
-              borderColor="teal"
-              justifyContent="space-between"
-              borderRadius="md"
-              p={4}
-            >
-              <Flex alignItems="center" gap={2}>
-                <Icon as={TbCircleX} color="red" boxSize="32px" />
-                <Text fontSize="24px" fontWeight="bold" color="white">
-                  Owner
-                </Text>
-              </Flex>
-              <Text fontSize="24px" fontWeight="bold" color="white">
-                권한 있음
-              </Text>
-            </Flex>
-            <Flex
-              w="full"
-              bgColor="gray.800"
-              border="2px"
-              borderColor="teal"
-              justifyContent="space-between"
-              borderRadius="md"
-              p={4}
-            >
-              <Flex alignItems="center" gap={2}>
-                <Icon as={TbCircleCheck} color="green" boxSize="32px" />
-                <Text fontSize="24px" fontWeight="bold" color="white">
-                  Freeze
-                </Text>
-              </Flex>
-              <Text fontSize="24px" fontWeight="bold" color="white">
-                권한 없음
-              </Text>
-            </Flex>
+              {Object.entries(token.permissions).map(([key, value]) => (
+                <GridItem
+                  key={key}
+                  border="2px"
+                  borderColor="teal"
+                  borderRadius="md"
+                  display="flex"
+                  justifyContent="center"
+                  alignItems="center"
+                  flexDir="column"
+                >
+                  <Flex alignItems="center" gap={2}>
+                    <Text fontSize="24px" fontWeight="bold" color="white">
+                      {key.replace(/^is/, "").replace(/([A-Z])/g, " $1")}
+                    </Text>
+                  </Flex>
+                  <Flex justifyContent="center" alignItems="center" gap={2}>
+                    <Icon
+                      as={value ? TbCircleCheck : TbCircleX}
+                      color={value ? "green.400" : "red.400"}
+                      boxSize="24px"
+                    />
+                    <Text fontSize="20px" fontWeight="bold" color="white">
+                      {value ? "권한 없음" : "권한 있음"}
+                    </Text>
+                  </Flex>
+                </GridItem>
+              ))}
+            </Grid>
           </Flex>
         </Flex>
       </Flex>

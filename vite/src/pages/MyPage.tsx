@@ -12,10 +12,9 @@ import { FC, useEffect, useState } from "react";
 import Search from "../components/Search";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
-// import dummyData from "../data/dummyData.json";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { getWalletTokens, startMoralis } from "../lib/moralis";
+import { getWalletTokens } from "../lib/moralis";
 import { OutletContext } from "../components/Layout";
 import SearchMy from "../components/SearchMy";
 
@@ -23,9 +22,9 @@ const MyPage: FC = () => {
   const { showToast } = useToastNotification();
   const navigate = useNavigate();
   const { signer } = useOutletContext<OutletContext>();
-  const [tokens, setTokens] = useState<IMyToken[]>([]);
+  const [tokens, setTokens] = useState<IToken[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [filteredData, setFilteredData] = useState<IMyToken[]>([]);
+  const [filteredData, setFilteredData] = useState<IToken[]>([]);
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -36,8 +35,8 @@ const MyPage: FC = () => {
     );
   };
 
-  const onClickToken = (token: IMyToken) => {
-    navigate(`/token/${token.token_address}`, { state: token });
+  const onClickToken = (token: IToken) => {
+    navigate(`/token/${token.tokenInfo.token_address}`, { state: token });
   };
 
   useEffect(() => {
@@ -45,9 +44,50 @@ const MyPage: FC = () => {
       if (signer?.address) {
         try {
           setLoading(true);
-          await startMoralis();
-          const tokens = await getWalletTokens(signer.address);
-          setTokens(tokens);
+          const walletTokens = await getWalletTokens(signer.address);
+
+          const storedNewTokenList = JSON.parse(
+            localStorage.getItem("newTokens") || "[]"
+          );
+
+          const storedTokensMap = new Map<string, IToken>(
+            storedNewTokenList.map((stored: IToken) => [
+              stored.tokenInfo.token_address.toLowerCase(),
+              stored,
+            ])
+          );
+
+          const updatedTokens: IToken[] = walletTokens.map((walletToken) => {
+            const addressLower = walletToken.token_address.toLowerCase();
+            const storedToken = storedTokensMap.get(addressLower);
+
+            if (storedToken) {
+              return {
+                ...storedToken,
+                tokenInfo: {
+                  ...walletToken,
+                  logo: storedToken.tokenInfo.logo,
+                },
+              };
+            } else {
+              return {
+                tokenInfo: {
+                  ...walletToken,
+                  logo: "/coin.png",
+                },
+                templateIndex: 0,
+                permissions: {
+                  isMintable: false,
+                  isBurnable: false,
+                  isFreezable: false,
+                  isBlacklistable: false,
+                  isRecoverable: false,
+                },
+              };
+            }
+          });
+
+          setTokens(updatedTokens);
         } catch (error) {
           console.error(error);
         } finally {
@@ -128,36 +168,41 @@ const MyPage: FC = () => {
                     onClick={() => onClickToken(v)}
                   >
                     <Image
-                      src={v.logo}
+                      src={v.tokenInfo.logo}
                       alt="coin"
                       w="70px"
+                      h="70px"
                       m={4}
                       borderRadius="full"
+                      border="3px solid"
+                      borderColor="teal"
+                      objectFit="cover"
                     />
                     <Flex flexDir="column">
                       <Flex>
                         <Text color="white" fontWeight="bold" fontSize="24px">
-                          {v.name}
+                          {v.tokenInfo.name}
                         </Text>
                       </Flex>
                       <Flex alignItems="center" gap={2} mt={2}>
                         <Text color="teal" fontWeight="bold" fontSize="20px">
-                          {truncateAddress(v.token_address)}
+                          {truncateAddress(v.tokenInfo.token_address)}
                         </Text>
                         <CopyAddressButton
-                          address={v.token_address}
+                          address={v.tokenInfo.token_address}
                           size="sm"
                           onCopy={handleCopyAddress}
                         />
                         <ExternalLinkButton
-                          href="https//github.com"
+                          href={v.tokenInfo.token_address}
                           size="sm"
                         />
                       </Flex>
                     </Flex>
                     <Flex w="full" justifyContent="end" alignSelf="flex-end">
                       <Text color="white" textAlign="end" mb={1}>
-                        {Number(v.balance).toLocaleString()} {v.symbol}
+                        {Number(v.tokenInfo.balance).toLocaleString()}{" "}
+                        {v.tokenInfo.symbol}
                       </Text>
                     </Flex>
                   </Button>

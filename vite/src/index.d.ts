@@ -2,7 +2,7 @@ interface Window {
   ethereum: any;
 }
 
-interface INewToken {
+interface ICreateToken {
   name: string;
   symbol: string;
   image: string | ArrayBuffer | null | undefined;
@@ -11,24 +11,19 @@ interface INewToken {
   tokenOwner: string | undefined;
 }
 
-interface IToken {
-  tokenAddress: string;
-  token: INewToken;
-}
+// interface IToken {
+//   tokenAddress: string;
+//   balance: number;
+//   token: ICreateToken;
+// }
 
 interface IPermissions {
-  mint: boolean;
-  freeze: boolean;
-  owner: boolean;
+  isMintable: boolean;
+  isBurnable: boolean;
+  isFreezable: boolean;
+  isBlacklistable: boolean;
+  isRecoverable: boolean;
 }
-
-// interface IToken {
-//   tokenName: string;
-//   contractAddress: string;
-//   permissions: IPermissions;
-//   imageUrl: string;
-//   link: string;
-// }
 
 interface ITemplate {
   image: string;
@@ -40,7 +35,7 @@ interface ITemplate {
   };
 }
 
-interface IMyToken {
+interface INewToken {
   balance: number;
   decimals: number;
   logo: string;
@@ -55,6 +50,12 @@ interface IMyToken {
   verified_contract: boolean;
 }
 
+interface IToken {
+  tokenInfo: INewToken;
+  templateIndex: number;
+  permissions: IPermissions;
+}
+
 interface IProjectInfo {
   network: string;
   totalSupply: number;
@@ -65,7 +66,7 @@ interface ILaunchpadInfo {
   tokenPool: number;
   pricePerTicket: number;
   winningTickets: number;
-  totalRaisedAmount: number;
+  targetAmount: number;
   participants: number;
 }
 

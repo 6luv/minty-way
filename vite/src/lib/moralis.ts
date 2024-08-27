@@ -10,14 +10,14 @@ export async function startMoralis() {
   }
 }
 
-export async function getWalletTokens(address: string): Promise<IMyToken[]> {
+export async function getWalletTokens(address: string): Promise<INewToken[]> {
   try {
     const response = await Moralis.EvmApi.token.getWalletTokenBalances({
       chain: "0xa4b1",
       address: address,
     });
 
-    const tokens = response.raw as IMyToken[];
+    const tokens = response.raw as INewToken[];
 
     tokens.forEach((token) => {
       const balance = token.balance;
@@ -27,8 +27,7 @@ export async function getWalletTokens(address: string): Promise<IMyToken[]> {
       token.balance = Number(formattedBalance);
     });
 
-    console.log("raw", response.raw);
-    return tokens as IMyToken[];
+    return tokens as INewToken[];
   } catch (error) {
     console.error(error);
     return [];
@@ -44,8 +43,6 @@ export async function getTokenHolders(
       order: "DESC",
       tokenAddress: address,
     });
-
-    console.log("response : ", response.raw().result);
 
     return response.raw().result as ITokenHolder[];
   } catch (error) {

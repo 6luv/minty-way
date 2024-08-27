@@ -3,9 +3,8 @@
 pragma solidity >=0.8.2 <0.9.0;
 
 contract LaunchpadManager {
-    
     mapping(address => address) launchpadList;
-    address[] tokenAddressList;
+    address[] public tokenAddressList;
 
     function addLaunchpad(address _tokenAddress, address _launchpadAddress) public {
         require(launchpadList[_tokenAddress] == address(0), unicode"이미 런치패드가 진행 중입니다.");
@@ -23,5 +22,12 @@ contract LaunchpadManager {
             launchpadAddress[i] = launchpadList[tokenAddressList[i]];
         }
         return launchpadAddress;
-    } 
+    }
+
+    function deleteLaunchpadList() public {
+        for (uint i = 0; i < tokenAddressList.length; i ++) {
+            delete launchpadList[tokenAddressList[i]];
+        }
+        delete tokenAddressList; 
+    }
 }

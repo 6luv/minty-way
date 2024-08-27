@@ -5,18 +5,19 @@ pragma solidity >=0.8.2 <0.9.0;
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
     
-
-    interface IPointsManager {
-        function addPoints(address account, uint amount) external;
-    }
+interface IPointsManager {
+    function addPoints(address account, uint amount) external;
+}
 
 contract MintyWay_MintMeme is ERC20, Ownable {
-    
-
     bool public mintedOnce = false;
+    bool public isMintable = false;
+    bool public isBurnable = false;
+    bool public isFreezable = false;
+    bool public isBlacklistable = false;
+    bool public isRecoverable = false;
 
     IPointsManager public pointsManager;
-
 
     constructor(string memory name, string memory symbol, uint amout, address pointsManagerAddress)
         ERC20(name, symbol) 
@@ -25,12 +26,7 @@ contract MintyWay_MintMeme is ERC20, Ownable {
         _mint(msg.sender, amout);
         pointsManager = IPointsManager(pointsManagerAddress);
         pointsManager.addPoints(msg.sender, 100);
-        mintedOnce = true;
-        bool public isMintable = false;
-        bool public isBurnable = false;
-        bool public isFreezable = false;
-        bool public isBlacklistable = false;
-        bool public isRecoverable = false;
+        mintedOnce = true;    
     }
 
     function mint(address to, uint256 amount) public onlyOwner {
@@ -40,7 +36,6 @@ contract MintyWay_MintMeme is ERC20, Ownable {
     }
 
     function burn(address from, uint256 amount) public onlyOwner {
-
         _burn(from, amount);
         pointsManager.addPoints(msg.sender, 40);
     }

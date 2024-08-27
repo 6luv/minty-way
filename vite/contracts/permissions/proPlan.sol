@@ -7,10 +7,10 @@ import "@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol";
 import "@openzeppelin/contracts/utils/structs/EnumerableSet.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-    // 포인트 관리하는 컨트랙트
-    interface IPointsManager {
-        function addPoints(address account, uint amount) external;
-    }
+// 포인트 관리하는 컨트랙트
+interface IPointsManager {
+    function addPoints(address account, uint amount) external;
+}
 
 contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
     using EnumerableSet for EnumerableSet.AddressSet;

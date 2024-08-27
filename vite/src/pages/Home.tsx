@@ -1,11 +1,30 @@
 import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import NewTokenCard from "../components/NewTokenCard";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { OutletContext } from "../components/Layout";
 
 const Home: FC = () => {
   const [imageSrc, setImageSrc] = useState("../public/token_create.webp");
+  const { newTokenList, setNewTokenList } = useOutletContext<OutletContext>();
   const navigator = useNavigate();
+
+  useEffect(() => {
+    const fetchNewTokenList = async () => {
+      try {
+        const storedNewTokenList = JSON.parse(
+          localStorage.getItem("newTokens") || "[]"
+        );
+        console.log("newTokens: ", storedNewTokenList);
+
+        setNewTokenList(storedNewTokenList);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchNewTokenList();
+  }, [setNewTokenList]);
 
   return (
     <Flex w="100%" h="94vh" flexDir="column" bgColor="backgroundColor">
@@ -80,10 +99,10 @@ const Home: FC = () => {
         </Flex>
         <Flex flexGrow={0.3} justifyContent="center" alignItems="center">
           <Image
-            src="../public/coin.png"
+            src="/mintyWay/MintyWay_logo1024x1024.webp"
             alt="coin"
-            width="400px"
-            height="400px"
+            width="650px"
+            height="650px"
             mr={12}
             className="animated-image"
           />
@@ -96,7 +115,7 @@ const Home: FC = () => {
         gap={4}
         p={4}
       >
-        <NewTokenCard />
+        <NewTokenCard newTokenList={newTokenList} />
       </Flex>
     </Flex>
   );

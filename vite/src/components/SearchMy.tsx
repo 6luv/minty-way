@@ -10,16 +10,16 @@ import { FC, useEffect, useState } from "react";
 interface SearchProps {
   width: string;
   placeholder: string;
-  filteredData : IMyToken[];
-  setFilteredData: React.Dispatch<React.SetStateAction<IMyToken[]>>;
-  tokens : IMyToken[];
+  filteredData : IToken[];
+  setFilteredData: React.Dispatch<React.SetStateAction<IToken[]>>;
+  tokens : IToken[];
 }
 
 const SearchMy: FC<SearchProps> = ({ width, placeholder, filteredData, setFilteredData, tokens }) => {
   
   const [searchName, setSearchName] = useState<string>("");
   const searchCoin = () => {
-    const newFilteredData = tokens.filter((v) => v.name.toLowerCase().includes(searchName.toLowerCase()));
+    const newFilteredData = tokens.filter((v) => v.tokenInfo.name.toLowerCase().includes(searchName.toLowerCase()));
     setFilteredData(newFilteredData);
   }
 

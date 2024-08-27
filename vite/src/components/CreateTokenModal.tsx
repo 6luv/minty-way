@@ -17,14 +17,18 @@ import { useOutletContext } from "react-router-dom";
 import { OutletContext } from "./Layout";
 import useToastNotification from "../hooks/useToastNotification";
 import { getCreateTokenContract } from "../scripts/createTokenContract";
+import { getBalance } from "../scripts/erc20Contract";
+import { JsonRpcSigner } from "ethers";
 
 interface CreateTokenModalProps {
+  signer: JsonRpcSigner | null;
   isOpen: boolean;
   onClose: () => void;
   templateIndex: number;
 }
 
 const CreateTokenModal: FC<CreateTokenModalProps> = ({
+  signer,
   isOpen,
   onClose,
   templateIndex,
@@ -33,13 +37,11 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [symbol, setSymbol] = useState<string>("");
   const [initialSupply, setInitialSupply] = useState<number>(0);
   const [totalSupply, setTotalSupply] = useState<number>(0);
-  const { signer } = useOutletContext<OutletContext>();
+  const { newTokenList, setNewTokenList } = useOutletContext<OutletContext>();
   const [tokenOwner, setTokenOwner] = useState<string | undefined>(
     signer?.address
   );
-  const [selectedImage, setSelectedImage] = useState<
-    string | ArrayBuffer | null | undefined
-  >(null);
+  const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedFileName, setSelectedFileName] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const { showToast } = useToastNotification();
@@ -55,10 +57,14 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   }, [signer]);
 
   const handleClose = () => {
+    setSelectedImage("");
+    setSelectedFileName("");
+    setName("");
+    setSymbol("");
     setInitialSupply(0);
     setTotalSupply(0);
-    onClose();
     setTokenOwner(signer?.address);
+    onClose();
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -67,7 +73,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       const reader = new FileReader();
       reader.onloadend = () => {
         const imageUrl = reader.result;
-        setSelectedImage(imageUrl);
+        setSelectedImage(imageUrl!.toString());
         setSelectedFileName(file.name);
       };
       reader.readAsDataURL(file);
@@ -75,21 +81,43 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   };
 
   const handleTokenCreation = (
-    newToken: INewToken,
+    newToken: ICreateToken,
     newTokenAddress: string,
-    templateIndex: number
+    balance: number,
+    permissions: IPermissions
   ) => {
-    const token: IToken = {
-      tokenAddress: newTokenAddress,
-      token: newToken,
+    const token: INewToken = {
+      balance,
+      decimals: 18,
+      logo: newToken.image as string,
+      name: newToken.name,
+      percentage_relative_to_total_supply:
+        (balance / newToken.totalSupply) * 100,
+      possible_spam: false,
+      symbol: newToken.symbol,
+      thumbnail: newToken.image as string,
+      token_address: newTokenAddress,
+      total_supply: newToken.totalSupply,
+      total_supply_formatted: (
+        Number(newToken.totalSupply) / Math.pow(10, 18)
+      ).toFixed(18),
+      verified_contract: false,
+    };
+
+    const createToken: IToken = {
+      tokenInfo: token,
+      templateIndex,
+      permissions,
     };
 
     const storedNewTokenList = JSON.parse(
       localStorage.getItem("newTokens") || "[]"
     );
 
-    const updateNewTokenList = [...storedNewTokenList, token];
+    const updateNewTokenList = [...storedNewTokenList, createToken];
     localStorage.setItem("newTokens", JSON.stringify(updateNewTokenList));
+
+    setNewTokenList([...newTokenList, createToken]);
   };
 
   const onClickCreateToken = async () => {
@@ -109,7 +137,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       return;
     }
 
-    const newToken: INewToken = {
+    const newToken: ICreateToken = {
       name,
       symbol,
       image: selectedImage,
@@ -119,18 +147,27 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     };
 
     try {
-      const newTokenAddress = await getCreateTokenContract(
+      const { newTokenAddress, permissions } = await getCreateTokenContract(
+        signer,
         newToken,
         templateIndex
       );
 
       if (newTokenAddress) {
-        handleTokenCreation(newToken, newTokenAddress!, templateIndex);
+        const balance = await getBalance(newTokenAddress, signer);
+
+        handleTokenCreation(
+          newToken,
+          newTokenAddress.toLocaleLowerCase()!,
+          Number(balance),
+          permissions
+        );
         showToast(
           `${templateData[templateIndex].template} 생성이 완료되었습니다.`,
           "",
           "success"
         );
+        onClose();
       } else {
         showToast(
           `${templateData[templateIndex].template} 생성이 실패했습니다.`,
@@ -138,8 +175,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
           "error"
         );
       }
-
-      onClose();
     } catch (error) {
       console.error(error);
       showToast(
@@ -289,7 +324,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
               <Flex flexDir="column" p={4} w="85%">
                 <Flex flexDir="column" alignItems="start" mb={2} gap={1}>
                   <Text fontWeight="bold" fontSize="20px" color="white">
-                    총 토큰 발행량
+                    최대 토큰 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="16px" color="gray.400">
                     프로젝트에서 발행할 수 있는 모든 토큰의 총량
@@ -298,16 +333,22 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                 <Input
                   fontSize="24px"
                   fontWeight="bold"
-                  placeholder="총 토큰 발행량"
+                  placeholder="최대 토큰 발행량"
                   h="50px"
                   color="white"
-                  value={totalSupply === 0 ? "" : totalSupply}
+                  value={
+                    totalSupply === 0
+                      ? templateIndex === 0
+                        ? ""
+                        : "제한 없음"
+                      : totalSupply
+                  }
                   onChange={(e) => {
                     if (templateIndex !== 0) {
                       setTotalSupply(Number(e.target.value));
                     }
                   }}
-                  isDisabled={templateIndex === 0}
+                  isDisabled={true}
                   _focus={{
                     bgColor: "gray.700",
                     borderColor: "teal",

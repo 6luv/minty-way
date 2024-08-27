@@ -5,14 +5,14 @@ import {
   InputGroup,
   InputRightElement,
 } from "@chakra-ui/react";
-import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
+import { Dispatch, FC, SetStateAction } from "react";
 
 
 interface SearchProps {
   width: string;
   placeholder: string;
-  tokens: IMyToken[];
-  setFilteredData : Dispatch<SetStateAction<IMyToken[]|null>>;
+  tokens: IToken[];
+  setFilteredData : Dispatch<SetStateAction<IToken[]|null>>;
 }
 
 const SearchNav: FC<SearchProps> = ({ width, placeholder, tokens, setFilteredData }) => {
@@ -22,7 +22,7 @@ const SearchNav: FC<SearchProps> = ({ width, placeholder, tokens, setFilteredDat
       setFilteredData(null);
       return;
     }
-    const newFilteredData = tokens.filter((v) => v.name.toLowerCase().includes(text.toLowerCase()));
+    const newFilteredData = tokens.filter((v) => v.tokenInfo.name.toLowerCase().includes(text.toLowerCase()));
     setFilteredData(newFilteredData.length > 0 ? newFilteredData : null);
   }
 

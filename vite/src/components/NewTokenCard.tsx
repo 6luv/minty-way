@@ -3,7 +3,6 @@ import { FC } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import dummyData from "../data/dummyData.json";
 import { useNavigate } from "react-router-dom";
 
 const sliderSettings = {
@@ -17,17 +16,21 @@ const sliderSettings = {
   centerPadding: "0px",
 };
 
-const NewTokenCard: FC = () => {
+interface NewTokenCardProps {
+  newTokenList: IToken[];
+}
+
+const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
   const navigate = useNavigate();
 
   const onClickToken = (token: IToken) => {
-    navigate(`/token/${token.contractAddress}`, { state: token });
+    navigate(`/token/${token.tokenInfo.token_address}`, { state: token });
   };
 
   return (
     <Flex w="70%" flexDir="column" justifyContent="center">
       <Slider {...sliderSettings}>
-        {dummyData.map((v, i) => (
+        {newTokenList.map((v, i) => (
           <Button
             key={i}
             display="flex"
@@ -43,7 +46,7 @@ const NewTokenCard: FC = () => {
           >
             <Flex flexDir="column" alignItems="center">
               <Image
-                src={v.imageUrl}
+                src={v.tokenInfo?.logo ? v.tokenInfo.logo : "/coin.png"}
                 alt="coin"
                 w="40px"
                 h="40px"
@@ -51,12 +54,13 @@ const NewTokenCard: FC = () => {
               />
 
               <Text fontSize="md" mt={2} color="white" fontWeight="bold">
-                {v.tokenName.length > 14
-                  ? `${v.tokenName.slice(0, 14)}...`
-                  : v.tokenName}{" "}
+                {/* {v.tokenInfo.name.length > 14
+                  ? `${v.tokenInfo.name.slice(0, 14)}...`
+                  : v.tokenInfo.name} */}
+                {v.tokenInfo?.name ? v.tokenInfo.name : ""}
               </Text>
               <Text fontSize="sm" color="white" fontWeight="bold">
-                symbol
+                {v.tokenInfo.symbol}
               </Text>
             </Flex>
           </Button>

@@ -77,8 +77,18 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
     onClose();
   };
 
+  const handleClose = () => {
+    setGithub("");
+    setX("");
+    setTelegram("");
+    setDiscord("");
+    setWhitepaper("");
+    setWebsite("");
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="5xl" isCentered>
+    <Modal isOpen={isOpen} onClose={handleClose} size="5xl" isCentered>
       <ModalOverlay />
       <ModalContent
         bgColor="boxColor"

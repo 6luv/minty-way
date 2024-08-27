@@ -18,8 +18,20 @@ interface HeaderProps {
 const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
   const navigator = useNavigate();
   const [loading, setLoading] = useState<boolean>(true);
-  const [filteredData, setFilteredData] = useState<IMyToken[] | null>([]);
-  const [tokens, setTokens] = useState<IMyToken[]>([]);
+  const [filteredData, setFilteredData] = useState<IToken[] | null>([]);
+  const [tokens, setTokens] = useState<IToken[]>([]);
+
+  useEffect(() => {
+    const fetchMoralis = async () => {
+      try {
+        await startMoralis();
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchMoralis();
+  }, []);
 
   const getSigner = async () => {
     if (!window.ethereum) return;
@@ -28,8 +40,8 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
     setSigner(await provider.getSigner());
   };
 
-  const onClickToken = (token: IMyToken) => {
-    navigator(`/token/${token.token_address}`, { state: token });
+  const onClickToken = (token: IToken) => {
+    navigator(`/token/${token.tokenInfo.token_address}`, { state: token });
   };
 
   const onClickMetamaskLogin = async () => {
@@ -55,9 +67,50 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
       if (signer?.address) {
         try {
           setLoading(true);
-          await startMoralis();
-          const tokens = await getWalletTokens(signer.address);
-          setTokens(tokens);
+          const walletTokens = await getWalletTokens(signer.address);
+
+          const storedNewTokenList = JSON.parse(
+            localStorage.getItem("newTokens") || "[]"
+          );
+
+          const storedTokensMap = new Map<string, IToken>(
+            storedNewTokenList.map((stored: IToken) => [
+              stored.tokenInfo.token_address.toLowerCase(),
+              stored,
+            ])
+          );
+
+          const updatedTokens: IToken[] = walletTokens.map((walletToken) => {
+            const addressLower = walletToken.token_address.toLowerCase();
+            const storedToken = storedTokensMap.get(addressLower);
+
+            if (storedToken) {
+              return {
+                ...storedToken,
+                tokenInfo: {
+                  ...walletToken,
+                  logo: storedToken.tokenInfo.logo,
+                },
+              };
+            } else {
+              return {
+                tokenInfo: {
+                  ...walletToken,
+                  logo: "/coin.png",
+                },
+                templateIndex: 0,
+                permissions: {
+                  isMintable: false,
+                  isBurnable: false,
+                  isFreezable: false,
+                  isBlacklistable: false,
+                  isRecoverable: false,
+                },
+              };
+            }
+          });
+
+          setTokens(updatedTokens);
         } catch (error) {
           console.error(error);
         } finally {
@@ -108,9 +161,13 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
           <TbZoom color="teal" size="24px" />
         </Flex>
         {filteredData?.map((v,i) => (
-          <Flex width="400px" position="absolute" right={0} top={14 + (i+1) * 40} cursor="pointer" onClick={() => {onClickToken(v);setFilteredData(null);}}>
-            <Image src={v.logo} alt="coin" w="70px" m={4} borderRadius="full"/>
-            <Box w="100%" key={i} color="white" bgColor="gray.700" fontSize="24px" >{v.name}</Box>
+          <Flex rounded="md" border="2px solid teal" _hover={{ bg: "hoverColor" }} width="640px" h="70px" bgColor="gray.900" position="absolute" right={-60} top={-5 + (i+1) * 60} cursor="pointer" onClick={() => {onClickToken(v);setFilteredData(null);}}>
+            <Image src={v.tokenInfo?.logo ? v.tokenInfo.logo : "/coin.png"} alt="coin" w="26px" h="26px" m={4} borderRadius="full"/>
+            <Box display="flex" flexDir="column" w="100%" key={i} color="white" fontSize="20px" >
+              <Text>{v.tokenInfo.name}</Text>
+              <Text>{v.tokenInfo.token_address}</Text>
+            </Box>
+
           </Flex>
         ))}
         

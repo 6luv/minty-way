@@ -6,7 +6,7 @@ import {
   InputRightElement,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
-import dummyData from "../data/dummyData.json";
+
 
 interface SearchProps {
   width: string;

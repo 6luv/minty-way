@@ -129,7 +129,6 @@ export const useLaunchpadTimer = (launchpad: Launchpad) => {
         setStep(3);
         break;
       case "end":
-        console.log("end : ");
         setStep(4);
         break;
     }
