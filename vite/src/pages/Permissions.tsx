@@ -81,13 +81,6 @@ const Permissions: React.FC = () => {
     }
 
     try {
-      // const provider = new ethers.JsonRpcProvider(
-      //   "https://arb1.arbitrum.io/rpc"
-      // );
-      // const wallet = new ethers.Wallet(
-      //   import.meta.env.VITE_ARBITRUM_PRIVATE_KEY!,
-      //   provider
-      // );
       const contractAddress = c_addr;
       const contract = new ethers.Contract(
         contractAddress,
