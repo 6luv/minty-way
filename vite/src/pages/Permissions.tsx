@@ -163,19 +163,23 @@ const Permissions: React.FC = () => {
       } else if (action === "Remove") {
         switch (roleType) {
           case "발행권한":
-            tx = await contract.removeMinter(userAddress);
+            tx = await contract.removeMinter(userAddress, { gasLimit: 55000 });
             break;
           case "소각권한":
-            tx = await contract.removeBurner(userAddress);
+            tx = await contract.removeBurner(userAddress, { gasLimit: 55000 });
             break;
           case "동결권한":
-            tx = await contract.removeFreezer(userAddress);
+            tx = await contract.removeFreezer(userAddress, { gasLimit: 55000 });
             break;
           case "블랙리스트권한":
-            tx = await contract.removeBlacklistManager(userAddress);
+            tx = await contract.removeBlacklistManager(userAddress, {
+              gasLimit: 55000,
+            });
             break;
           case "복구권한":
-            tx = await contract.removeRecoverer(userAddress);
+            tx = await contract.removeRecoverer(userAddress, {
+              gasLimit: 55000,
+            });
             break;
           default:
             throw new Error("Unknown role type");
