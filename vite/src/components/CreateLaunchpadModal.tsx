@@ -580,7 +580,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                   토큰 풀
                 </Text>
                 <Tooltip
-                  label="나눠줄 토큰의 양"
+                  label="나눠줄 토큰의 총량"
                   fontSize="xl"
                   border="3px solid"
                   borderColor="teal"

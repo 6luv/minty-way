@@ -18,6 +18,7 @@ import {
   StepStatus,
   StepTitle,
   Text,
+  Tooltip,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import { useLocation, useOutletContext } from "react-router-dom";
@@ -55,6 +56,7 @@ import { getLotteryResult } from "../utils/random";
 import { getOwner } from "../scripts/erc20Contract";
 import { ethToWei, weiToEth } from "../utils/formatEthWei";
 import { deductPoints } from "../scripts/pointContract";
+import { QuestionOutlineIcon } from "@chakra-ui/icons";
 
 const LaunchpadDetail: FC = () => {
   const location = useLocation();
@@ -748,9 +750,25 @@ const LaunchpadDetail: FC = () => {
             borderColor="teal"
             borderRadius="lg"
           >
-            <Text fontWeight="bold" fontSize="18px" p={2}>
-              토큰 풀
-            </Text>
+            <Flex justifyContent="space-between">
+              <Text fontWeight="bold" fontSize="18px" p={2}>
+                토큰 풀
+              </Text>
+              <Flex alignSelf="center" p={2} color="gray.400">
+                <Tooltip
+                  label="나눠줄 토큰의 총량"
+                  fontSize="xl"
+                  border="3px solid"
+                  borderColor="teal"
+                  bgColor="backgroundColor"
+                  rounded="md"
+                  placement="top"
+                  fontWeight="bold"
+                >
+                  <QuestionOutlineIcon />
+                </Tooltip>
+              </Flex>
+            </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
               {Number(launchpad.launchpadInfo.tokenPool).toLocaleString()}
