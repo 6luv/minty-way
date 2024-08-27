@@ -50,7 +50,7 @@ type Permissions = {
   동결권한?: boolean;
   블랙리스트권한?: boolean;
   복구권한?: boolean;
-  오너변경?: boolean;
+  소유권변경?: boolean;
 };
 
 const c_addr = "0xeb6385de3f89b20196dac904b2b50fb5c13a1682"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
@@ -125,7 +125,7 @@ const Permissions: React.FC = () => {
           case "복구권한":
             tx = await contract.addRecoverer(userAddress);
             break;
-          case "오너변경":
+          case "소유권변경":
             tx = await contract.transferOwnership(userAddress);
             break;
           default:
@@ -227,7 +227,7 @@ const Permissions: React.FC = () => {
         case "복구권한":
           tx = await contract.revokeRecoverer();
           break;
-        case "오너변경":
+        case "소유권변경":
           tx = await contract.revokeOwnership({ gasLimit: 55000 });
           break;
         default:
@@ -420,7 +420,7 @@ const Permissions: React.FC = () => {
                           토큰 이름
                         </Th>
                         <Th
-                          w="25%"
+                          w="20%"
                           fontSize="md"
                           fontWeight="bold"
                           color="gray.400"
@@ -428,7 +428,7 @@ const Permissions: React.FC = () => {
                           컨트랙트 주소
                         </Th>
                         <Th
-                          w="40%"
+                          w="45%"
                           textAlign="left"
                           fontSize="md"
                           fontWeight="bold"
@@ -466,6 +466,7 @@ const Permissions: React.FC = () => {
                             <Flex alignItems="center" gap={1}>
                               <Text
                                 mr={2}
+                                w="40%"
                                 wordBreak="break-all"
                                 color="teal.300"
                                 fontWeight="bold"
@@ -586,7 +587,7 @@ const Permissions: React.FC = () => {
                           토큰 이름
                         </Th>
                         <Th
-                          w="25%"
+                          w="20%"
                           fontSize="md"
                           fontWeight="bold"
                           color="gray.400"
@@ -594,7 +595,7 @@ const Permissions: React.FC = () => {
                           컨트랙트 주소
                         </Th>
                         <Th
-                          w="40%"
+                          w="45%"
                           textAlign="left"
                           fontSize="md"
                           fontWeight="bold"
@@ -629,6 +630,7 @@ const Permissions: React.FC = () => {
                             <Flex alignItems="center" gap={1}>
                               <Text
                                 mr={2}
+                                w="40%"
                                 wordBreak="break-all"
                                 color="teal.300"
                                 fontWeight="bold"
@@ -653,7 +655,7 @@ const Permissions: React.FC = () => {
                               "동결권한",
                               "블랙리스트권한",
                               "복구권한",
-                              "오너변경",
+                              "소유권변경",
                             ].map((roleType) => (
                               <Menu key={roleType}>
                                 <MenuButton
@@ -745,7 +747,7 @@ const Permissions: React.FC = () => {
               colorScheme="red"
               mr={3}
               onClick={handleRemoveRole}
-              isDisabled={selectedRoleType === "오너변경"}
+              isDisabled={selectedRoleType === "소유권변경"}
             >
               <Text fontWeight="bold">권한 회수</Text>
             </Button>

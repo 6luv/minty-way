@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
+import { Box, Button, Divider, Flex, Image, Text } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import NewTokenCard from "../components/NewTokenCard";
 import { useNavigate, useOutletContext } from "react-router-dom";
@@ -42,7 +42,7 @@ const Home: FC = () => {
         >
           <Text
             w="100%"
-            textAlign="center"
+            // textAlign="center"
             alignSelf="center"
             width="800px"
             mb={12}
@@ -50,27 +50,67 @@ const Home: FC = () => {
             fontWeight="bold"
             fontSize="20px"
           >
-            <Text fontSize="100px" fontWeight="bold" mb={16} color="white">
+            <Text
+              // textAlign="center"
+              fontSize="100px"
+              fontWeight="bold"
+              mb={10}
+              color="white"
+            >
               Minty Way
             </Text>
-            <Box as="span" color="teal.400" fontSize="20px" fontWeight="bold">
-              클릭 한번으로 토큰 생성
-            </Box>{" "}
-            손쉽게 ERC20 토큰을 생성하세요 !
-            스마트 계약을 통해 맞춤형 코인을 생성하고 블록체인 네트워크에 
-            배포할 수 있습니다{" "}
-            <Box as="span" color="teal.400" fontSize="20px" fontWeight="bold">
-              프리미엄 토큰 권환 관리
-            </Box>{" "}
-            MintyWay에서만 누릴 수 있는 특별한 권한 기능을 사용해 보세요 !
-            토큰 추가발행, 소각, 동결, 블랙리스트 기능을 통해 프로젝트를 관리할 수 있습니다{" "}
-            <Box as="span" color="teal.400" fontSize="20px" fontWeight="bold">
-              스마트한 런치패드
-            </Box>{" "}
-            토큰 프로젝트를 MintyWay 플랫폼에서 선보이세요 ! 
-            여러분의 프로젝트를 초기 투자자들에게 성공적으로 소개하고
-            빠르게 토큰 세일을 시작할 수 있습니다
+            <Flex
+              flexDir="column"
+              border="2px solid"
+              borderColor="white"
+              w="80%"
+            >
+              <Text fontWeight="bold" fontSize="28px" textAlign="left">
+                <Box
+                  as="span"
+                  color="teal.400"
+                  fontSize="28px"
+                  fontWeight="bold"
+                >
+                  클릭 한번으로 토큰 생성
+                </Box>
+                <Divider />
+              </Text>
+              <Text fontWeight="bold" fontSize="18px">
+                손쉽게 ERC20 토큰을 생성하세요!
+              </Text>
+              <Text fontWeight="bold" fontSize="18px">
+                스마트 계약을 통해 맞춤형 코인을 생성하고 블록체인 네트워크에
+                배포할 수 있습니다
+              </Text>
+            </Flex>
+            <br />
+            <Text fontWeight="bold" fontSize="28px" textAlign="left">
+              <Box as="span" color="teal.400" fontSize="28px" fontWeight="bold">
+                프리미엄 토큰 권한 관리
+              </Box>
             </Text>
+            <Text fontWeight="bold" fontSize="18px">
+              MintyWay에서만 누릴 수 있는 특별한 권한 기능을 사용해 보세요!
+            </Text>
+            <Text fontWeight="bold" fontSize="18px">
+              토큰 추가발행, 소각, 동결, 블랙리스트 기능을 통해 프로젝트를
+              관리할 수 있습니다
+            </Text>{" "}
+            <br />
+            <Text fontWeight="bold" fontSize="28px" textAlign="left">
+              <Box as="span" color="teal.400" fontSize="28px" fontWeight="bold">
+                스마트한 런치패드
+              </Box>
+            </Text>
+            <Text fontWeight="bold" fontSize="18px">
+              토큰 프로젝트를 MintyWay 플랫폼에서 선보이세요!
+            </Text>
+            <Text fontWeight="bold" fontSize="18px">
+              여러분의 프로젝트를 초기 투자자들에게 성공적으로 소개하고 빠르게
+              토큰 세일을 시작할 수 있습니다
+            </Text>
+          </Text>
 
           <Button
             background="none"
