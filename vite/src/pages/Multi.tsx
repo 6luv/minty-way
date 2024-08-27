@@ -9,6 +9,8 @@ import { useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 import { Contract } from "ethers";
 import multiContractAbi from "../lib/multiContractAbi.json";
+import useToastNotification from "../hooks/useToastNotification";
+
 
 const Multi: FC = () => {
   const textareaRef = useRef<HTMLTextAreaElement>(null); // Textarea를 참조할 ref
@@ -22,8 +24,10 @@ const Multi: FC = () => {
   // const theme = useTheme();
   const [inputNumber, setInputNumber] = useState<number>(1);
   const [isWriting, setIsWriting] = useState<boolean>(true);
-  const { signer } = useOutletContext<OutletContext>();
   const [multiContract, setMultiContract] = useState<Contract | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { signer } = useOutletContext<OutletContext>();
+  const { showToast } = useToastNotification();
 
   const inputChange = (e: any) => {
     setInputValue(e.target.value);
@@ -42,6 +46,11 @@ const Multi: FC = () => {
   };
 
   const checkFormat = async () => {
+    if(!signer) {
+      showToast("지갑 연결 후 이용해주세요.", "", "error");
+      return;
+    }
+
     var input = inputValue.trim().replace(/\r\n|\r|\n/g, "\n"); // 모든 줄바꿈 문자를 통일된 '\n'으로 변경
     input = input.replace(/,\s+/g, ","); // ,뒤에 \s는 공백 문자를 의미. +는 앞의 패턴이 1회 이상 반복됨을 의미 -> 공백 있으면 그냥 ,로 replace
 
@@ -78,16 +87,30 @@ const Multi: FC = () => {
     await switchToArbitrum();
 
     if (!multiContract) return;
-    await multiContract.multisender(addresses, amounts, {
-      value: totalValue + lines.length * 10 ** 14,
-    });
+    setIsLoading(true);
+
+    try {
+      const tx = await multiContract.multisender(addresses, amounts, {
+        value: totalValue + lines.length * 10 ** 14,
+      });
+      showToast("토큰 전송 중", "토큰을 전송하고 있습니다. 잠시만 기다려주세요.", "info");
+      await tx.wait();
+
+      showToast("전송 완료!", "토큰 전송이 성공적으로 완료되었습니다.", "success");
+    } catch (error) {
+      console.log(error);
+      showToast("전송 실패", "토큰 전송 중 오류가 발생했습니다.", "error");
+    } finally {
+      setIsLoading(false);
+    }
+    
 
     if (!isValid) {
       setIsError(true);
-      alert("전송 불가능");
+      // alert("전송 불가능");
     } else {
       setIsError(false);
-      alert("전송 가능");
+      // alert("전송 가능");
     }
   };
 
@@ -192,6 +215,10 @@ const Multi: FC = () => {
   useEffect(() => {
     console.log(multiContract);
   }, [multiContract]);
+
+  useEffect(() => {
+    console.log(isLoading);
+  },[isLoading])
 
   return (
     <Flex
@@ -298,6 +325,7 @@ const Multi: FC = () => {
                 bgColor="teal"
                 _hover={{ bgColor: "teal.400" }}
                 color="white"
+                isDisabled={isLoading}
               >
                 <TbSend size="20" />
                 <Text ml="1" _hover="teal.400">
@@ -318,6 +346,7 @@ const Multi: FC = () => {
                   bgColor="teal"
                   _hover={{ bgColor: "teal.400" }}
                   color="white"
+                  isDisabled={isLoading}
                 >
                   <TbSend size="20" />
                   <Text ml="1" _hover="teal.400">

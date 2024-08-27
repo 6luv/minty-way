@@ -112,3 +112,20 @@ interface ITokenHolder {
   usd_value: null;
   percentage_relative_to_total_supply: number;
 }
+
+interface Permissions {
+  발행권한?: boolean;
+  소각권한?: boolean;
+  freeze?: boolean;
+  블랙리스트권한?: boolean;
+  복구권한?: boolean;
+  owner?: boolean;
+}
+
+interface TokenData {
+  tokenName: string;
+  contractAddress: string;
+  permissions: Permissions;
+  imageUrl: string;
+  link: string;
+}

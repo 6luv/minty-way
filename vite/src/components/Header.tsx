@@ -1,12 +1,13 @@
-import { Button, Flex, Text } from "@chakra-ui/react";
-import { Dispatch, FC, SetStateAction, useEffect } from "react";
+import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
+import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
 import HeaderMenu from "./HeaderMenu";
 import { JsonRpcSigner, ethers } from "ethers";
 import { TbZoom } from "react-icons/tb";
-import Search from "./Search";
 import { truncateAddress } from "../utils/formatting";
 import { useNavigate } from "react-router-dom";
-import { startMoralis } from "../lib/moralis";
+import SearchNav from "./SearchNav";
+import { getWalletTokens, startMoralis } from "../lib/moralis";
+
 
 interface HeaderProps {
   signer: JsonRpcSigner | null;
@@ -16,6 +17,9 @@ interface HeaderProps {
 
 const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
   const navigator = useNavigate();
+  const [loading, setLoading] = useState<boolean>(true);
+  const [filteredData, setFilteredData] = useState<IToken[] | null>([]);
+  const [tokens, setTokens] = useState<IToken[]>([]);
 
   useEffect(() => {
     const fetchMoralis = async () => {
@@ -36,6 +40,10 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
     setSigner(await provider.getSigner());
   };
 
+  const onClickToken = (token: IToken) => {
+    navigator(`/token/${token.tokenInfo.token_address}`, { state: token });
+  };
+
   const onClickMetamaskLogin = async () => {
     try {
       getSigner();
@@ -53,6 +61,71 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
       localStorage.removeItem("isLogin");
     }
   }, []);
+
+  useEffect(() => {
+    const fetchTokens = async () => {
+      if (signer?.address) {
+        try {
+          setLoading(true);
+          const walletTokens = await getWalletTokens(signer.address);
+
+          const storedNewTokenList = JSON.parse(
+            localStorage.getItem("newTokens") || "[]"
+          );
+
+          const storedTokensMap = new Map<string, IToken>(
+            storedNewTokenList.map((stored: IToken) => [
+              stored.tokenInfo.token_address.toLowerCase(),
+              stored,
+            ])
+          );
+
+          const updatedTokens: IToken[] = walletTokens.map((walletToken) => {
+            const addressLower = walletToken.token_address.toLowerCase();
+            const storedToken = storedTokensMap.get(addressLower);
+
+            if (storedToken) {
+              return {
+                ...storedToken,
+                tokenInfo: {
+                  ...walletToken,
+                  logo: storedToken.tokenInfo.logo,
+                },
+              };
+            } else {
+              return {
+                tokenInfo: {
+                  ...walletToken,
+                  logo: "/coin.png",
+                },
+                templateIndex: 0,
+                permissions: {
+                  isMintable: false,
+                  isBurnable: false,
+                  isFreezable: false,
+                  isBlacklistable: false,
+                  isRecoverable: false,
+                },
+              };
+            }
+          });
+
+          setTokens(updatedTokens);
+        } catch (error) {
+          console.error(error);
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchTokens();
+  }, [signer]);
+
+  useEffect(() => {console.log(tokens)},[tokens])
+  useEffect(() => {console.log(filteredData)},[filteredData])
+
+
 
   return (
     <Flex
@@ -84,10 +157,22 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
         >
           Minty Way
         </Button>
-        <Search width="400px" placeholder="검색" />
+        <SearchNav setFilteredData={setFilteredData} tokens={tokens} width="400px" placeholder="검색"/>
         <Flex position="absolute" top={2} right={2}>
           <TbZoom color="teal" size="24px" />
         </Flex>
+        {filteredData?.map((v,i) => (
+          <Flex rounded="md" border="2px solid teal" _hover={{ bg: "hoverColor" }} width="640px" h="70px" bgColor="gray.900" position="absolute" right={-60} top={-3 + (i+1) * 60} cursor="pointer" onClick={() => {onClickToken(v);setFilteredData(null);}}>
+            <Image src={v.tokenInfo?.logo ? v.tokenInfo.logo : "/coin.png"} alt="coin" w="26px" h="26px" m={4} borderRadius="full"/>
+            <Box display="flex" flexDir="column" w="100%" key={i} color="white" fontSize="20px" >
+              <Text>{v.tokenInfo.name}</Text>
+              <Text>{v.tokenInfo.token_address}</Text>
+            </Box>
+
+          </Flex>
+        ))}
+        
+        
       </Flex>
       <Flex>
         {signer ? (

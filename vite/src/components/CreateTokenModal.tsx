@@ -297,7 +297,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     초기 토큰 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                    초기 토큰 발행량에 대한 설명
+                    프로젝트가 시작될 떄 처음으로 발행되는 토큰의 양
                   </Text>
                 </Flex>
                 <Input
@@ -327,7 +327,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     최대 토큰 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                    최대 토큰 발행량에 대한 설명
+                    프로젝트에서 발행할 수 있는 모든 토큰의 총량
                   </Text>
                 </Flex>
                 <Input
@@ -364,7 +364,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     토큰 Owner
                   </Text>
                   <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                    토큰 Owner에 대한 설명
+                    토큰 소유자 지갑 주소
                   </Text>
                 </Flex>
                 <Input
@@ -398,7 +398,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                       Mintable
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                      Mintable에 대한 설명
+                      다른 지갑 주소에 생성된 토큰을 추가 발행할 수 있는 권한 부여 가능
                     </Text>
                   </Flex>
                   <Flex
@@ -412,7 +412,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                       Burnable
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                      Burnable에 대한 설명
+                      다른 지갑 주소에 생성된 토큰을 소각할 수 있는 권한 부여 가능
                     </Text>
                   </Flex>
                 </Flex>
@@ -432,7 +432,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                       Freeze
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                      Freeze에 대한 설명
+                      특정 지갑 주소의 토큰 전송 기능을 제한
                     </Text>
                   </Flex>
                   <Flex
@@ -446,7 +446,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                       Blacklist
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                      Blacklist에 대한 설명
+                      특정 지갑 주소의 토큰 전송/수령 기능을 제한
                     </Text>
                   </Flex>
                   <Flex
@@ -460,7 +460,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                       Recover
                     </Text>
                     <Text fontWeight="bold" fontSize="16px" color="gray.400">
-                      Recover에 대한 설명
+                      특정 지갑에서 타 지갑으로 토큰 강제 전송 가능
                     </Text>
                   </Flex>
                 </Flex>

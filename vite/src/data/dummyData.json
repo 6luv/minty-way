@@ -1,7 +1,7 @@
 [
   {
     "tokenName": "Compound",
-    "contractAddress": "0xc00e94cb662c3520282e6f5717214004a7f26888",
+    "contractAddress": "0x6Eb8fD78bd0805fa28a00e0053EC737d3126df20",
     "permissions": {
       "발행권한": true,
       "소각권한": true,
@@ -10,12 +10,11 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/compound.png",
-    "link": "https://arbiscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888"
+    "imageUrl": "/coins/compound.png"
   },
   {
     "tokenName": "Curve",
-    "contractAddress": "0xD533a949740bb3306d119CC777fa900bA034cd52",
+    "contractAddress": "0xe8BbC33D4D803Ab4BE8f3d75d99A7473Fd651DeF",
     "permissions": {
       "발행권한": true,
       "소각권한": false,
@@ -24,12 +23,11 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/curve.png",
-    "link": "https://arbiscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52"
+    "imageUrl": "/coins/curve.png"
   },
   {
     "tokenName": "LidoFinance",
-    "contractAddress": "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
+    "contractAddress": "0x2EEf13cDc290c703950C867740827FeeBfe72589",
     "permissions": {
       "발행권한": false,
       "소각권한": true,
@@ -38,12 +36,11 @@
       "복구권한": true,
       "오너변경": false
     },
-    "imageUrl": "/coins/ldo.png",
-    "link": "https://arbiscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32"
+    "imageUrl": "/coins/ldo.png"
   },
   {
     "tokenName": "Neiro Ethereum",
-    "contractAddress": "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
+    "contractAddress": "0xD084c25ceE0B8Bd33A11c0a795934d9997884d09",
     "permissions": {
       "발행권한": true,
       "소각권한": false,
@@ -52,12 +49,11 @@
       "복구권한": false,
       "오너변경": true
     },
-    "imageUrl": "/coins/Neiro.png",
-    "link": "https://arbiscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637"
+    "imageUrl": "/coins/Neiro.png"
   },
   {
     "tokenName": "Compound",
-    "contractAddress": "0xc00e94cb662c3520282e6f5717214004a7f26888",
+    "contractAddress": "0x48f4559473e3eAa6816E37aF92eC4274d9B08125",
     "permissions": {
       "발행권한": false,
       "소각권한": true,
@@ -66,12 +62,11 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/compound.png",
-    "link": "https://arbiscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888"
+    "imageUrl": "/coins/compound.png"
   },
   {
     "tokenName": "Curve",
-    "contractAddress": "0xD533a949740bb3306d119CC777fa900bA034cd52",
+    "contractAddress": "0x985D5c09C5e043fDf83c85D70f8943267e7C1361",
     "permissions": {
       "발행권한": false,
       "소각권한": false,
@@ -80,12 +75,11 @@
       "복구권한": false,
       "오너변경": true
     },
-    "imageUrl": "/coins/curve.png",
-    "link": "https://arbiscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52"
+    "imageUrl": "/coins/curve.png"
   },
   {
     "tokenName": "LidoFinance",
-    "contractAddress": "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
+    "contractAddress": "0x985D5c09C5e043fDf83c85D70f8943267e7C1361",
     "permissions": {
       "발행권한": true,
       "소각권한": false,
@@ -94,12 +88,11 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/ldo.png",
-    "link": "https://arbiscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32"
+    "imageUrl": "/coins/ldo.png"
   },
   {
     "tokenName": "Neiro Ethereum",
-    "contractAddress": "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
+    "contractAddress": "0x985D5c09C5e043fDf83c85D70f8943267e7C1361",
     "permissions": {
       "발행권한": true,
       "소각권한": false,
@@ -108,12 +101,11 @@
       "복구권한": false,
       "오너변경": true
     },
-    "imageUrl": "/coins/Neiro.png",
-    "link": "https://arbiscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637"
+    "imageUrl": "/coins/Neiro.png"
   },
   {
     "tokenName": "Compound",
-    "contractAddress": "0xc00e94cb662c3520282e6f5717214004a7f26888",
+    "contractAddress": "0x985D5c09C5e043fDf83c85D70f8943267e7C1361",
     "permissions": {
       "발행권한": false,
       "소각권한": false,
@@ -122,12 +114,11 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/compound.png",
-    "link": "https://arbiscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888"
+    "imageUrl": "/coins/compound.png"
   },
   {
     "tokenName": "Curve",
-    "contractAddress": "0xD533a949740bb3306d119CC777fa900bA034cd52",
+    "contractAddress": "0xF9330aCE6176a7342C36B4927aE9789D6c82238C",
     "permissions": {
       "발행권한": true,
       "소각권한": false,
@@ -136,8 +127,7 @@
       "복구권한": true,
       "오너변경": false
     },
-    "imageUrl": "/coins/curve.png",
-    "link": "https://arbiscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52"
+    "imageUrl": "/coins/curve.png"
   },
   {
     "tokenName": "LidoFinance",
@@ -150,12 +140,11 @@
       "복구권한": false,
       "오너변경": false
     },
-    "imageUrl": "/coins/ldo.png",
-    "link": "https://arbiscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32"
+    "imageUrl": "/coins/ldo.png"
   },
   {
     "tokenName": "Neiro Ethereum",
-    "contractAddress": "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
+    "contractAddress": "0xAEc956938d57ecAf21ca8B7bB2c6A93C50369E2c",
     "permissions": {
       "발행권한": true,
       "소각권한": true,
@@ -164,12 +153,11 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/Neiro.png",
-    "link": "https://arbiscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637"
+    "imageUrl": "/coins/Neiro.png"
   },
   {
     "tokenName": "Compound",
-    "contractAddress": "0xc00e94cb662c3520282e6f5717214004a7f26888",
+    "contractAddress": "0x739be0232Db49Dacb9FC171343E5cE0b8488CE97",
     "permissions": {
       "발행권한": true,
       "소각권한": true,
@@ -178,12 +166,11 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/compound.png",
-    "link": "https://arbiscan.io/address/0xc00e94cb662c3520282e6f5717214004a7f26888"
+    "imageUrl": "/coins/compound.png"
   },
   {
     "tokenName": "Curve",
-    "contractAddress": "0xD533a949740bb3306d119CC777fa900bA034cd52",
+    "contractAddress": "0xF02b07393ca0C2Bd8a486C18bdeb6078c0D7d625",
     "permissions": {
       "발행권한": true,
       "소각권한": false,
@@ -192,12 +179,11 @@
       "복구권한": true,
       "오너변경": false
     },
-    "imageUrl": "/coins/curve.png",
-    "link": "https://arbiscan.io/address/0xD533a949740bb3306d119CC777fa900bA034cd52"
+    "imageUrl": "/coins/curve.png"
   },
   {
     "tokenName": "LidoFinance",
-    "contractAddress": "0x5a98fcbea516cf06857215779fd812ca3bef1b32",
+    "contractAddress": "0xB8213d2CE935a37346B4fF18A2EeF2C717814B61",
     "permissions": {
       "발행권한": true,
       "소각권한": true,
@@ -206,12 +192,11 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/ldo.png",
-    "link": "https://arbiscan.io/address/0x5a98fcbea516cf06857215779fd812ca3bef1b32"
+    "imageUrl": "/coins/ldo.png"
   },
   {
     "tokenName": "Neiro Ethereum",
-    "contractAddress": "0xee2a03aa6dacf51c18679c516ad5283d8e7c2637",
+    "contractAddress": "0xe0b24F10a4fbd0Bf7A8C866a84B34f810b10dA7F",
     "permissions": {
       "발행권한": true,
       "소각권한": true,
@@ -220,7 +205,6 @@
       "복구권한": true,
       "오너변경": true
     },
-    "imageUrl": "/coins/Neiro.png",
-    "link": "https://arbiscan.io/address/0xee2a03aa6dacf51c18679c516ad5283d8e7c2637"
+    "imageUrl": "/coins/Neiro.png"
   }
 ]
