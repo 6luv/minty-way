@@ -166,7 +166,7 @@ const LaunchpadDetail: FC = () => {
     setBuyTicketLoading(true);
 
     if (!isSubscriber) {
-      showToast("구독자가 아닙니다..", "", "error");
+      showToast("구독자가 아닙니다.", "", "error");
       setBuyTicketLoading(false);
       return;
     }
@@ -799,7 +799,10 @@ const LaunchpadDetail: FC = () => {
           >
             <Flex justifyContent="space-between" alignItems="center">
               <Text fontWeight="bold" fontSize="18px" p={2}>
-                총 모금액
+                목표 모금액
+              </Text>
+              <Text fontWeight="bold" fontSize="18px" p={2} color="gray.500">
+                ETH
               </Text>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
