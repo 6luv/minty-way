@@ -53,7 +53,7 @@ type Permissions = {
   소유권변경?: boolean;
 };
 
-const c_addr = "0xeb6385de3f89b20196dac904b2b50fb5c13a1682"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
+const c_addr = "0x6Eb8fD78bd0805fa28a00e0053EC737d3126df20"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
@@ -339,8 +339,8 @@ const Permissions: React.FC = () => {
   }
 
   const handleExecuteAction = () => {
-    const fromAddr = selectedActionType === "Recover" ? fromAddress : "";
-    const toAddr = selectedActionType === "Recover" ? toAddress : "";
+    const fromAddr = selectedActionType === "복구" ? fromAddress : "";
+    const toAddr = selectedActionType === "복구" ? toAddress : "";
     handleTokenAction(
       selectedActionType,
       userAddressManager,
@@ -412,7 +412,7 @@ const Permissions: React.FC = () => {
                     <Thead>
                       <Tr>
                         <Th
-                          w="15%"
+                          w="10%"
                           fontSize="md"
                           fontWeight="bold"
                           color="gray.400"
@@ -428,7 +428,7 @@ const Permissions: React.FC = () => {
                           컨트랙트 주소
                         </Th>
                         <Th
-                          w="45%"
+                          w="50%"
                           textAlign="left"
                           fontSize="md"
                           fontWeight="bold"
@@ -466,7 +466,6 @@ const Permissions: React.FC = () => {
                             <Flex alignItems="center" gap={1}>
                               <Text
                                 mr={2}
-                                w="40%"
                                 wordBreak="break-all"
                                 color="teal.300"
                                 fontWeight="bold"
@@ -579,7 +578,7 @@ const Permissions: React.FC = () => {
                     <Thead>
                       <Tr>
                         <Th
-                          w="15%"
+                          w="10%"
                           fontSize="md"
                           fontWeight="bold"
                           color="gray.400"
@@ -595,7 +594,7 @@ const Permissions: React.FC = () => {
                           컨트랙트 주소
                         </Th>
                         <Th
-                          w="45%"
+                          w="50%"
                           textAlign="left"
                           fontSize="md"
                           fontWeight="bold"
@@ -630,7 +629,6 @@ const Permissions: React.FC = () => {
                             <Flex alignItems="center" gap={1}>
                               <Text
                                 mr={2}
-                                w="40%"
                                 wordBreak="break-all"
                                 color="teal.300"
                                 fontWeight="bold"
@@ -817,7 +815,7 @@ const Permissions: React.FC = () => {
           <ModalCloseButton color="white" />
           <ModalBody>
             {/* Recover가 아닌 경우에만 userAddressManager 필드를 표시 */}
-            {selectedActionType !== "Recover" && (
+            {selectedActionType !== "복구" && (
               <Input
                 placeholder="지갑 주소를 입력하세요"
                 value={userAddressManager}
@@ -848,7 +846,7 @@ const Permissions: React.FC = () => {
                 }}
               />
             )}
-            {selectedActionType === "Recover" && (
+            {selectedActionType === "복구" && (
               <>
                 <Input
                   mt={4}
