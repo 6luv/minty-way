@@ -39,10 +39,14 @@ const c_addr = "0xD084c25ceE0B8Bd33A11c0a795934d9997884d09"; // 컨트랙트 주
 
 const TokenManagement: React.FC = () => {
   const { showToast } = useToastNotification();
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const [userAddress, setUserAddress] = useState("");
+  const {
+    isOpen: isOpenTokenManager,
+    onOpen: onOpenTokenManager,
+    onClose: onCloseTokenManager,
+  } = useDisclosure();
+  const [userAddressManager, setUserAddressMananger] = useState("");
   const [amount, setAmount] = useState("");
-  const [selectedTokenName, setSelectedTokenName] = useState("");
+  const [selectedTokenNameManager, setSelectedTokenNameManager] = useState("");
   const [selectedActionType, setSelectedActionType] = useState("");
 
   // mint, burn, freeze 등의 액션을 처리하는 함수
@@ -114,14 +118,14 @@ const TokenManagement: React.FC = () => {
       console.error(`Error executing ${action}:`, error);
       showToast("실패", `${action} 작업 중 오류가 발생했습니다.`, "error");
     } finally {
-      onClose();
+      onCloseTokenManager();
     }
   }
 
   const handleOpenActionModal = (tokenName: string, actionType: string) => {
     setSelectedTokenName(tokenName);
     setSelectedActionType(actionType);
-    onOpen();
+    onOpenTokenManager();
   };
 
   const handleExecuteAction = () => {
@@ -329,7 +333,7 @@ const TokenManagement: React.FC = () => {
       </Box>
 
       {/* 액션 모달 */}
-      <Modal isOpen={isOpen} onClose={onClose}>
+      <Modal isOpen={isOpenTokenManager} onClose={onCloseTokenManager}>
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>
@@ -357,7 +361,7 @@ const TokenManagement: React.FC = () => {
             <Button colorScheme="blue" mr={3} onClick={handleExecuteAction}>
               실행
             </Button>
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="ghost" onClick={onCloseTokenManager}>
               취소
             </Button>
           </ModalFooter>
