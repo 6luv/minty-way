@@ -247,23 +247,23 @@ const Permissions: React.FC = () => {
       let tx;
       switch (roleType) {
         case "발행권한":
-          tx = await contract.revokeMinter();
+          tx = await contract.revokeMinter({ gasLimit: 5000 });
           foundToken.permissions.isMintable = false;
           break;
         case "소각권한":
-          tx = await contract.revokeBurner();
+          tx = await contract.revokeBurner({ gasLimit: 5000 });
           foundToken.permissions.isBurnable = false;
           break;
         case "동결권한":
-          tx = await contract.revokeFreezer();
+          tx = await contract.revokeFreezer({ gasLimit: 5000 });
           foundToken.permissions.isFreezable = false;
           break;
         case "블랙리스트권한":
-          tx = await contract.revokeBlacklistManager();
+          tx = await contract.revokeBlacklistManager({ gasLimit: 5000 });
           foundToken.permissions.isBlacklistable = false;
           break;
         case "복구권한":
-          tx = await contract.revokeRecoverer();
+          tx = await contract.revokeRecoverer({ gasLimit: 5000 });
           foundToken.permissions.isRecoverable = false;
           break;
         case "소유권변경":
