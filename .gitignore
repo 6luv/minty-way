@@ -4,6 +4,9 @@
 .deps
 .states
 
+./vite/contracts/permissions/artifacts
+./vite/contracts/points/artifacts
+
 # Logs
 logs
 *.log

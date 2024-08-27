@@ -7,10 +7,10 @@ import "@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol";
 import "@openzeppelin/contracts/utils/structs/EnumerableSet.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-// 포인트 관리하는 컨트랙트
-interface IPointsManager {
-    function addPoints(address account, uint amount) external;
-}
+    // 포인트 관리하는 컨트랙트
+    interface IPointsManager {
+        function addPoints(address account, uint amount) external;
+    }
 
 contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
     using EnumerableSet for EnumerableSet.AddressSet;
@@ -30,6 +30,7 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
     bool public isFreezable = true;
     bool public isBlacklistable = true;
     bool public isRecoverable = true;
+    bool public isOwnerChangeable = true;
 
     // 포인트 관리 컨트랙트 주소 저장하는 상태변수
     IPointsManager public pointsManager;
@@ -37,12 +38,12 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
     // 생성자: 이름, 심볼, 수량
     // 기본 관리자= msg.sender
     // 기본적으로 토큰을 만든 계정은 모든 권한을 가지고 있음
-    constructor(string memory name, string memory symbol, uint amout, address pointsManagerAddress)
+    constructor(string memory name, string memory symbol, uint amount, address pointsManagerAddress)
         ERC20(name, symbol) 
         Ownable(msg.sender)
     {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
-        _mint(msg.sender, amout);
+        _mint(msg.sender, amount);
         pointsManager = IPointsManager(pointsManagerAddress);
         pointsManager.addPoints(msg.sender, 500); // 나머지 500점은 초기 역할 부여 5개 함수에서 저절로 부여 됨
         addMinter(msg.sender);
@@ -121,6 +122,14 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
 
 
     // <==  여기부터 ROLE 관련 함수들  ==>
+
+    function transferOwnership(address newOwner) public override onlyOwner {
+        require(isOwnerChangeable = true, "this contract is not Owner Changeable");
+        if (newOwner == address(0)) {
+            revert OwnableInvalidOwner(address(0));
+        }
+        _transferOwnership(newOwner);
+    }
 
     // 역할 추가 함수: 오너만 호출 가능
     function addMinter(address account) public onlyOwner {
@@ -203,4 +212,11 @@ contract MintyWay_MintPro is ERC20, AccessControlEnumerable, Ownable {
     function revokeBlacklistManager() public onlyOwner revokeRoleAndDisable(BLACKLIST_MANAGER_ROLE, isBlacklistable) {}
 
     function revokeRecoverer() public onlyOwner revokeRoleAndDisable(RECOVER_ROLE, isRecoverable) {}
+
+    
+    //오너쉽 제거
+    function revokeOwnership() public onlyOwner {
+    _transferOwnership(address(0));
+    isOwnerChangeable = false;
+    }
 }
