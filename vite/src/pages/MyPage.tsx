@@ -16,6 +16,7 @@ import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { getWalletTokens } from "../lib/moralis";
 import { OutletContext } from "../components/Layout";
+import SearchMy from "../components/SearchMy";
 
 const MyPage: FC = () => {
   const { showToast } = useToastNotification();
@@ -23,6 +24,7 @@ const MyPage: FC = () => {
   const { signer } = useOutletContext<OutletContext>();
   const [tokens, setTokens] = useState<IToken[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [filteredData, setFilteredData] = useState<IToken[]>([]);
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -131,7 +133,7 @@ const MyPage: FC = () => {
               <Text color="white" fontSize="2xl" fontWeight="bold">
                 내 토큰
               </Text>
-              <Search width="300px" placeholder="토큰 검색" />
+              <SearchMy tokens={tokens} filteredData={filteredData} setFilteredData={setFilteredData} width="300px" placeholder="토큰 검색" />
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Grid
@@ -141,7 +143,7 @@ const MyPage: FC = () => {
               mt={4}
               className="styled-scrollbar"
             >
-              {tokens.map((v, i) => (
+              {(filteredData && filteredData.length > 0 ? filteredData : tokens).map((v, i) => (
                 <GridItem
                   key={i}
                   w="95%"

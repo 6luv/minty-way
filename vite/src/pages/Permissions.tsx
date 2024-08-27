@@ -53,7 +53,7 @@ type Permissions = {
   오너변경?: boolean;
 };
 
-const c_addr = "0x6Eb8fD78bd0805fa28a00e0053EC737d3126df20"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
+const c_addr = "0xeb6385de3f89b20196dac904b2b50fb5c13a1682"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
@@ -86,6 +86,7 @@ const Permissions: React.FC = () => {
   const [amount, setAmount] = useState("");
   const [selectedTokenNameManager, setSelectedTokenNameManager] = useState("");
   const [selectedActionType, setSelectedActionType] = useState("");
+  const [filteredData, setFilteredData] = useState<TokenData[]>([]);
 
   async function handleRoleAction(
     action: string,
@@ -389,7 +390,12 @@ const Permissions: React.FC = () => {
                 </Tab>
               </TabList>
 
-              <Search width="300px" placeholder="토큰 검색" />
+              <Search
+                filteredData={filteredData}
+                setFilteredData={setFilteredData}
+                width="300px"
+                placeholder="토큰 검색"
+              />
             </Flex>
             <TabIndicator
               mt="-1.5px"
@@ -428,12 +434,15 @@ const Permissions: React.FC = () => {
                           fontWeight="bold"
                           color="gray.400"
                         >
-                          액션
+                          토큰 및 사용자 관리
                         </Th>
                       </Tr>
                     </Thead>
                     <Tbody>
-                      {dummyData.map((data, index) => (
+                      {(filteredData && filteredData.length > 0
+                        ? filteredData
+                        : dummyData
+                      ).map((data, index) => (
                         <Tr key={index} _hover={{ bg: "hoverColor" }}>
                           <Td>
                             <Flex alignItems="center">
@@ -591,7 +600,7 @@ const Permissions: React.FC = () => {
                           fontWeight="bold"
                           color="gray.400"
                         >
-                          권한 변경
+                          권한 및 기능 관리
                         </Th>
                       </Tr>
                     </Thead>
