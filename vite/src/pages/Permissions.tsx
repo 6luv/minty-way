@@ -50,10 +50,10 @@ type Permissions = {
   동결권한?: boolean;
   블랙리스트권한?: boolean;
   복구권한?: boolean;
-  오너변경?: boolean;
+  소유권변경?: boolean;
 };
 
-const c_addr = "0xeb6385de3f89b20196dac904b2b50fb5c13a1682"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
+const c_addr = "0x6Eb8fD78bd0805fa28a00e0053EC737d3126df20"; // 현재는 하드코딩이지만 사용자의 토큰 목록을 읽어오는 방식으로 바뀌어야 함
 
 const isPermissionGranted = (
   permissions: Permissions,
@@ -125,7 +125,7 @@ const Permissions: React.FC = () => {
           case "복구권한":
             tx = await contract.addRecoverer(userAddress);
             break;
-          case "오너변경":
+          case "소유권변경":
             tx = await contract.transferOwnership(userAddress);
             break;
           default:
@@ -227,7 +227,7 @@ const Permissions: React.FC = () => {
         case "복구권한":
           tx = await contract.revokeRecoverer();
           break;
-        case "오너변경":
+        case "소유권변경":
           tx = await contract.revokeOwnership({ gasLimit: 55000 });
           break;
         default:
@@ -339,8 +339,8 @@ const Permissions: React.FC = () => {
   }
 
   const handleExecuteAction = () => {
-    const fromAddr = selectedActionType === "Recover" ? fromAddress : "";
-    const toAddr = selectedActionType === "Recover" ? toAddress : "";
+    const fromAddr = selectedActionType === "복구" ? fromAddress : "";
+    const toAddr = selectedActionType === "복구" ? toAddress : "";
     handleTokenAction(
       selectedActionType,
       userAddressManager,
@@ -653,7 +653,7 @@ const Permissions: React.FC = () => {
                               "동결권한",
                               "블랙리스트권한",
                               "복구권한",
-                              "오너변경",
+                              "소유권변경",
                             ].map((roleType) => (
                               <Menu key={roleType}>
                                 <MenuButton
@@ -745,7 +745,7 @@ const Permissions: React.FC = () => {
               colorScheme="red"
               mr={3}
               onClick={handleRemoveRole}
-              isDisabled={selectedRoleType === "오너변경"}
+              isDisabled={selectedRoleType === "소유권변경"}
             >
               <Text fontWeight="bold">권한 회수</Text>
             </Button>
@@ -815,7 +815,7 @@ const Permissions: React.FC = () => {
           <ModalCloseButton color="white" />
           <ModalBody>
             {/* Recover가 아닌 경우에만 userAddressManager 필드를 표시 */}
-            {selectedActionType !== "Recover" && (
+            {selectedActionType !== "복구" && (
               <Input
                 placeholder="지갑 주소를 입력하세요"
                 value={userAddressManager}
@@ -846,7 +846,7 @@ const Permissions: React.FC = () => {
                 }}
               />
             )}
-            {selectedActionType === "Recover" && (
+            {selectedActionType === "복구" && (
               <>
                 <Input
                   mt={4}
