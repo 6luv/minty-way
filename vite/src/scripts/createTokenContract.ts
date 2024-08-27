@@ -3,6 +3,7 @@ import memeData from "../../artifacts/contracts/permissions/memePlan.sol/MintyWa
 import basicData from "../../artifacts/contracts/permissions/basicPlan.sol/MintyWay_MintBasic.json";
 import proData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
 import { pointManagerContractAddress } from "../lib/pointManagerContractAddress";
+import { transferETH } from "./erc20Contract";
 
 function getData(templateIndex: number) {
   if (templateIndex == 0) {
@@ -32,6 +33,8 @@ export async function getCreateTokenContract(
       },
     };
   }
+
+  await transferETH(signer, templateIndex);
 
   const data = getData(templateIndex);
   const dataAbi = data.abi;
