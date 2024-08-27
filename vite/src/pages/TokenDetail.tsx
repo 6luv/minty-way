@@ -536,7 +536,7 @@ const TokenDetail: FC = () => {
         signer={signer}
       />
       <SocialLinkEditModal
-        tokenAddress={token.token_address}
+        tokenAddress={token.tokenInfo.token_address}
         isOpen={isSocialLinkModalOpen}
         onClose={onSocialLinkModalClose}
         github={github}

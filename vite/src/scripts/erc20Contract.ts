@@ -1,9 +1,7 @@
 import { ethers, JsonRpcSigner } from "ethers";
 import erc20Data from "../../artifacts/@openzeppelin/contracts/token/ERC20/ERC20.sol/ERC20.json" assert { type: "json" };
 import ownableData from "../../artifacts/@openzeppelin/contracts/access/Ownable.sol/Ownable.json" assert { type: "json" };
-import mintyWay from "../lib/";
 import { getWallet } from "./launchpadManagerContract";
-import { weiToEth } from "../utils/formatEthWei";
 
 export async function getBalance(
   tokenAddress: string,

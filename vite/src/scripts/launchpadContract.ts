@@ -33,6 +33,8 @@ export async function deployLaunchpadContract(
   launchpad: ILaunchpad,
   amount: number
 ) {
+  if (!signer) return;
+
   const wallet = await getWallet();
 
   const tokenAddress = launchpad.tokenAddress;
@@ -47,15 +49,24 @@ export async function deployLaunchpadContract(
   const launchpadContract = await contractFactory.deploy(tokenAddress);
   await launchpadContract.waitForDeployment();
 
-  const pointContract = new ethers.Contract(
-    pointManagerContractAddress,
-    pointData.abi,
-    wallet
-  );
-
-  await pointContract.addPoints(signer, 500);
-
+  console.log("launchpadAddress : ", launchpadContract.target);
   try {
+    const launchpadAmount = BigInt("1000000000000");
+    const transferTx = await signer.sendTransaction({
+      to: launchpadContract.target.toString(),
+      value: launchpadAmount,
+      gasLimit: 55000,
+    });
+    await transferTx.wait();
+
+    const pointContract = new ethers.Contract(
+      pointManagerContractAddress,
+      pointData.abi,
+      wallet
+    );
+
+    await pointContract.addPoints(signer, 500);
+
     await depositToken(
       signer,
       tokenAddress,
@@ -73,6 +84,7 @@ export async function deployLaunchpadContract(
     return launchpadContract.target;
   } catch (error) {
     console.error(error);
+    throw error;
   }
 }
 

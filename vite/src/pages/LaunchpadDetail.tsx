@@ -125,9 +125,11 @@ const LaunchpadDetail: FC = () => {
 
   useEffect(() => {
     const token = tokenAddress;
+    console.log("token", tokenAddress);
     const savedLinks = JSON.parse(
       localStorage.getItem(`socialLinks_${token}`) || "{}"
     );
+
     if (savedLinks) {
       setGithub(savedLinks.github || "");
       setX(savedLinks.x || "");
@@ -295,6 +297,8 @@ const LaunchpadDetail: FC = () => {
     console.log("launchpad : ", step);
     setStep(step);
   }, [step]);
+
+  useEffect(() => console.log("github", github), []);
 
   const handleLotteryResult = async () => {
     if (!tokenAddress || !signer) return;
@@ -612,17 +616,22 @@ const LaunchpadDetail: FC = () => {
             <LaunchpadTimer launchpad={launchpad} />
             {now >= launchpad.subscriptionStartTime + KST_OFFSET &&
               now < launchpad.subscriptionEndTime + KST_OFFSET && (
-                <Button
-                  bgColor="teal"
-                  _hover={{ bgColor: "teal.400" }}
-                  onClick={onClickSubscription}
-                  isLoading={subscriptionLoading}
-                  isDisabled={subscriptionLoading || isSubscriber}
-                >
-                  <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
-                    구독
+                <Flex flexDir="column" gap={1}>
+                  <Text color="#ffd700" fontWeight="bold" fontSize="20px">
+                    -1,000 포인트
                   </Text>
-                </Button>
+                  <Button
+                    bgColor="teal"
+                    _hover={{ bgColor: "teal.400" }}
+                    onClick={onClickSubscription}
+                    isLoading={subscriptionLoading}
+                    isDisabled={subscriptionLoading || isSubscriber}
+                  >
+                    <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
+                      구독
+                    </Text>
+                  </Button>
+                </Flex>
               )}
             {now >= launchpad.ticketStartTime + KST_OFFSET &&
               now < launchpad.ticketEndTime + KST_OFFSET && (

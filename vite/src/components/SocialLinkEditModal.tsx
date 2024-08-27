@@ -65,6 +65,7 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
 
   const handleSaveSocialLinks = () => {
     const token = tokenAddress;
+    console.log("tokenAddress : ", tokenAddress);
     const links = {
       github,
       x,

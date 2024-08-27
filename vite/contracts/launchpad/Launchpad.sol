@@ -123,8 +123,10 @@ contract Launchpad {
         require(!isRedemptionExcuted, unicode"이미 분배되었습니다.");
         require(_mintyWay != address(0), unicode"주소가 잘못되었습니다.");
         require(_launchpadOwner != address(0), unicode"주소가 잘못되었습니다.");
-        _mintyWay.transfer(_targetAmount * 8 / 100);
+         _mintyWay.transfer(_targetAmount * 8 / 100 + 0.000001 ether);
         _launchpadOwner.transfer(_targetAmount * 92 / 100);
         isRedemptionExcuted = true;
     }
+
+    receive() external payable {}
 }
