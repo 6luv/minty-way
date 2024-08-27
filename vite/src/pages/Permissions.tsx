@@ -227,7 +227,7 @@ const Permissions: React.FC = () => {
           tx = await contract.revokeRecoverer();
           break;
         case "오너변경":
-          tx = await contract.revokeOwnership();
+          tx = await contract.revokeOwnership({ gasLimit: 55000 });
           break;
         default:
           throw new Error("Unknown role type");
@@ -468,7 +468,10 @@ const Permissions: React.FC = () => {
                                 size="sm"
                                 onCopy={handleCopyAddress}
                               />
-                              <ExternalLinkButton href={data.link} size="sm" />
+                              <ExternalLinkButton
+                                href={data.contractAddress}
+                                size="sm"
+                              />
                             </Flex>
                           </Td>
                           <Td textAlign="left">
@@ -628,7 +631,10 @@ const Permissions: React.FC = () => {
                                 size="sm"
                                 onCopy={handleCopyAddress}
                               />
-                              <ExternalLinkButton href={data.link} size="sm" />
+                              <ExternalLinkButton
+                                href={data.contractAddress}
+                                size="sm"
+                              />
                             </Flex>
                           </Td>
                           <Td textAlign="left">
