@@ -62,19 +62,7 @@ export async function getTokenHolders(
 
     console.log(response.raw());
 
-    // const holders: ITokenHolder[] = response.raw.result.map((holder) => ({
-    //   balance: Number(holder.balance ?? "0"), // 숫자로 변환
-    //   balance_formatted: Number(holder.balance_formatted ?? "0"), // 숫자로 변환
-    //   is_contract: holder.is_contract ?? false, // undefined 방지
-    //   owner_address: holder.owner_address,
-    //   owner_address_label: holder.owner_address_label || null, // 기본값 설정
-    //   usd_value: holder.usd_value ? Number(holder.usd_value) : null, // 숫자로 변환
-    //   percentage_relative_to_total_supply: Number(
-    //     holder.percentage_relative_to_total_supply ?? "0"
-    //   ), // 숫자로 변환
-    // }));
-
-    return response.raw().result as ITokenHolder[];
+    return response.raw().result as unknown as ITokenHolder[];
     // return holders;
   } catch (error) {
     console.error(error);

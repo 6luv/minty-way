@@ -103,7 +103,7 @@ interface ILotteryNonWinner {
 }
 
 interface ITokenHolder {
-  balance: number;
+  balance: string;
   balance_formatted: number;
   is_contract: boolean;
   owner_address: string;
