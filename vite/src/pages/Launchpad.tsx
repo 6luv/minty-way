@@ -8,7 +8,6 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
-import Search from "../components/Search";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 import LaunchpadTimerText from "../components/LaunchpadTimerText";
@@ -67,7 +66,13 @@ const Launchpad: FC = () => {
           <Text fontSize="2xl" fontWeight="bold">
             런치패드
           </Text>
-          <SearchLaunch launchpadList={launchpadList} filteredData={filteredData} setFilteredData={setFilteredData} width="300px" placeholder="런치패드 검색" />
+          <SearchLaunch
+            launchpadList={launchpadList}
+            filteredData={filteredData}
+            setFilteredData={setFilteredData}
+            width="300px"
+            placeholder="런치패드 검색"
+          />
         </Flex>
         <Divider mb={4} borderColor="gray.600" />
         <Grid
@@ -77,7 +82,10 @@ const Launchpad: FC = () => {
           alignItems="center"
           className="styled-scrollbar"
         >
-          {(filteredData && filteredData.length > 0 ? filteredData : launchpadList).map((launchpad, i) => (
+          {(filteredData && filteredData.length > 0
+            ? filteredData
+            : launchpadList
+          ).map((launchpad, i) => (
             <GridItem key={i} w="100%" h="auto">
               <Flex
                 flexDir="column"

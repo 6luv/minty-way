@@ -15,7 +15,7 @@ import { addPoints } from "../scripts/pointContract";
 
 const Multi: FC = () => {
   const textareaRef = useRef<HTMLTextAreaElement>(null); // Textarea를 참조할 ref
-  const [excelValue, setExcelValue] = useState<any>("");
+  const [excelValue, setExcelValue] = useState<string>("");
   const [inputValue, setInputValue] = useState<string>("");
   const [isError, setIsError] = useState<boolean>(false);
   const [isTextareaDisable, setIsTextareaDisable] = useState<boolean>(false);
@@ -30,7 +30,7 @@ const Multi: FC = () => {
   const { signer } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
 
-  const inputChange = (e: any) => {
+  const inputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
   };
 
@@ -52,13 +52,13 @@ const Multi: FC = () => {
       return;
     }
 
-    var input = inputValue.trim().replace(/\r\n|\r|\n/g, "\n"); // 모든 줄바꿈 문자를 통일된 '\n'으로 변경
+    let input = inputValue.trim().replace(/\r\n|\r|\n/g, "\n"); // 모든 줄바꿈 문자를 통일된 '\n'으로 변경
     input = input.replace(/,\s+/g, ","); // ,뒤에 \s는 공백 문자를 의미. +는 앞의 패턴이 1회 이상 반복됨을 의미 -> 공백 있으면 그냥 ,로 replace
 
     const lines = input.split("\n");
     const lineFormat = /^0x[a-fA-F0-9]{40},\d+(\.\d+)?$/i; // 각 줄을 검사할 정규식
 
-    var isValid = true;
+    let isValid = true;
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];

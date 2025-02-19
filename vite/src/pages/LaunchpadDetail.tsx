@@ -289,7 +289,7 @@ const LaunchpadDetail: FC = () => {
     try {
       setWinnerTicket(await getWinnerTicket(tokenAddress, signer));
     } catch (error) {
-      console.error(error);
+      console.error("WinnerTicket: ", winnerTicket);
     }
   };
 

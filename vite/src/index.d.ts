@@ -112,19 +112,19 @@ interface ITokenHolder {
   percentage_relative_to_total_supply: number;
 }
 
-interface Permissions {
+interface CustomPermissions {
   발행권한?: boolean;
   소각권한?: boolean;
-  freeze?: boolean;
+  동결권한?: boolean;
   블랙리스트권한?: boolean;
   복구권한?: boolean;
-  owner?: boolean;
+  소유권변경?: boolean;
 }
 
 interface TokenData {
   tokenName: string;
   contractAddress: string;
-  permissions: Permissions;
+  permissions: CustomPermissions;
   imageUrl: string;
   link: string;
 }

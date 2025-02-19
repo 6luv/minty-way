@@ -1,5 +1,5 @@
 import { Button, Flex, Input } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
+import { ChangeEvent, FC, useEffect, useState } from "react";
 
 interface MultiInputSetProps {
   inputNumber: number;
@@ -46,7 +46,10 @@ const MultiInputSet: FC<MultiInputSetProps> = ({
     });
   };
 
-  const inputChangeWallet = (e: any, index: number) => {
+  const inputChangeWallet = (
+    e: ChangeEvent<HTMLInputElement>,
+    index: number
+  ) => {
     const value = e.target.value;
     setWalletAddr((prev) => {
       const updated = [...prev];
@@ -56,7 +59,10 @@ const MultiInputSet: FC<MultiInputSetProps> = ({
     setIsWriting(true);
   };
 
-  const inputChangeAmount = (e: any, index: number) => {
+  const inputChangeAmount = (
+    e: ChangeEvent<HTMLInputElement>,
+    index: number
+  ) => {
     const value = e.target.value;
     setAmount((prev) => {
       const updated = [...prev];

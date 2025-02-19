@@ -3,7 +3,7 @@ import { Flex, Text } from "@chakra-ui/react";
 import { useLaunchpadTimer } from "../hooks/useLaunchpadTimer";
 
 interface LaunchpadTimerTextProps {
-  launchpad: any;
+  launchpad: ILaunchpad;
 }
 
 const LaunchpadTimerText: FC<LaunchpadTimerTextProps> = ({ launchpad }) => {

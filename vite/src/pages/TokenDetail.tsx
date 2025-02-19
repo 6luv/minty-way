@@ -94,7 +94,7 @@ const TokenDetail: FC = () => {
       localStorage.getItem("launchpadList") || "[]"
     );
     setLaunchpadList(storedLaunchpadList);
-  }, []);
+  }, [setLaunchpadList]);
 
   useEffect(() => {
     if (!token) return;
@@ -110,7 +110,7 @@ const TokenDetail: FC = () => {
     };
 
     fetchTotalSupply();
-  }, [signer, token, window.location.href]);
+  }, [signer, token]);
 
   useEffect(() => {
     const fetchOwner = async () => {
@@ -137,7 +137,7 @@ const TokenDetail: FC = () => {
       setLaunchpad(null);
       setHasTokenAddress(false);
     }
-  }, [launchpadList]);
+  }, [launchpadList, token.tokenInfo.token_address]);
 
   const updateLaunchpadList = (newLaunchpad: ILaunchpad) => {
     setLaunchpadList([...launchpadList, newLaunchpad]);

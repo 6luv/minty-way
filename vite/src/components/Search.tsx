@@ -11,19 +11,27 @@ import dummyData from "../data/dummyData.json";
 interface SearchProps {
   width: string;
   placeholder: string;
-  filteredData : TokenData[];
+  filteredData: TokenData[];
   setFilteredData: React.Dispatch<React.SetStateAction<TokenData[]>>;
 }
 
-const Search: FC<SearchProps> = ({ width, placeholder, filteredData, setFilteredData }) => {
-
+const Search: FC<SearchProps> = ({
+  width,
+  placeholder,
+  filteredData,
+  setFilteredData,
+}) => {
   const [searchName, setSearchName] = useState<string>("");
   const searchCoin = () => {
-    const newFilteredData = dummyData.filter((v) => v.tokenName.toLowerCase().includes(searchName.toLowerCase()));
+    const newFilteredData = dummyData.filter((v) =>
+      v.tokenName.toLowerCase().includes(searchName.toLowerCase())
+    );
     setFilteredData(newFilteredData);
-  }
+  };
 
-  useEffect(() => {console.log(filteredData)}, [filteredData])
+  useEffect(() => {
+    console.log(filteredData);
+  }, [filteredData]);
 
   return (
     <InputGroup w={width}>
@@ -35,9 +43,9 @@ const Search: FC<SearchProps> = ({ width, placeholder, filteredData, setFiltered
         _placeholder={{ color: "gray.400" }}
         _focus={{ bgColor: "gray.600", borderColor: "teal" }}
         color="white"
-        onChange={(e)=>setSearchName(e.target.value)}
+        onChange={(e) => setSearchName(e.target.value)}
         onKeyDown={(e) => {
-          if(e.key === 'Enter') {
+          if (e.key === "Enter") {
             searchCoin();
           }
         }}

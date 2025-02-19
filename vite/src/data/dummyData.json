@@ -10,7 +10,8 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/compound.png"
+    "imageUrl": "/coins/compound.png",
+    "link": ""
   },
   {
     "tokenName": "Curve",
@@ -23,7 +24,8 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/curve.png"
+    "imageUrl": "/coins/curve.png",
+    "link": ""
   },
   {
     "tokenName": "LidoFinance",
@@ -36,7 +38,8 @@
       "복구권한": true,
       "소유권변경": false
     },
-    "imageUrl": "/coins/ldo.png"
+    "imageUrl": "/coins/ldo.png",
+    "link": ""
   },
   {
     "tokenName": "Neiro Ethereum",
@@ -49,7 +52,8 @@
       "복구권한": false,
       "소유권변경": true
     },
-    "imageUrl": "/coins/Neiro.png"
+    "imageUrl": "/coins/Neiro.png",
+    "link": ""
   },
   {
     "tokenName": "Compound",
@@ -62,7 +66,8 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/compound.png"
+    "imageUrl": "/coins/compound.png",
+    "link": ""
   },
   {
     "tokenName": "Curve",
@@ -75,7 +80,8 @@
       "복구권한": false,
       "소유권변경": true
     },
-    "imageUrl": "/coins/curve.png"
+    "imageUrl": "/coins/curve.png",
+    "link": ""
   },
   {
     "tokenName": "LidoFinance",
@@ -88,7 +94,8 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/ldo.png"
+    "imageUrl": "/coins/ldo.png",
+    "link": ""
   },
   {
     "tokenName": "Neiro Ethereum",
@@ -101,7 +108,8 @@
       "복구권한": false,
       "소유권변경": true
     },
-    "imageUrl": "/coins/Neiro.png"
+    "imageUrl": "/coins/Neiro.png",
+    "link": ""
   },
   {
     "tokenName": "Compound",
@@ -114,7 +122,8 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/compound.png"
+    "imageUrl": "/coins/compound.png",
+    "link": ""
   },
   {
     "tokenName": "Curve",
@@ -127,7 +136,8 @@
       "복구권한": true,
       "소유권변경": false
     },
-    "imageUrl": "/coins/curve.png"
+    "imageUrl": "/coins/curve.png",
+    "link": ""
   },
   {
     "tokenName": "LidoFinance",
@@ -140,7 +150,8 @@
       "복구권한": false,
       "소유권변경": false
     },
-    "imageUrl": "/coins/ldo.png"
+    "imageUrl": "/coins/ldo.png",
+    "link": ""
   },
   {
     "tokenName": "Neiro Ethereum",
@@ -153,7 +164,8 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/Neiro.png"
+    "imageUrl": "/coins/Neiro.png",
+    "link": ""
   },
   {
     "tokenName": "Compound",
@@ -166,7 +178,8 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/compound.png"
+    "imageUrl": "/coins/compound.png",
+    "link": ""
   },
   {
     "tokenName": "Curve",
@@ -179,7 +192,8 @@
       "복구권한": true,
       "소유권변경": false
     },
-    "imageUrl": "/coins/curve.png"
+    "imageUrl": "/coins/curve.png",
+    "link": ""
   },
   {
     "tokenName": "LidoFinance",
@@ -192,7 +206,8 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/ldo.png"
+    "imageUrl": "/coins/ldo.png",
+    "link": ""
   },
   {
     "tokenName": "Neiro Ethereum",
@@ -205,6 +220,7 @@
       "복구권한": true,
       "소유권변경": true
     },
-    "imageUrl": "/coins/Neiro.png"
+    "imageUrl": "/coins/Neiro.png",
+    "link": ""
   }
 ]
