@@ -4,7 +4,7 @@ import { FC } from "react";
 interface MultiTextareaProps {
   textareaRef: React.RefObject<HTMLTextAreaElement>;
   isTextareaDisable: boolean;
-  inputChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  inputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 const MultiTextarea: FC<MultiTextareaProps> = ({

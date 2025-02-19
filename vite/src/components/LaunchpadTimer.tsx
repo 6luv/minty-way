@@ -3,11 +3,11 @@ import { Box, Flex, Text } from "@chakra-ui/react";
 import { useLaunchpadTimer } from "../hooks/useLaunchpadTimer";
 
 interface LaunchpadTimerProps {
-  launchpad: ILaunchpad;
+  launchpad: ILaunchpad | null | undefined;
 }
 
 const LaunchpadTimer: FC<LaunchpadTimerProps> = ({ launchpad }) => {
-  const { timeLeft, getPhaseText } = useLaunchpadTimer(launchpad);
+  const { timeLeft, getPhaseText } = useLaunchpadTimer(launchpad!);
 
   const totalSeconds =
     timeLeft.days * 86400 +
