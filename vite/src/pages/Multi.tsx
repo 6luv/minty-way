@@ -30,7 +30,7 @@ const Multi: FC = () => {
   const { signer } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
 
-  const inputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const inputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInputValue(e.target.value);
   };
 
