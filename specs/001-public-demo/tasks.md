@@ -130,8 +130,8 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 **독립 확인**: 로그인 없이 문서를 열고 다섯 가지 조회를 실행한다.
 
-- [ ] T049 [US4] `api/tests/contract.test.ts`: 생성된 문서의 경로, 상태 코드, 필드가 `contracts/openapi.yaml`과 같고, 실제 응답이 문서 형식에 맞는지 확인
-- [ ] T050 [US4] `api/src/app.ts`에 `/api/openapi.json`과 `/api/docs` 추가. 한국어 설명과 예시 포함. T049 통과 확인
+- [X] T049 [US4] `api/tests/contract.test.ts`: 생성된 문서의 경로, 상태 코드, 필드가 `contracts/openapi.yaml`과 같고, 실제 응답이 문서 형식에 맞는지 확인
+- [X] T050 [US4] `api/src/app.ts`에 `/api/openapi.json`과 `/api/docs` 추가. 한국어 설명과 예시 포함. T049 통과 확인
 - [ ] T051 [US4] quickstart.md 9번과 10번 확인
 
 ---

@@ -1,9 +1,16 @@
+import { swaggerUI } from "@hono/swagger-ui";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import type { Db } from "./db/schema";
 import { errorResponse } from "./errors";
 import { launchpadRoutes } from "./routes/launchpads";
 import { tokenRoutes } from "./routes/tokens";
 import { walletRoutes } from "./routes/wallets";
+
+const description = `토큰과 런치패드를 조회하는 읽기 전용 API입니다. 로그인 없이 사용할 수 있습니다.
+
+- 모든 데이터는 가상의 샘플이며 실제 토큰이나 판매를 뜻하지 않습니다.
+- 금액과 수량은 최소 단위의 정수를 문자열로 전달합니다. 1 ETH는 \`1000000000000000000\`입니다.
+- 시각은 UTC 기준입니다. 샘플 런치패드의 일정은 진행 단계를 유지하도록 매일 바뀝니다.`;
 
 export interface AppOptions {
   /** 샘플 일정의 기준 시각. 테스트에서 바꿔 쓴다. */
@@ -30,6 +37,18 @@ export function createApp(db: Db, options: AppOptions = {}) {
   tokenRoutes(app, db);
   launchpadRoutes(app, db, options);
   walletRoutes(app, db);
+
+  app.doc("/api/openapi.json", {
+    openapi: "3.0.3",
+    info: { title: "Minty Way API", version: "1.0.0", description },
+    servers: [{ url: "/", description: "현재 주소" }],
+    tags: [
+      { name: "토큰", description: "토큰 정보, 권한, 보유자 조회" },
+      { name: "런치패드", description: "런치패드 일정과 모집 정보 조회" },
+      { name: "지갑", description: "지갑의 보유 토큰 조회" },
+    ],
+  });
+  app.get("/api/docs", swaggerUI({ url: "/api/openapi.json", title: "Minty Way API" }));
 
   app.notFound(() => errorResponse("NOT_FOUND"));
   app.onError((error) => {

@@ -28,6 +28,7 @@ export const addressParam = (description: string, example: string) =>
       .openapi({
         param: { name: "address", in: "path" },
         type: "string",
+        pattern: "^0x[0-9a-fA-F]{40}$",
         description: `${description} 대소문자를 구분하지 않습니다.`,
         example,
       }),
