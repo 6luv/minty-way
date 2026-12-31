@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Minty Way</title>
+  <desc id="desc">코드 없이 ERC-20 토큰을 만들고 판매하는 서비스. 생성, 관리, 전송, 판매 순서와 실제 런치패드 카드를 보여준다.</desc>
+  <defs><clipPath id="frame"><rect width="1200" height="420" rx="20"/></clipPath></defs>
+  <g clip-path="url(#frame)">
+  <rect width="1200" height="420" fill="#1a202c"/>
+  <g id="project-proof">
+    <image href="card-owl.png" x="914" y="-72" width="272" height="268.5" transform="rotate(5 1050 62)"/>
+    <image href="card-leaf.png" x="640" y="-60" width="272" height="268.5" transform="rotate(-4 776 74)"/>
+    <image href="card-boat.png" x="786" y="206" width="272" height="268.5" transform="rotate(1 922 340)"/>
+  </g>
+  <g id="title-block" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif">
+    <text x="60" y="138" font-size="96" font-weight="800" letter-spacing="-3" fill="#fff">Minty Way</text>
+    <text x="62" y="212" font-size="42" font-weight="600" letter-spacing="-1" fill="#81e6d9">코드 없이 ERC-20 토큰을</text>
+    <text x="62" y="266" font-size="42" font-weight="600" letter-spacing="-1" fill="#81e6d9">만들고 판매하는 서비스</text>
+  </g>
+  <g id="process" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif"><path d="M72 338H420" stroke="#319795" stroke-width="4"/><rect x="64" y="330" width="16" height="16" fill="#81e6d9"/><text x="72" y="380" font-size="24" font-weight="500" fill="#cbd5e0" text-anchor="start" dx="-8">생성</text><rect x="180" y="330" width="16" height="16" fill="#81e6d9"/><text x="188" y="380" font-size="24" font-weight="500" fill="#cbd5e0" text-anchor="middle">관리</text><rect x="296" y="330" width="16" height="16" fill="#81e6d9"/><text x="304" y="380" font-size="24" font-weight="500" fill="#cbd5e0" text-anchor="middle">전송</text><rect x="412" y="330" width="16" height="16" fill="#81e6d9"/><text x="420" y="380" font-size="24" font-weight="500" fill="#cbd5e0" text-anchor="middle">판매</text></g>
+  </g>
+</svg>

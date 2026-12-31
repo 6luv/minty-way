@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1036" viewBox="0 0 1200 1036" role="img" aria-labelledby="title desc">
+  <title id="title">Minty Way 주요 화면</title>
+  <desc id="desc">토큰 생성, 권한 관리, 멀티센더, 런치패드의 실제 화면</desc>
+  <defs><clipPath id="cell"><rect y="48" width="540" height="400" rx="10"/></clipPath></defs>
+  <rect width="1200" height="1036" rx="20" fill="#0f131b"/>
+  <g id="create" transform="translate(48 48)">
+    <rect y="5" width="16" height="16" fill="#81e6d9"/><text x="28" y="25" font-size="30" font-weight="700" fill="#fff" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif">토큰 생성</text>
+    <g clip-path="url(#cell)"><svg y="48" width="540" height="400" viewBox="12 0 456 337.8"><image href="still-create-480.png" width="480" height="900"/></svg></g>
+  </g>
+  <g id="permissions" transform="translate(612 48)">
+    <rect y="5" width="16" height="16" fill="#81e6d9"/><text x="28" y="25" font-size="30" font-weight="700" fill="#fff" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif">권한 관리</text>
+    <g clip-path="url(#cell)"><svg y="48" width="540" height="400" viewBox="222 64 548 405.9"><image href="still-permissions-1000.png" width="1000" height="900"/></svg></g>
+  </g>
+  <g id="multisender" transform="translate(48 540)">
+    <rect y="5" width="16" height="16" fill="#81e6d9"/><text x="28" y="25" font-size="30" font-weight="700" fill="#fff" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif">멀티센더</text>
+    <g clip-path="url(#cell)"><svg y="48" width="540" height="400" viewBox="12 190 596 441.5"><image href="still-multisender-620.png" width="620" height="900"/></svg></g>
+  </g>
+  <g id="launchpad" transform="translate(612 540)">
+    <rect y="5" width="16" height="16" fill="#81e6d9"/><text x="28" y="25" font-size="30" font-weight="700" fill="#fff" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', sans-serif">런치패드</text>
+    <g clip-path="url(#cell)"><svg y="48" width="540" height="400" viewBox="14 338 452 334.8"><image href="still-launchpad-480.png" width="480" height="900"/></svg></g>
+  </g>
+</svg>

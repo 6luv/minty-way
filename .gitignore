@@ -35,3 +35,4 @@ dist-ssr
 # Cloudflare Workers
 .dev.vars
 .wrangler
+vite/cache/
