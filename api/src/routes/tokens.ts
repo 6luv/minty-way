@@ -1,7 +1,7 @@
 import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
-import { findHolders, findSocialLinks, findToken, findTokens } from "../db/queries";
+import { findHolders, findSocialLinks, findToken, findTokens, type Source } from "../db/queries";
 import type { Db, tokens } from "../db/schema";
-import { errorBody, errorDoc } from "../errors";
+import { ApiError, errorDoc } from "../errors";
 import { addressParam, searchQuery, TokenDetail, TokenList, TokenSummary } from "../schemas";
 
 const listRoute = createRoute({
@@ -67,33 +67,33 @@ export function toTokenSummary(token: typeof tokens.$inferSelect): z.infer<typeo
 /** 소수점 둘째 자리까지 버림한 비율(%) */
 const percentageOf = (part: bigint, total: bigint) => Number((part * 10_000n) / total) / 100;
 
+export async function loadTokenDetail(db: Db, address: string, source?: Source) {
+  const [row, holders, links] = await Promise.all([
+    findToken(db, address, source),
+    findHolders(db, address, source),
+    findSocialLinks(db, address, source),
+  ]);
+  if (!row) throw new ApiError("TOKEN_NOT_FOUND");
+
+  return {
+    ...toTokenSummary(row.token),
+    holders: holders.map((holder) => ({
+      address: holder.address,
+      balance: holder.balance.toString(),
+      percentage: percentageOf(holder.balance, row.token.totalSupply),
+    })),
+    socialLinks: links,
+    hasLaunchpad: row.launchpadAddress !== null,
+  } satisfies z.infer<typeof TokenDetail>;
+}
+
 export function tokenRoutes(app: OpenAPIHono, db: Db) {
   app.openapi(listRoute, async (c) => {
     const rows = await findTokens(db, c.req.valid("query").q);
     return c.json({ items: rows.map(toTokenSummary) }, 200);
   });
 
-  app.openapi(detailRoute, async (c) => {
-    const { address } = c.req.valid("param");
-    const [row, holders, links] = await Promise.all([
-      findToken(db, address),
-      findHolders(db, address),
-      findSocialLinks(db, address),
-    ]);
-    if (!row) return c.json(errorBody("TOKEN_NOT_FOUND"), 404);
-
-    return c.json(
-      {
-        ...toTokenSummary(row.token),
-        holders: holders.map((holder) => ({
-          address: holder.address,
-          balance: holder.balance.toString(),
-          percentage: percentageOf(holder.balance, row.token.totalSupply),
-        })),
-        socialLinks: links,
-        hasLaunchpad: row.launchpadAddress !== null,
-      },
-      200,
-    );
-  });
+  app.openapi(detailRoute, async (c) =>
+    c.json(await loadTokenDetail(db, c.req.valid("param").address), 200),
+  );
 }

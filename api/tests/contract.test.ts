@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import type { z } from "zod";
-import { createApp } from "../src/app";
+import { createApp, openApiDocument } from "../src/app";
 import { ErrorSchema } from "../src/errors";
 import { LaunchpadDetail, LaunchpadList, TokenDetail, TokenList, WalletTokenList } from "../src/schemas";
 import { createSeededDb, MINT_LEAF, SAMPLE_WALLET, UNKNOWN } from "./helpers";
@@ -38,7 +38,9 @@ function normalize(doc: Json, node: Json): Json {
 
 function summarize(doc: Json) {
   return Object.fromEntries(
-    Object.entries<Json>(doc.paths).map(([path, methods]) => [
+    Object.entries<Json>(doc.paths)
+      .filter(([path]) => !path.startsWith("/api/workspace"))
+      .map(([path, methods]) => [
       path,
       Object.fromEntries(
         Object.entries<Json>(methods).map(([method, operation]) => [
@@ -85,14 +87,19 @@ describe("API 문서", () => {
     expect(summarize(generated)).toEqual(summarize(contract));
   });
 
-  it("문서를 한 번만 만들어 다시 쓴다", async () => {
-    const fresh = createApp(await createSeededDb());
-    const generate = vi.spyOn(fresh, "getOpenAPIDocument");
-    const first = await fresh.request("/api/openapi.json");
-    const second = await fresh.request("/api/openapi.json");
-    expect(second.headers.get("Content-Type")).toContain("application/json");
-    expect(await second.text()).toBe(await first.text());
-    expect(generate).toHaveBeenCalledTimes(1);
+  it("미리 만든 문서가 지금 코드와 같다. 다르면 npm run openapi를 실행한다", () => {
+    expect(generated).toEqual(JSON.parse(JSON.stringify(openApiDocument(app))));
+  });
+
+  it("체험 공간의 요청이 설계와 같다", async () => {
+    const file = new URL("../../specs/003-demo-workspace/contracts/api.md", import.meta.url);
+    const rows = (await readFile(file, "utf8")).matchAll(/^\| \d+ \| ([A-Z]+) \| (?:\(없음\)|`([^?`]+)[^`]*`) \|/gm);
+    const designed = [...rows].map(([, method, path = ""]) => `${method} /api/workspace${path}`);
+    const documented = Object.entries<Json>(generated.paths)
+      .filter(([path]) => path.startsWith("/api/workspace"))
+      .flatMap(([path, methods]) => Object.keys(methods).map((m) => `${m.toUpperCase()} ${path}`));
+    expect(designed).toHaveLength(15);
+    expect(documented.sort()).toEqual(designed.sort());
   });
 
   it("문서 화면을 연다", async () => {

@@ -1,0 +1,1093 @@
+{
+  "id": "42b8d564-08dd-414a-aca6-4c4b7085dee6",
+  "prevId": "7d8e8e32-6302-4c7e-996e-33f3b26dd6d2",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.launchpads": {
+      "name": "launchpads",
+      "schema": "",
+      "columns": {
+        "token_address": {
+          "name": "token_address",
+          "type": "char(42)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token_pool": {
+          "name": "token_pool",
+          "type": "numeric(78, 0)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_amount_wei": {
+          "name": "target_amount_wei",
+          "type": "numeric(78, 0)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "winning_tickets": {
+          "name": "winning_tickets",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subscriber_count": {
+          "name": "subscriber_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "subscription_start_at": {
+          "name": "subscription_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subscription_end_at": {
+          "name": "subscription_end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticket_start_at": {
+          "name": "ticket_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticket_end_at": {
+          "name": "ticket_end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lottery_start_at": {
+          "name": "lottery_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lottery_end_at": {
+          "name": "lottery_end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "redemption_at": {
+          "name": "redemption_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "demo_phase": {
+          "name": "demo_phase",
+          "type": "demo_phase",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "launchpads_token_address_tokens_address_fk": {
+          "name": "launchpads_token_address_tokens_address_fk",
+          "tableFrom": "launchpads",
+          "tableTo": "tokens",
+          "columnsFrom": [
+            "token_address"
+          ],
+          "columnsTo": [
+            "address"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "launchpads_token_pool_positive": {
+          "name": "launchpads_token_pool_positive",
+          "value": "\"launchpads\".\"token_pool\" > 0"
+        },
+        "launchpads_target_amount_positive": {
+          "name": "launchpads_target_amount_positive",
+          "value": "\"launchpads\".\"target_amount_wei\" > 0"
+        },
+        "launchpads_winning_tickets_positive": {
+          "name": "launchpads_winning_tickets_positive",
+          "value": "\"launchpads\".\"winning_tickets\" > 0"
+        },
+        "launchpads_subscriber_count_range": {
+          "name": "launchpads_subscriber_count_range",
+          "value": "\"launchpads\".\"subscriber_count\" >= 0"
+        },
+        "launchpads_ticket_price_whole": {
+          "name": "launchpads_ticket_price_whole",
+          "value": "\"launchpads\".\"target_amount_wei\" % NULLIF(\"launchpads\".\"winning_tickets\", 0) = 0"
+        },
+        "launchpads_schedule_order": {
+          "name": "launchpads_schedule_order",
+          "value": "\"launchpads\".\"subscription_start_at\" < \"launchpads\".\"subscription_end_at\"\n        AND \"launchpads\".\"subscription_end_at\" <= \"launchpads\".\"ticket_start_at\"\n        AND \"launchpads\".\"ticket_start_at\" < \"launchpads\".\"ticket_end_at\"\n        AND \"launchpads\".\"ticket_end_at\" <= \"launchpads\".\"lottery_start_at\"\n        AND \"launchpads\".\"lottery_start_at\" < \"launchpads\".\"lottery_end_at\"\n        AND \"launchpads\".\"lottery_end_at\" <= \"launchpads\".\"redemption_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.social_links": {
+      "name": "social_links",
+      "schema": "",
+      "columns": {
+        "token_address": {
+          "name": "token_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "link_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "social_links_token_address_tokens_address_fk": {
+          "name": "social_links_token_address_tokens_address_fk",
+          "tableFrom": "social_links",
+          "tableTo": "tokens",
+          "columnsFrom": [
+            "token_address"
+          ],
+          "columnsTo": [
+            "address"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "social_links_token_address_type_pk": {
+          "name": "social_links_token_address_type_pk",
+          "columns": [
+            "token_address",
+            "type"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "social_links_url_https": {
+          "name": "social_links_url_https",
+          "value": "\"social_links\".\"url\" LIKE 'https://%'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.token_holders": {
+      "name": "token_holders",
+      "schema": "",
+      "columns": {
+        "token_address": {
+          "name": "token_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "holder_address": {
+          "name": "holder_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "balance": {
+          "name": "balance",
+          "type": "numeric(78, 0)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "token_holders_token_address_tokens_address_fk": {
+          "name": "token_holders_token_address_tokens_address_fk",
+          "tableFrom": "token_holders",
+          "tableTo": "tokens",
+          "columnsFrom": [
+            "token_address"
+          ],
+          "columnsTo": [
+            "address"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "token_holders_token_address_holder_address_pk": {
+          "name": "token_holders_token_address_holder_address_pk",
+          "columns": [
+            "token_address",
+            "holder_address"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "token_holders_address_format": {
+          "name": "token_holders_address_format",
+          "value": "\"token_holders\".\"holder_address\" ~ '^0x[0-9a-f]{40}$'"
+        },
+        "token_holders_balance_positive": {
+          "name": "token_holders_balance_positive",
+          "value": "\"token_holders\".\"balance\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.tokens": {
+      "name": "tokens",
+      "schema": "",
+      "columns": {
+        "address": {
+          "name": "address",
+          "type": "char(42)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "symbol": {
+          "name": "symbol",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decimals": {
+          "name": "decimals",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 18
+        },
+        "total_supply": {
+          "name": "total_supply",
+          "type": "numeric(78, 0)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "token_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner_address": {
+          "name": "owner_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_mintable": {
+          "name": "is_mintable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_burnable": {
+          "name": "is_burnable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_freezable": {
+          "name": "is_freezable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_blacklistable": {
+          "name": "is_blacklistable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_recoverable": {
+          "name": "is_recoverable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_owner_changeable": {
+          "name": "is_owner_changeable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "tokens_address_format": {
+          "name": "tokens_address_format",
+          "value": "\"tokens\".\"address\" ~ '^0x[0-9a-f]{40}$'"
+        },
+        "tokens_owner_address_format": {
+          "name": "tokens_owner_address_format",
+          "value": "\"tokens\".\"owner_address\" ~ '^0x[0-9a-f]{40}$'"
+        },
+        "tokens_decimals_range": {
+          "name": "tokens_decimals_range",
+          "value": "\"tokens\".\"decimals\" BETWEEN 0 AND 18"
+        },
+        "tokens_total_supply_positive": {
+          "name": "tokens_total_supply_positive",
+          "value": "\"tokens\".\"total_supply\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "demo.launchpads": {
+      "name": "launchpads",
+      "schema": "demo",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_address": {
+          "name": "token_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token_pool": {
+          "name": "token_pool",
+          "type": "numeric(78, 0)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_amount_wei": {
+          "name": "target_amount_wei",
+          "type": "numeric(78, 0)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "winning_tickets": {
+          "name": "winning_tickets",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subscriber_count": {
+          "name": "subscriber_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "subscription_start_at": {
+          "name": "subscription_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subscription_end_at": {
+          "name": "subscription_end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticket_start_at": {
+          "name": "ticket_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticket_end_at": {
+          "name": "ticket_end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lottery_start_at": {
+          "name": "lottery_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lottery_end_at": {
+          "name": "lottery_end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "redemption_at": {
+          "name": "redemption_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "demo_phase": {
+          "name": "demo_phase",
+          "type": "demo_phase",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "launchpads_token_fk": {
+          "name": "launchpads_token_fk",
+          "tableFrom": "launchpads",
+          "tableTo": "tokens",
+          "schemaTo": "demo",
+          "columnsFrom": [
+            "workspace_id",
+            "token_address"
+          ],
+          "columnsTo": [
+            "workspace_id",
+            "address"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "launchpads_workspace_id_token_address_pk": {
+          "name": "launchpads_workspace_id_token_address_pk",
+          "columns": [
+            "workspace_id",
+            "token_address"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "launchpads_token_pool_positive": {
+          "name": "launchpads_token_pool_positive",
+          "value": "\"demo\".\"launchpads\".\"token_pool\" > 0"
+        },
+        "launchpads_target_amount_positive": {
+          "name": "launchpads_target_amount_positive",
+          "value": "\"demo\".\"launchpads\".\"target_amount_wei\" > 0"
+        },
+        "launchpads_winning_tickets_positive": {
+          "name": "launchpads_winning_tickets_positive",
+          "value": "\"demo\".\"launchpads\".\"winning_tickets\" > 0"
+        },
+        "launchpads_subscriber_count_range": {
+          "name": "launchpads_subscriber_count_range",
+          "value": "\"demo\".\"launchpads\".\"subscriber_count\" >= 0"
+        },
+        "launchpads_ticket_price_whole": {
+          "name": "launchpads_ticket_price_whole",
+          "value": "\"demo\".\"launchpads\".\"target_amount_wei\" % NULLIF(\"demo\".\"launchpads\".\"winning_tickets\", 0) = 0"
+        },
+        "launchpads_schedule_order": {
+          "name": "launchpads_schedule_order",
+          "value": "\"demo\".\"launchpads\".\"subscription_start_at\" < \"demo\".\"launchpads\".\"subscription_end_at\"\n        AND \"demo\".\"launchpads\".\"subscription_end_at\" <= \"demo\".\"launchpads\".\"ticket_start_at\"\n        AND \"demo\".\"launchpads\".\"ticket_start_at\" < \"demo\".\"launchpads\".\"ticket_end_at\"\n        AND \"demo\".\"launchpads\".\"ticket_end_at\" <= \"demo\".\"launchpads\".\"lottery_start_at\"\n        AND \"demo\".\"launchpads\".\"lottery_start_at\" < \"demo\".\"launchpads\".\"lottery_end_at\"\n        AND \"demo\".\"launchpads\".\"lottery_end_at\" <= \"demo\".\"launchpads\".\"redemption_at\""
+        },
+        "launchpads_token_pool_whole": {
+          "name": "launchpads_token_pool_whole",
+          "value": "\"demo\".\"launchpads\".\"token_pool\" % NULLIF(\"demo\".\"launchpads\".\"winning_tickets\", 0) = 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "demo.social_links": {
+      "name": "social_links",
+      "schema": "demo",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_address": {
+          "name": "token_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "link_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "social_links_token_fk": {
+          "name": "social_links_token_fk",
+          "tableFrom": "social_links",
+          "tableTo": "tokens",
+          "schemaTo": "demo",
+          "columnsFrom": [
+            "workspace_id",
+            "token_address"
+          ],
+          "columnsTo": [
+            "workspace_id",
+            "address"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "social_links_workspace_id_token_address_type_pk": {
+          "name": "social_links_workspace_id_token_address_type_pk",
+          "columns": [
+            "workspace_id",
+            "token_address",
+            "type"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "social_links_url_https": {
+          "name": "social_links_url_https",
+          "value": "\"demo\".\"social_links\".\"url\" LIKE 'https://%'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "demo.token_holders": {
+      "name": "token_holders",
+      "schema": "demo",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_address": {
+          "name": "token_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "holder_address": {
+          "name": "holder_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "balance": {
+          "name": "balance",
+          "type": "numeric(78, 0)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "token_holders_token_fk": {
+          "name": "token_holders_token_fk",
+          "tableFrom": "token_holders",
+          "tableTo": "tokens",
+          "schemaTo": "demo",
+          "columnsFrom": [
+            "workspace_id",
+            "token_address"
+          ],
+          "columnsTo": [
+            "workspace_id",
+            "address"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "token_holders_workspace_id_token_address_holder_address_pk": {
+          "name": "token_holders_workspace_id_token_address_holder_address_pk",
+          "columns": [
+            "workspace_id",
+            "token_address",
+            "holder_address"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "token_holders_address_format": {
+          "name": "token_holders_address_format",
+          "value": "\"demo\".\"token_holders\".\"holder_address\" ~ '^0x[0-9a-f]{40}$'"
+        },
+        "token_holders_balance_range": {
+          "name": "token_holders_balance_range",
+          "value": "\"demo\".\"token_holders\".\"balance\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "demo.tokens": {
+      "name": "tokens",
+      "schema": "demo",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "symbol": {
+          "name": "symbol",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decimals": {
+          "name": "decimals",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 18
+        },
+        "total_supply": {
+          "name": "total_supply",
+          "type": "numeric(78, 0)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "token_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner_address": {
+          "name": "owner_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_mintable": {
+          "name": "is_mintable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_burnable": {
+          "name": "is_burnable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_freezable": {
+          "name": "is_freezable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_blacklistable": {
+          "name": "is_blacklistable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_recoverable": {
+          "name": "is_recoverable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_owner_changeable": {
+          "name": "is_owner_changeable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tokens_workspace_id_workspaces_id_fk": {
+          "name": "tokens_workspace_id_workspaces_id_fk",
+          "tableFrom": "tokens",
+          "tableTo": "workspaces",
+          "schemaTo": "demo",
+          "columnsFrom": [
+            "workspace_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "tokens_workspace_id_address_pk": {
+          "name": "tokens_workspace_id_address_pk",
+          "columns": [
+            "workspace_id",
+            "address"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "tokens_address_format": {
+          "name": "tokens_address_format",
+          "value": "\"demo\".\"tokens\".\"address\" ~ '^0x[0-9a-f]{40}$'"
+        },
+        "tokens_owner_address_format": {
+          "name": "tokens_owner_address_format",
+          "value": "\"demo\".\"tokens\".\"owner_address\" ~ '^0x[0-9a-f]{40}$'"
+        },
+        "tokens_decimals_range": {
+          "name": "tokens_decimals_range",
+          "value": "\"demo\".\"tokens\".\"decimals\" BETWEEN 0 AND 18"
+        },
+        "tokens_total_supply_positive": {
+          "name": "tokens_total_supply_positive",
+          "value": "\"demo\".\"tokens\".\"total_supply\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "demo.participations": {
+      "name": "participations",
+      "schema": "demo",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_address": {
+          "name": "token_address",
+          "type": "char(42)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticket_count": {
+          "name": "ticket_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "subscribed_at": {
+          "name": "subscribed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "participations_launchpad_fk": {
+          "name": "participations_launchpad_fk",
+          "tableFrom": "participations",
+          "tableTo": "launchpads",
+          "schemaTo": "demo",
+          "columnsFrom": [
+            "workspace_id",
+            "token_address"
+          ],
+          "columnsTo": [
+            "workspace_id",
+            "token_address"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "participations_workspace_id_token_address_pk": {
+          "name": "participations_workspace_id_token_address_pk",
+          "columns": [
+            "workspace_id",
+            "token_address"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "participations_ticket_count_range": {
+          "name": "participations_ticket_count_range",
+          "value": "\"demo\".\"participations\".\"ticket_count\" BETWEEN 0 AND 30"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "demo.workspaces": {
+      "name": "workspaces",
+      "schema": "demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "workspaces_id_seq",
+            "schema": "demo",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "points": {
+          "name": "points",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 10000
+        },
+        "action_count": {
+          "name": "action_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "token_count": {
+          "name": "token_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "recipient_count": {
+          "name": "recipient_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "workspaces_token_hash_unique": {
+          "name": "workspaces_token_hash_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_hash"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "workspaces_points_range": {
+          "name": "workspaces_points_range",
+          "value": "\"demo\".\"workspaces\".\"points\" >= 0"
+        },
+        "workspaces_action_count_range": {
+          "name": "workspaces_action_count_range",
+          "value": "\"demo\".\"workspaces\".\"action_count\" BETWEEN 0 AND 200"
+        },
+        "workspaces_token_count_range": {
+          "name": "workspaces_token_count_range",
+          "value": "\"demo\".\"workspaces\".\"token_count\" BETWEEN 0 AND 5"
+        },
+        "workspaces_recipient_count_range": {
+          "name": "workspaces_recipient_count_range",
+          "value": "\"demo\".\"workspaces\".\"recipient_count\" BETWEEN 0 AND 500"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.demo_phase": {
+      "name": "demo_phase",
+      "schema": "public",
+      "values": [
+        "subscription",
+        "ticket",
+        "ended"
+      ]
+    },
+    "public.link_type": {
+      "name": "link_type",
+      "schema": "public",
+      "values": [
+        "website",
+        "whitepaper",
+        "github",
+        "x",
+        "telegram",
+        "discord"
+      ]
+    },
+    "public.token_kind": {
+      "name": "token_kind",
+      "schema": "public",
+      "values": [
+        "meme",
+        "basic",
+        "pro"
+      ]
+    }
+  },
+  "schemas": {
+    "demo": "demo"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

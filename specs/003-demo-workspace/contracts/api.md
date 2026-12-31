@@ -273,7 +273,7 @@ FR-013(동시 요청)과 FR-016(이유 구분)은 모든 쓰기 요청에 적용
 
 ## 오류
 
-형식은 기존 API와 같다.
+형식은 기존 API와 같다. `/api/workspace` 아래의 없는 경로나 정하지 않은 메서드는 `NOT_FOUND`로 응답한다.
 
 ```json
 { "error": { "code": "ALREADY_SUBSCRIBED", "message": "이미 구독한 런치패드입니다." } }
@@ -289,7 +289,6 @@ FR-013(동시 요청)과 FR-016(이유 구분)은 모든 쓰기 요청에 적용
 | 404 | `TOKEN_NOT_FOUND` | 토큰을 찾을 수 없습니다. |
 | 404 | `LAUNCHPAD_NOT_FOUND` | 런치패드를 찾을 수 없습니다. |
 | 404 | `NOT_FOUND` | 요청한 경로를 찾을 수 없습니다. |
-| 405 | `METHOD_NOT_ALLOWED` | 사용할 수 없는 요청 방식입니다. |
 | 409 | `ALREADY_SUBSCRIBED` | 이미 구독한 런치패드입니다. |
 | 409 | `NOT_SUBSCRIBED` | 구독한 런치패드의 티켓만 살 수 있습니다. |
 | 409 | `PHASE_CLOSED` | 지금은 진행 기간이 아닙니다. |

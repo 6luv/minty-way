@@ -1,9 +1,9 @@
 import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
 import type { AppOptions } from "../app";
-import { findLaunchpad, findLaunchpads, findSocialLinks } from "../db/queries";
+import { findLaunchpad, findLaunchpads, findSocialLinks, type Source } from "../db/queries";
 import type { Db } from "../db/schema";
 import { resolveSchedule } from "../demo-schedule";
-import { errorBody, errorDoc } from "../errors";
+import { ApiError, errorDoc } from "../errors";
 import { addressParam, LaunchpadDetail, LaunchpadList, LaunchpadSummary, searchQuery } from "../schemas";
 
 const listRoute = createRoute({
@@ -47,7 +47,7 @@ const detailRoute = createRoute({
 
 type Row = NonNullable<Awaited<ReturnType<typeof findLaunchpad>>>;
 
-function toSummary({ launchpad, token }: Row, now: Date): z.infer<typeof LaunchpadSummary> {
+export function toLaunchpadSummary({ launchpad, token }: Row, now: Date): z.infer<typeof LaunchpadSummary> {
   const s = resolveSchedule(launchpad, launchpad.demoPhase, now);
   return {
     tokenAddress: token.address,
@@ -66,6 +66,31 @@ function toSummary({ launchpad, token }: Row, now: Date): z.infer<typeof Launchp
   };
 }
 
+export async function loadLaunchpadDetail(db: Db, address: string, now: Date, source?: Source) {
+  const [row, links] = await Promise.all([
+    findLaunchpad(db, address, source),
+    findSocialLinks(db, address, source),
+  ]);
+  if (!row) throw new ApiError("LAUNCHPAD_NOT_FOUND");
+
+  const { launchpad, token } = row;
+  const { targetAmountWei, tokenPool, winningTickets } = launchpad;
+  return {
+    ...toLaunchpadSummary(row, now),
+    description: launchpad.description,
+    ownerAddress: token.ownerAddress,
+    decimals: token.decimals,
+    totalSupply: token.totalSupply.toString(),
+    tokenPool: tokenPool.toString(),
+    targetAmountWei: targetAmountWei.toString(),
+    winningTickets,
+    ticketPriceWei: (targetAmountWei / BigInt(winningTickets)).toString(),
+    tokenPriceWei: ((targetAmountWei * 10n ** BigInt(token.decimals)) / tokenPool).toString(),
+    subscriberCount: launchpad.subscriberCount,
+    socialLinks: links,
+  } satisfies z.infer<typeof LaunchpadDetail>;
+}
+
 export function launchpadRoutes(
   app: OpenAPIHono,
   db: Db,
@@ -74,32 +99,10 @@ export function launchpadRoutes(
   app.openapi(listRoute, async (c) => {
     const rows = await findLaunchpads(db, c.req.valid("query").q);
     const current = now();
-    return c.json({ items: rows.map((row) => toSummary(row, current)) }, 200);
+    return c.json({ items: rows.map((row) => toLaunchpadSummary(row, current)) }, 200);
   });
 
-  app.openapi(detailRoute, async (c) => {
-    const { address } = c.req.valid("param");
-    const [row, links] = await Promise.all([findLaunchpad(db, address), findSocialLinks(db, address)]);
-    if (!row) return c.json(errorBody("LAUNCHPAD_NOT_FOUND"), 404);
-
-    const { launchpad, token } = row;
-    const { targetAmountWei, tokenPool, winningTickets } = launchpad;
-    return c.json(
-      {
-        ...toSummary(row, now()),
-        description: launchpad.description,
-        ownerAddress: token.ownerAddress,
-        decimals: token.decimals,
-        totalSupply: token.totalSupply.toString(),
-        tokenPool: tokenPool.toString(),
-        targetAmountWei: targetAmountWei.toString(),
-        winningTickets,
-        ticketPriceWei: (targetAmountWei / BigInt(winningTickets)).toString(),
-        tokenPriceWei: ((targetAmountWei * 10n ** BigInt(token.decimals)) / tokenPool).toString(),
-        subscriberCount: launchpad.subscriberCount,
-        socialLinks: links,
-      },
-      200,
-    );
-  });
+  app.openapi(detailRoute, async (c) =>
+    c.json(await loadLaunchpadDetail(db, c.req.valid("param").address, now()), 200),
+  );
 }

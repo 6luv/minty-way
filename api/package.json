@@ -12,7 +12,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/db/seed-remote.ts",
-    "deploy": "wrangler deploy"
+    "openapi": "tsx scripts/openapi.ts",
+    "deploy": "npm run openapi && wrangler deploy"
   },
   "dependencies": {
     "@hono/swagger-ui": "^0.6.6",
