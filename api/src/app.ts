@@ -2,6 +2,8 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import type { Db } from "./db/schema";
 import { errorResponse } from "./errors";
 import { launchpadRoutes } from "./routes/launchpads";
+import { tokenRoutes } from "./routes/tokens";
+import { walletRoutes } from "./routes/wallets";
 
 export interface AppOptions {
   /** 샘플 일정의 기준 시각. 테스트에서 바꿔 쓴다. */
@@ -25,7 +27,9 @@ export function createApp(db: Db, options: AppOptions = {}) {
     c.header("Cache-Control", c.res.ok ? "public, max-age=60" : "no-store");
   });
 
+  tokenRoutes(app, db);
   launchpadRoutes(app, db, options);
+  walletRoutes(app, db);
 
   app.notFound(() => errorResponse("NOT_FOUND"));
   app.onError((error) => {

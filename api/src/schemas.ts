@@ -99,3 +99,53 @@ export const LaunchpadDetail = LaunchpadSummary.extend({
   subscriberCount: z.int().min(0).openapi({ example: 128 }),
   socialLinks: z.array(SocialLink),
 }).openapi("LaunchpadDetail");
+
+const TokenPermissions = z
+  .object({
+    mintable: z.boolean().openapi({ example: true }),
+    burnable: z.boolean().openapi({ example: true }),
+    freezable: z.boolean().openapi({ example: true }),
+    blacklistable: z.boolean().openapi({ example: true }),
+    recoverable: z.boolean().openapi({ example: true }),
+    ownerChangeable: z.boolean().openapi({ example: true }),
+  })
+  .openapi("Permissions", { description: "토큰이 지원하는 관리 기능" });
+
+export const TokenSummary = z
+  .object({
+    address: Address,
+    name: z.string().openapi({ example: "Mint Leaf" }),
+    symbol: z.string().openapi({ example: "MLEAF" }),
+    imageUrl: ImageUrl,
+    decimals: z.int().min(0).max(18).openapi({ example: 18 }),
+    totalSupply: IntegerString,
+    kind: z.enum(["meme", "basic", "pro"]).openapi({ example: "pro" }),
+    ownerAddress: Address,
+    permissions: TokenPermissions,
+  })
+  .openapi("TokenSummary");
+
+export const TokenList = z.object({ items: z.array(TokenSummary) }).openapi("TokenList");
+
+const TokenHolder = z
+  .object({
+    address: Address,
+    balance: IntegerString,
+    percentage: z.number().min(0).max(100).openapi({
+      description: "총 발행량 대비 비율. 소수점 둘째 자리까지",
+      example: 42.5,
+    }),
+  })
+  .openapi("TokenHolder");
+
+export const TokenDetail = TokenSummary.extend({
+  holders: z.array(TokenHolder),
+  socialLinks: z.array(SocialLink),
+  hasLaunchpad: z.boolean().openapi({ example: true }),
+}).openapi("TokenDetail");
+
+export const WalletToken = TokenSummary.extend({ balance: IntegerString }).openapi("WalletToken");
+
+export const WalletTokenList = z
+  .object({ items: z.array(WalletToken) })
+  .openapi("WalletTokenList");

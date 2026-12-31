@@ -105,14 +105,14 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 ### 테스트
 
-- [ ] T038 [P] [US2] `api/tests/tokens.test.ts`: 목록, 이름·심볼·주소 검색, 결과 없음, 상세의 보유자 순서와 비율, `hasLaunchpad`, 대소문자가 다른 주소, 404와 400 확인
-- [ ] T039 [P] [US2] `api/tests/wallets.test.ts`: 샘플 지갑의 토큰 4개와 수량, 보유 토큰이 없는 주소는 빈 목록, 잘못된 주소는 400 확인. `vite/src/lib/wallet.ts`의 샘플 지갑 주소가 샘플 데이터와 같은지도 확인
+- [X] T038 [P] [US2] `api/tests/tokens.test.ts`: 목록, 이름·심볼·주소 검색, 결과 없음, 상세의 보유자 순서와 비율, `hasLaunchpad`, 대소문자가 다른 주소, 404와 400 확인
+- [X] T039 [P] [US2] `api/tests/wallets.test.ts`: 샘플 지갑의 토큰 4개와 수량, 보유 토큰이 없는 주소는 빈 목록, 잘못된 주소는 400 확인. `vite/src/lib/wallet.ts`의 샘플 지갑 주소가 샘플 데이터와 같은지도 확인
 
 ### 구현
 
-- [ ] T040 [US2] `api/src/schemas.ts`와 `api/src/db/queries.ts`에 토큰과 지갑 응답 정의, 조회 추가
-- [ ] T041 [US2] `api/src/routes/tokens.ts`에 목록과 상세 조회 구현. T038 통과 확인
-- [ ] T042 [US2] `api/src/routes/wallets.ts`에 보유 토큰 조회 구현. T039 통과 확인
+- [X] T040 [US2] `api/src/schemas.ts`와 `api/src/db/queries.ts`에 토큰과 지갑 응답 정의, 조회 추가
+- [X] T041 [US2] `api/src/routes/tokens.ts`에 목록과 상세 조회 구현. T038 통과 확인
+- [X] T042 [US2] `api/src/routes/wallets.ts`에 보유 토큰 조회 구현. T039 통과 확인
 - [ ] T043 [US2] `vite/src/components/Header.tsx`와 `SearchNav.tsx`의 검색을 API에 연결. 입력이 멈춘 뒤 요청하고, 결과가 없으면 안내
 - [ ] T044 [P] [US2] `vite/src/pages/Permissions.tsx`와 `components/Search.tsx`를 API에 연결. 지갑 없이도 샘플 토큰 목록 표시
 - [ ] T045 [US2] `vite/src/pages/TokenDetail.tsx`와 `components/HolderPieChart.tsx`가 URL의 주소로 조회하도록 변경. 런치패드 생성 버튼은 샘플 지갑이 소유한 토큰에서만 표시. 블록 탐색기 링크는 데모 안내로, 보유자 추이 차트는 "예시"로 표시
