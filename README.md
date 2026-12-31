@@ -158,4 +158,3 @@ npm --prefix vite run build
 ## 원본 프로젝트(2024)
 
 - 커밋 작성자(Git 기록 기준): 6luv, FullTimeScam, min8802
-- 디자인 자료: [노션](https://www.notion.so/likelion/240809-166175ca0a404809ab741c3413097cda)
