@@ -5,88 +5,87 @@
 <h1 align="center">Minty Way</h1>
 
 <p align="center">
-  <b>ERC-20 토큰 생성 + 권한 관리 + 런치패드(토큰 판매)를 둘러보는 Web3 서비스 데모</b><br />
+  <b>코드를 몰라도 ERC-20 토큰을 만들고, 관리하고, 판매할 수 있는 Web3 서비스</b><br />
   서비스: <a href="https://mintyway.6luv.dev"><b>https://mintyway.6luv.dev</b></a> · API 문서: <a href="https://mintyway.6luv.dev/api/docs"><b>/api/docs</b></a>
-</p>
-
-<p align="center">
-  토큰과 런치패드는 모두 가상의 샘플이며, 실제 거래는 일어나지 않습니다.
 </p>
 
 ---
 
 ## 서비스 소개
 
-2024년에 만든 dApp은 토큰과 런치패드 정보가 **만든 사람의 브라우저에만 저장**되어, 다른 사람이 열면 빈 화면이었습니다. 조회 API와 DB를 새로 만들어 **누구나 지갑 없이 같은 데이터를 볼 수 있게** 개선했습니다. 다음 네 가지 원칙([프로젝트 원칙](.specify/memory/constitution.md))을 중심으로 설계했습니다.
+토큰을 직접 발행하려면 스마트 컨트랙트를 작성하고 배포해야 합니다. Minty Way는 이 과정을 화면에서 할 수 있게 만든 서비스입니다.
 
-1. **실제 자산을 움직이지 않는 데모**: 전송, 서명, 네트워크 변경 코드를 화면에서 모두 제거했습니다. 거래 버튼을 누르면 데모 안내만 나옵니다.
-2. **지갑 없이도 볼 수 있는 화면**: 샘플 지갑으로 토큰을 가진 사용자의 화면을 체험합니다. 본인 지갑을 연결하면 주소만 읽고, 그 주소는 서버로 보내지 않습니다.
-3. **정확한 금액 처리**: DB는 `numeric(78)`, 계산은 `BigInt`, 응답은 문자열을 써서 큰 금액도 오차 없이 다룹니다.
-4. **명세와 일치하는 API**: 코드에서 만든 Swagger 문서가 먼저 쓴 명세([openapi.yaml](specs/001-public-demo/contracts/openapi.yaml))와 다르면 테스트가 실패합니다.
+- **토큰 생성**: 필요한 기능에 따라 Meme, Basic, Pro 중 하나를 골라 ERC-20 토큰을 만듭니다.
+- **권한 관리**: 추가 발행, 소각, 동결, 블랙리스트, 복구, 소유자 변경을 토큰별로 관리합니다.
+- **멀티센더**: 여러 지갑에 토큰을 한 번에 보냅니다.
+- **런치패드**: 구독, 티켓 구매, 추첨, 분배 순서로 토큰을 판매합니다.
+
+2024년에 팀으로 만들었고, 2026년에 백엔드를 추가해 **지갑 없이도 볼 수 있는 데모**로 바꿨습니다. 데모의 토큰은 모두 가상이며, 거래 버튼을 눌러도 실제 거래는 일어나지 않습니다.
 
 ---
 
 ## 주요 화면
 
-| 홈 | 런치패드 목록 |
-| :---: | :---: |
-| <img src="docs/images/home.jpg" alt="홈 화면" /> | <img src="docs/images/launchpads.jpg" alt="런치패드 목록 화면" /> |
-| **런치패드 상세** | **토큰 상세** |
-| <img src="docs/images/launchpad-detail.jpg" alt="런치패드 상세 화면" /> | <img src="docs/images/token-detail.jpg" alt="토큰 상세 화면" /> |
-
----
-
-## 저장소 구성 (Spec-Driven Development)
-
-GitHub **Spec Kit** 절차로 명세(`specs`)를 먼저 쓰고, API(`api`)와 화면(`vite`)을 구현했습니다.
-
-| 폴더 | 역할 및 핵심 기술 | 주요 문서 및 경로 |
-| :--- | :--- | :--- |
-| [**specs**](specs/001-public-demo) | 기능 명세, 설계, ERD, API 계약, 작업 목록 | [`spec.md`](specs/001-public-demo/spec.md), [`plan.md`](specs/001-public-demo/plan.md), [`data-model.md`](specs/001-public-demo/data-model.md) |
-| [**api**](api) | TypeScript, Hono, Zod, Drizzle ORM, Cloudflare Workers, Vitest 테스트(64건) | [`src/`](api/src), [`tests/`](api/tests), [`drizzle/`](api/drizzle) |
-| [**vite**](vite) | React 18, Vite 5, Chakra UI, 화면 폭에 맞춘 배치 | [`src/`](vite/src) |
-| [**vite/contracts**](vite/contracts) | 2024년 스마트 컨트랙트(Solidity). 데모에서는 사용하지 않음 | [`Launchpad.sol`](vite/contracts/launchpad/Launchpad.sol) |
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/home.jpg" alt="홈 화면" /><br /><b>홈</b><br />서비스 소개와 샘플 토큰 목록</td>
+    <td width="50%" valign="top"><img src="docs/images/token-detail.jpg" alt="토큰 상세 화면" /><br /><b>토큰 상세</b><br />발행량, 보유량, 권한, 진행 중인 런치패드</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/permissions.jpg" alt="권한 관리 화면" /><br /><b>권한 관리</b><br />토큰마다 켜져 있는 권한을 확인하고 관리</td>
+    <td width="50%" valign="top"><img src="docs/images/multisender.jpg" alt="멀티센더 화면" /><br /><b>멀티센더</b><br />여러 주소와 수량을 한 번에 입력. 엑셀, CSV, TXT 업로드 지원</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/launchpads.jpg" alt="런치패드 목록 화면" /><br /><b>런치패드 목록</b><br />진행 단계와 남은 시간</td>
+    <td width="50%" valign="top"><img src="docs/images/launchpad-detail.jpg" alt="런치패드 상세 화면" /><br /><b>런치패드 상세</b><br />일정, 티켓 가격, 모집 목표</td>
+  </tr>
+</table>
 
 ---
 
 ## 시스템 아키텍처
 
-```mermaid
-flowchart LR
-  USER["브라우저"]
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.png" />
+  <img src="docs/images/architecture.png" alt="브라우저가 Vercel의 React 화면에 접속하고, Vercel이 /api 요청을 Cloudflare의 Hono API로 전달하며, Hono가 Neon PostgreSQL을 조회하는 구조" />
+</picture>
 
-  subgraph Vercel["Vercel (mintyway.6luv.dev)"]
-    WEB["React 화면"]
-    PROXY["/api 요청 전달"]
-  end
+- 브라우저는 주소 하나만 사용합니다. Vercel이 `/api` 요청을 Cloudflare Workers로 전달해서 CORS 설정이 필요 없습니다.
+- API는 조회만 합니다. DB 계정에도 조회 권한만 주어, 코드에 실수가 있어도 데이터가 바뀌지 않게 설계했습니다.
+- MetaMask를 연결하면 지갑 주소만 화면에 표시하고, 서버로는 보내지 않습니다.
 
-  subgraph CF["Cloudflare Workers"]
-    HONO["Hono 조회 API + Swagger"]
-  end
+| 구분 | 기술 |
+| :--- | :--- |
+| 화면 | React 18, TypeScript, Vite, Chakra UI |
+| API | Hono, Zod, Drizzle ORM, Swagger UI, Cloudflare Workers |
+| DB | PostgreSQL (Neon) |
+| 테스트 | Vitest 64개, 테스트용 DB는 PGlite |
+| 컨트랙트 | Solidity (2024년 코드, 데모에서는 사용하지 않음) |
 
-  subgraph Neon["Neon"]
-    PG[("PostgreSQL")]
-  end
+---
 
-  LOCAL["로컬 명령<br/>테이블 생성, 샘플 입력"]
+## 2026년에 개선한 것
 
-  USER --> WEB
-  USER --> PROXY --> HONO
-  HONO -->|"조회 전용 계정"| PG
-  LOCAL --> PG
-```
+**1. 다른 사람에게는 빈 화면이 보이던 문제**<br />
+토큰과 런치패드 목록이 만든 사람의 브라우저(`localStorage`)에만 저장되어 있었습니다. DB와 조회 API를 만들어 누구나 같은 데이터를 보게 했습니다.
 
-- **주소 하나로 운영**: 브라우저는 `mintyway.6luv.dev`만 쓰고 Vercel이 `/api`를 Workers로 전달하므로 CORS 설정이 필요 없습니다.
-- **조회 전용 DB 계정**: 코드에 실수가 있어도 데이터를 바꿀 수 없도록 설계했습니다.
-- **날짜가 지나도 유지되는 샘플**: 저장된 일정을 조회할 때 하루 단위로 옮겨, 구독, 티켓 구매, 종료 단계가 항상 있습니다.
+**2. 운영 지갑의 개인키가 노출될 수 있던 구조**<br />
+개인키를 화면의 환경 변수(`VITE_`)로 받아서, 빌드하면 브라우저 파일에 그대로 들어가는 구조였습니다. 개인키를 쓰는 코드를 화면에서 모두 지웠습니다.
 
-다른 선택지와 비교한 내용은 [research.md](specs/001-public-demo/research.md)에 있습니다.
+**3. 방문자의 실제 자산이 전송될 수 있던 문제**<br />
+멀티센더가 메인넷(Arbitrum One)에 연결되어 있었습니다. 전송과 서명 코드를 지우고, 버튼을 누르면 데모 안내가 나오게 했습니다.
+
+**4. 큰 금액을 계산하지 못하던 문제**<br />
+금액을 `Number`로 계산해서 약 0.009 ETH만 넘어도 실패했습니다. DB는 `numeric(78)`, 계산은 `BigInt`, API 응답은 문자열로 바꿔 오차 없이 처리합니다.
+
+**5. 시간이 지나면 모든 런치패드가 종료되는 문제**<br />
+샘플 일정이 고정되어 있으면 언젠가 전부 종료로 보입니다. 조회할 때 일정을 하루 단위로 옮겨서, 구독 중, 티켓 구매 중, 종료 상태를 항상 볼 수 있습니다.
+
+쓰지 않는 코드와 라이브러리도 정리해 화면의 JS 용량을 3,127kB에서 1,628kB로 줄였습니다.
 
 ---
 
 ## API
-
-모두 로그인 없이 쓰는 조회 요청입니다.
 
 | 요청 | 설명 |
 | :--- | :--- |
@@ -96,11 +95,7 @@ flowchart LR
 | `GET /api/launchpads/{address}` | 런치패드 상세. 일정, 가격, 모집 정보 포함 |
 | `GET /api/wallets/{address}/tokens` | 지갑이 보유한 샘플 토큰과 수량 |
 
-오류는 모두 같은 형식입니다. 잘못된 주소(`400`)와 없는 데이터(`404`)를 구분하고, 서버 오류(`500`)의 원인은 로그에만 남깁니다.
-
-```json
-{ "error": { "code": "TOKEN_NOT_FOUND", "message": "토큰을 찾을 수 없습니다." } }
-```
+금액과 수량은 최소 단위의 문자열로 응답합니다. Swagger 문서는 코드에서 자동으로 만들어지고, 먼저 작성한 [API 명세](specs/001-public-demo/contracts/openapi.yaml)와 다르면 테스트가 실패합니다.
 
 <details>
 <summary><b>Swagger 화면 보기</b></summary>
@@ -111,8 +106,6 @@ flowchart LR
 ---
 
 ## ERD
-
-핵심 열만 적었습니다. 전체 열과 제약은 [data-model.md](specs/001-public-demo/data-model.md)에 있습니다.
 
 ```mermaid
 erDiagram
@@ -145,70 +138,39 @@ erDiagram
   }
 ```
 
-런치패드의 기본 키가 토큰 주소라서, 토큰 하나에 런치패드가 최대 하나라는 규칙을 DB가 지킵니다. 일정 순서와 금액 범위도 DB 제약으로 검사합니다.
+주요 열만 표시했습니다. 전체 열과 제약 조건은 [data-model.md](specs/001-public-demo/data-model.md)에 있습니다.
 
 ---
 
-## 개선 전후
+## 폴더 구조와 개발 문서
 
-| 문제 | 해결 |
-| :--- | :--- |
-| 토큰과 런치패드 목록이 만든 사람의 브라우저(`localStorage`)에만 있어 다른 사람은 볼 수 없었음 | DB와 조회 API를 만들어 모두 같은 데이터를 봄 |
-| 토큰 상세 주소를 바로 열면 흰 화면이 나옴 | 이전 화면이 넘긴 값 대신 URL의 주소로 조회 |
-| 운영 지갑 개인키를 화면의 환경 변수(`VITE_`)로 받아, 빌드하면 브라우저 파일에 들어가는 구조 | 개인키를 쓰는 코드를 화면에서 삭제 |
-| 다중 전송이 방문자의 메인넷(Arbitrum One) 자산을 실제로 보낼 수 있었음 | 거래 코드를 삭제하고 데모 안내로 변경 |
-| 금액을 `Number`로 계산해 약 0.009 ETH를 넘으면 실패 | DB는 `numeric(78)`, 계산은 `BigInt`, 응답은 문자열 |
-| 화면 JS 번들 3,127kB | 1,628kB |
-
----
-
-## 로컬 실행
-
-Node.js 24가 필요합니다. 계정, 환경 변수, 지갑은 필요 없습니다.
-
-```bash
-npm --prefix api ci
-npm --prefix vite ci
+```text
+minty-way/
+├── api/              조회 API, 테이블 생성 SQL, 테스트
+├── vite/             화면
+│   └── contracts/    2024년 스마트 컨트랙트
+├── specs/            2026년 개선 작업의 명세와 설계
+└── docs/images/      README 이미지
 ```
 
-터미널 두 개에서 각각 실행합니다.
+2026년 개선 작업은 GitHub Spec Kit을 사용해 명세, 설계, 작업 목록, 구현 순서로 진행했습니다.
 
-```bash
-npm --prefix api run dev
-```
-
-```bash
-npm --prefix vite run dev
-```
-
-- 화면: http://localhost:5173
-- API 문서: http://localhost:5173/api/docs
-
-테스트와 검사:
-
-```bash
-npm --prefix api test
-npm --prefix api run typecheck
-npm --prefix vite run lint
-npm --prefix vite run build
-```
+[기능 명세](specs/001-public-demo/spec.md) · [설계](specs/001-public-demo/plan.md) · [기술 선택 이유](specs/001-public-demo/research.md) · [작업 목록](specs/001-public-demo/tasks.md)
 
 ---
 
 ## 한계
 
-- **거래와 추첨은 동작하지 않습니다.** 토큰 생성, 전송, 런치패드 참여 화면은 입력까지 해볼 수 있고, 실행하면 데모 안내가 나옵니다. 종료된 런치패드는 종료로만 표시합니다.
-- **스마트 컨트랙트를 그대로 배포하면 안 됩니다.** `vite/contracts`는 2024년 코드 그대로입니다. [Launchpad.sol](vite/contracts/launchpad/Launchpad.sol)의 추첨 결과 입력(`setLotteryResult`)과 판매금 분배(`redemption`)에는 호출자 제한이 없어 누구나 호출할 수 있고, 티켓 가격(`buyTicket`)도 호출자가 넘긴 값을 그대로 씁니다. 다시 쓰려면 권한 검사와 금액 검증부터 고쳐야 합니다.
-- **모바일은 볼 수 있는 수준입니다.** 화면 폭에 맞춰 배치가 바뀌지만, 토큰 관리 표는 휴대폰에서 옆으로 밀어서 봅니다.
+- 토큰 생성, 전송, 추첨은 실제로 실행되지 않고 입력까지만 해볼 수 있습니다.
+- 2024년 컨트랙트는 그대로 배포하면 안 됩니다. [Launchpad.sol](vite/contracts/launchpad/Launchpad.sol)의 추첨 결과 입력과 판매금 분배를 누구나 호출할 수 있고, 티켓 가격도 호출한 사람이 넘긴 값을 그대로 사용합니다.
+- 휴대폰에서도 볼 수 있지만, 토큰 관리 표는 옆으로 밀어서 봐야 합니다.
 
 ---
 
 ## 팀원 및 기능 분담
 
-2024년에 3명이 만든 프로젝트를 2026년에 `@6luv`가 개선했습니다. 2024년 담당 기능은 Git 커밋 기록을 기준으로 정리했습니다.
-
 | 팀원 | 2024년 담당 기능 | 2026년 개선 |
 | :--- | :--- | :--- |
 | [`@6luv`](https://github.com/6luv) | 런치패드 컨트랙트와 화면(구독, 티켓, 추첨, 분배), 토큰 생성, 토큰 상세, 마이페이지, 공통 화면 구성 | 명세와 설계, 조회 API와 DB, Swagger, 테스트, 화면의 API 연결과 배치 개선 |
 | `@FullTimeScam` | 토큰 권한 컨트랙트(발행, 소각, 동결, 복구, 소유자 변경), 권한 관리 화면 | - |
-| `@min8802` | 다중 전송 화면과 컨트랙트 연결, 엑셀·CSV·TXT 업로드, 검색 | - |
+| `@min8802` | 멀티센더 화면과 컨트랙트 연결, 엑셀·CSV·TXT 업로드, 검색 | - |
