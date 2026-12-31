@@ -304,7 +304,7 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
         gap={{ base: 4, "2xl": 6 }}
       >
         <Flex
-          minH={{ base: "240px", "2xl": "330px" }}
+          minH={{ base: "240px", lg: "312px", "2xl": "330px" }}
           p={4}
           borderRadius="lg"
           bgColor="boxColor"

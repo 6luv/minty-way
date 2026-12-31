@@ -21,7 +21,7 @@ const LaunchpadTimerText: FC<LaunchpadTimerTextProps> = ({ schedule }) => {
       w="full"
       mt={4}
       gap={2}
-      justifyContent={totalSeconds > 0 ? "space-between" : "center"}
+      justifyContent="space-between"
       flexWrap="wrap"
       fontSize={{ base: "16px", "2xl": "20px" }}
       fontWeight="bold"

@@ -11,7 +11,7 @@ import {
   useDisclosure,
 } from "@chakra-ui/react";
 import { FC } from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import { Link, useOutletContext, useParams } from "react-router-dom";
 import { TbCircleX, TbCircleCheck, TbArrowBigRight } from "react-icons/tb";
 import {
   CopyAddressButton,
@@ -67,7 +67,6 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
     onOpen: onSocialLinkModalOpen,
     onClose: onSocialLinkModalClose,
   } = useDisclosure();
-  const navigate = useNavigate();
   const launchpad = useApi<LaunchpadDetail>(
     token.hasLaunchpad ? `/api/launchpads/${token.address}` : null
   );
@@ -302,7 +301,7 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                 borderRadius="md"
               >
                 <Text fontWeight="bold" fontSize="20px" mb={2}>
-                  홀더 수 (예시)
+                  홀더 수
                 </Text>
                 <Flex w="full" h="200px">
                   <HolderAreaChart />
@@ -316,6 +315,7 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
           flexShrink={0}
           w={{ base: "full", lg: "290px", xl: "330px", "2xl": "420px" }}
           gap={{ base: 4, "2xl": 6 }}
+          mt={{ base: 0, lg: 12 }}
         >
           <Flex
             minH={{ base: "240px", "2xl": "330px" }}
@@ -332,22 +332,17 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                 런치패드
               </Text>
               {token.hasLaunchpad && (
-                <Button
-                  w="10px"
-                  h="fit-content"
-                  bgColor="transparent"
-                  onClick={() => navigate(`/launchpad-detail/${token.address}`)}
-                >
-                  <IconButton
-                    aria-label="Open Website"
-                    icon={<TbArrowBigRight size="20px" />}
-                    variant="ghost"
-                    borderColor="teal"
-                    border="1px"
-                    size="md"
-                    colorScheme="teal"
-                  />
-                </Button>
+                <IconButton
+                  as={Link}
+                  to={`/launchpad-detail/${token.address}`}
+                  aria-label="Open Launchpad"
+                  icon={<TbArrowBigRight size="20px" />}
+                  variant="ghost"
+                  borderColor="teal"
+                  border="1px"
+                  size="md"
+                  colorScheme="teal"
+                />
               )}
             </Flex>
             <Divider borderColor="gray.600" />

@@ -1,10 +1,19 @@
-import { Button, Divider, Flex, Grid, GridItem, Text } from "@chakra-ui/react";
+import {
+  Button,
+  Divider,
+  Flex,
+  Grid,
+  GridItem,
+  LinkBox,
+  LinkOverlay,
+  Text,
+} from "@chakra-ui/react";
 import PageBox from "../components/PageBox";
 import { FC, useState } from "react";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
 import { useApi } from "../api/client";
 import { List, WalletToken } from "../api/types";
@@ -15,7 +24,6 @@ import { formatAmount } from "../utils/formatAmount";
 
 const MyPage: FC = () => {
   const { showToast } = useToastNotification();
-  const navigate = useNavigate();
   const { wallet, openWalletModal } = useOutletContext<OutletContext>();
   const [query, setQuery] = useState<string>("");
 
@@ -111,18 +119,20 @@ const MyPage: FC = () => {
                 border="1px"
                 borderColor="white"
               >
-                <Button
+                <LinkBox
                   w="100%"
                   h="auto"
                   flexWrap={{ base: "wrap", md: "nowrap" }}
                   bg="backgroundColor"
-                  border="none"
                   display="flex"
                   alignItems="center"
                   justifyContent="flex-start"
                   p={4}
                   _hover={{ bgColor: "hoverColor" }}
-                  onClick={() => navigate(`/token/${v.address}`)}
+                  borderRadius="md"
+                  fontWeight="semibold"
+                  lineHeight="1.2"
+                  whiteSpace="nowrap"
                 >
                   <TokenImage
                     src={v.imageUrl}
@@ -138,20 +148,28 @@ const MyPage: FC = () => {
                   />
                   <Flex flexDir="column">
                     <Flex>
-                      <Text color="white" fontWeight="bold" fontSize="24px">
+                      <LinkOverlay
+                        as={Link}
+                        to={`/token/${v.address}`}
+                        color="white"
+                        fontWeight="bold"
+                        fontSize="24px"
+                      >
                         {v.name}
-                      </Text>
+                      </LinkOverlay>
                     </Flex>
                     <Flex alignItems="center" gap={2} mt={2}>
                       <Text color="teal" fontWeight="bold" fontSize="20px">
                         {truncateAddress(v.address)}
                       </Text>
-                      <CopyAddressButton
-                        address={v.address}
-                        size="sm"
-                        onCopy={handleCopyAddress}
-                      />
-                      <ExternalLinkButton size="sm" />
+                      <Flex gap={2} position="relative" zIndex={1}>
+                        <CopyAddressButton
+                          address={v.address}
+                          size="sm"
+                          onCopy={handleCopyAddress}
+                        />
+                        <ExternalLinkButton size="sm" />
+                      </Flex>
                     </Flex>
                   </Flex>
                   <Flex flex={1} justifyContent="end" alignSelf="flex-end">
@@ -159,7 +177,7 @@ const MyPage: FC = () => {
                       {formatAmount(v.balance, v.decimals)} {v.symbol}
                     </Text>
                   </Flex>
-                </Button>
+                </LinkBox>
               </GridItem>
             ))}
           </Grid>

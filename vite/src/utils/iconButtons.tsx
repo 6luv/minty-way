@@ -79,117 +79,123 @@ export const ExternalGithubButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
 }) => (
-  <Link href={href} isExternal>
-    <IconButton
-      aria-label="Open Github"
-      icon={<TbBrandGithub size="20px" />}
-      variant="ghost"
-      borderColor="teal"
-      border="1px"
-      size={size}
-      colorScheme="teal"
-    />
-  </Link>
+  <IconButton
+    as={Link}
+    href={href}
+    isExternal
+    aria-label="Open Github"
+    icon={<TbBrandGithub size="20px" />}
+    variant="ghost"
+    borderColor="teal"
+    border="1px"
+    size={size}
+    colorScheme="teal"
+  />
 );
 
 export const ExternalXButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
 }) => (
-  <Link href={href} isExternal>
-    <IconButton
-      aria-label="Open X"
-      icon={<TbBrandX size="20px" />}
-      variant="ghost"
-      borderColor="teal"
-      border="1px"
-      size={size}
-      colorScheme="teal"
-    />
-  </Link>
+  <IconButton
+    as={Link}
+    href={href}
+    isExternal
+    aria-label="Open X"
+    icon={<TbBrandX size="20px" />}
+    variant="ghost"
+    borderColor="teal"
+    border="1px"
+    size={size}
+    colorScheme="teal"
+  />
 );
 
 export const ExternalTelegramButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
 }) => (
-  <Link href={href} isExternal>
-    <IconButton
-      aria-label="Open Telegram"
-      icon={<TbBrandTelegram size="20px" />}
-      variant="ghost"
-      borderColor="teal"
-      border="1px"
-      size={size}
-      colorScheme="teal"
-    />
-  </Link>
+  <IconButton
+    as={Link}
+    href={href}
+    isExternal
+    aria-label="Open Telegram"
+    icon={<TbBrandTelegram size="20px" />}
+    variant="ghost"
+    borderColor="teal"
+    border="1px"
+    size={size}
+    colorScheme="teal"
+  />
 );
 
 export const ExternalDiscordButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
 }) => (
-  <Link href={href} isExternal>
-    <IconButton
-      aria-label="Open Discord"
-      icon={<TbBrandDiscord size="20px" />}
-      variant="ghost"
-      borderColor="teal"
-      border="1px"
-      size={size}
-      colorScheme="teal"
-    />
-  </Link>
+  <IconButton
+    as={Link}
+    href={href}
+    isExternal
+    aria-label="Open Discord"
+    icon={<TbBrandDiscord size="20px" />}
+    variant="ghost"
+    borderColor="teal"
+    border="1px"
+    size={size}
+    colorScheme="teal"
+  />
 );
 
 export const ExternalWhitepaperButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
 }) => (
-  <Link href={href} isExternal>
-    <IconButton
-      aria-label="Open Whitepaper"
-      icon={<TbFile size="20px" />}
-      variant="ghost"
-      borderColor="teal"
-      border="1px"
-      size={size}
-      colorScheme="teal"
-    />
-  </Link>
+  <IconButton
+    as={Link}
+    href={href}
+    isExternal
+    aria-label="Open Whitepaper"
+    icon={<TbFile size="20px" />}
+    variant="ghost"
+    borderColor="teal"
+    border="1px"
+    size={size}
+    colorScheme="teal"
+  />
 );
 
 export const ExternalWebsiterButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
 }) => (
-  <Link href={href} isExternal>
-    <IconButton
-      aria-label="Open Website"
-      icon={<TbLink size="20px" />}
-      variant="ghost"
-      borderColor="teal"
-      border="1px"
-      size={size}
-      colorScheme="teal"
-    />
-  </Link>
+  <IconButton
+    as={Link}
+    href={href}
+    isExternal
+    aria-label="Open Website"
+    icon={<TbLink size="20px" />}
+    variant="ghost"
+    borderColor="teal"
+    border="1px"
+    size={size}
+    colorScheme="teal"
+  />
 );
 
 export const ExternalRightArrowButton: React.FC<ExternalLinkButtonProps> = ({
   href,
   size,
 }) => (
-  <Link href={href}>
-    <IconButton
-      aria-label="Open Website"
-      icon={<TbArrowBigRight size="20px" />}
-      variant="ghost"
-      borderColor="teal"
-      border="1px"
-      size={size}
-      colorScheme="teal"
-    />
-  </Link>
+  <IconButton
+    as={Link}
+    href={href}
+    aria-label="Open Website"
+    icon={<TbArrowBigRight size="20px" />}
+    variant="ghost"
+    borderColor="teal"
+    border="1px"
+    size={size}
+    colorScheme="teal"
+  />
 );
