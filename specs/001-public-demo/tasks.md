@@ -65,7 +65,7 @@ description: "공개 데모와 조회 서비스 작업 목록"
 - [X] T024 [US3] `vite/src/pages/LaunchpadDetail.tsx`에서 구독과 티켓 구매를 데모 안내로 변경. 자동 추첨과 분배 실행, 토큰 받기와 환불 버튼 제거. 지갑 연결 여부와 관계없이 같은 안내
 - [X] T025 [US3] `vite/src/pages/MyPage.tsx`와 `TokenDetail.tsx`에서 블록체인과 Moralis 조회 제거. 마이페이지는 연결 전 안내와 본인 지갑 안내까지 완성. 보유자와 소유자 정보는 이야기 2에서 API로 채움
 - [X] T026 [US3] 쓰는 곳이 없음을 확인한 뒤 `vite/src/scripts/`, `vite/src/lib/moralis.ts`, `contractAddresses.ts`, `multiContractAbi.json` 삭제. `vite/package.json`에서 `moralis` 제거
-- [ ] T027 [US3] quickstart.md 6번과 13번 확인. `window.ethereum` 요청을 기록해 주소 조회 외 0건인지 확인
+- [X] T027 [US3] quickstart.md 6번과 13번 확인. `window.ethereum` 요청을 기록해 주소 조회 외 0건인지 확인
 
 **확인**: 거래 코드가 빌드 결과에 없다. 이 단계만으로도 실제 송금 위험은 사라진다.
 
@@ -91,7 +91,7 @@ description: "공개 데모와 조회 서비스 작업 목록"
 - [X] T034 [US1] `vite/src/hooks/useLaunchpadTimer.ts`가 API 일정을 받도록 변경. 마지막 단계는 "종료"로 표시
 - [X] T035 [US1] `vite/src/pages/Launchpad.tsx`와 `components/SearchLaunch.tsx`, `LaunchpadTimerText.tsx`를 API에 연결. 검색 결과가 없으면 안내
 - [X] T036 [US1] `vite/src/pages/LaunchpadDetail.tsx`가 URL의 주소로 조회하도록 변경. 금액은 `BigInt`로 처리하고, 없는 주소와 잘못된 주소를 구분해 안내
-- [ ] T037 [US1] quickstart.md 1, 5, 8번을 런치패드 화면에서 확인
+- [X] T037 [US1] quickstart.md 1, 5, 8번을 런치패드 화면에서 확인
 
 **확인**: 이야기 3과 1이 끝나면 처음으로 보여줄 수 있는 상태가 된다.
 
@@ -118,7 +118,7 @@ description: "공개 데모와 조회 서비스 작업 목록"
 - [X] T045 [US2] `vite/src/pages/TokenDetail.tsx`와 `components/HolderPieChart.tsx`가 URL의 주소로 조회하도록 변경. 런치패드 생성 버튼은 샘플 지갑이 소유한 토큰에서만 표시. 블록 탐색기 링크는 데모 안내로, 보유자 추이 차트는 "예시"로 표시
 - [X] T046 [P] [US2] `vite/src/pages/Home.tsx`와 `components/NewTokenCard.tsx`를 API에 연결. 이미지 경로를 `/token_create.webp`와 `/token_create2.webp`로 수정
 - [X] T047 [US2] `vite/src/pages/MyPage.tsx`와 `components/SearchMy.tsx`에서 샘플 지갑의 토큰을 API로 표시. 본인 지갑 주소는 API로 보내지 않음
-- [ ] T048 [US2] quickstart.md 3, 4, 5, 7, 11, 12번 확인
+- [X] T048 [US2] quickstart.md 3, 4, 5, 7, 11, 12번 확인
 
 **확인**: 화면 8개가 모두 API 데이터로 동작한다.
 
@@ -132,18 +132,18 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 - [X] T049 [US4] `api/tests/contract.test.ts`: 생성된 문서의 경로, 상태 코드, 필드가 `contracts/openapi.yaml`과 같고, 실제 응답이 문서 형식에 맞는지 확인
 - [X] T050 [US4] `api/src/app.ts`에 `/api/openapi.json`과 `/api/docs` 추가. 한국어 설명과 예시 포함. T049 통과 확인
-- [ ] T051 [US4] quickstart.md 9번과 10번 확인
+- [X] T051 [US4] quickstart.md 9번과 10번 확인
 
 ---
 
 ## Phase 7: 마무리
 
-- [ ] T052 쓰지 않는 `vite/src/data/dummyData.json`, `vite/public/coins/`, 디버깅용 `console.log`, 쓰지 않는 컴포넌트와 타입 정리
+- [X] T052 쓰지 않는 `vite/src/data/dummyData.json`, `vite/public/coins/`, 디버깅용 `console.log`, 쓰지 않는 컴포넌트와 타입 정리
 - [X] T053 `npm --prefix vite run lint`의 기존 오류 1개와 경고 12개를 포함해 모두 해결
-- [ ] T054 `vite/src/App.tsx`에 없는 주소 안내 추가, `vite/index.html`의 언어를 한국어로 수정
-- [ ] T055 [P] `vite/vercel.json`에 `/api` 전달과 새로고침 처리 추가. `/api` 규칙을 먼저 둠
-- [ ] T056 [P] `README.md`를 소개, 구조, ERD, API 문서 주소, 실행 방법, 개선 전후로 다시 작성
-- [ ] T057 quickstart.md의 자동 확인과 직접 확인 전체 실행. 빌드 결과에서 개인키와 외부 키 검색 0건 확인
+- [X] T054 `vite/src/App.tsx`에 없는 주소 안내 추가, `vite/index.html`의 언어를 한국어로 수정
+- [X] T055 [P] `vite/vercel.json`에 `/api` 전달과 새로고침 처리 추가. `/api` 규칙을 먼저 둠
+- [X] T056 [P] `README.md`를 소개, 구조, ERD, API 문서 주소, 실행 방법, 개선 전후로 다시 작성
+- [X] T057 quickstart.md의 자동 확인과 직접 확인 전체 실행. 빌드 결과에서 개인키와 외부 키 검색 0건 확인
 
 **확인**: 로컬에서 할 일이 모두 끝난다.
 
