@@ -26,6 +26,7 @@ const Home: FC = () => {
           p={4}
         >
           <Text
+            as="div"
             w="100%"
             alignSelf="center"
             width="800px"
@@ -44,7 +45,7 @@ const Home: FC = () => {
               Minty Way
             </Text>
             <Flex flexDir="column" ml={24}>
-              <Text fontWeight="bold" fontSize="24px" textAlign="left">
+              <Text as="div" fontWeight="bold" fontSize="24px" textAlign="left">
                 <Box
                   as="span"
                   color="teal.400"
@@ -64,7 +65,7 @@ const Home: FC = () => {
                 배포할 수 있습니다
               </Text>
 
-              <Text mt={2} fontWeight="bold" fontSize="28px" textAlign="left">
+              <Text as="div" mt={2} fontWeight="bold" fontSize="28px" textAlign="left">
                 <Box
                   as="span"
                   color="teal.400"
@@ -84,7 +85,7 @@ const Home: FC = () => {
                 관리할 수 있습니다
               </Text>
 
-              <Text mt={2} fontWeight="bold" fontSize="28px" textAlign="left">
+              <Text as="div" mt={2} fontWeight="bold" fontSize="28px" textAlign="left">
                 <Box
                   as="span"
                   color="teal.400"

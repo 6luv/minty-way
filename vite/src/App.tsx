@@ -9,6 +9,7 @@ import TokenDetail from "./pages/TokenDetail";
 import CreateToken from "./pages/CreateToken";
 import Launchpad from "./pages/Launchpad";
 import LaunchpadDetail from "./pages/LaunchpadDetail";
+import NotFound from "./pages/NotFound";
 
 const App: FC = () => {
   return (
@@ -26,6 +27,7 @@ const App: FC = () => {
             path="/launchpad-detail/:tokenAddress"
             element={<LaunchpadDetail />}
           />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

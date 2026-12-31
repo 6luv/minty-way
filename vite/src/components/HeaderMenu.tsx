@@ -8,7 +8,7 @@ import {
 } from "@chakra-ui/react";
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import { FC } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 interface HeaderMenuProps {
   text: string;
@@ -41,18 +41,14 @@ const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem, onLogout }) => {
         {menuItem?.map((v, i) => (
           <MenuItem
             key={i}
-            onClick={v === "로그아웃" ? onClickLogout : undefined}
+            onClick={
+              v === "로그아웃" ? onClickLogout : () => navigator("/my-page")
+            }
             bgColor="gray.700"
           >
-            {v === "마이페이지" ? (
-              <Text className="styled-text" color="white" fontWeight="bold">
-                <Link to="/my-page">{v}</Link>
-              </Text>
-            ) : (
-              <Text className="styled-text" color="white" fontWeight="bold">
-                {v}
-              </Text>
-            )}
+            <Text className="styled-text" color="white" fontWeight="bold">
+              {v}
+            </Text>
           </MenuItem>
         ))}
       </MenuList>
