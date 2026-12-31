@@ -45,3 +45,57 @@ export const searchQuery = (description: string, example: string) =>
         example,
       }),
   });
+
+export const SocialLink = z
+  .object({
+    type: z
+      .enum(["website", "whitepaper", "github", "x", "telegram", "discord"])
+      .openapi({ example: "website" }),
+    url: z.url().openapi({ example: "https://example.com" }),
+  })
+  .openapi("SocialLink");
+
+const dateTime = (example: string) => z.iso.datetime().openapi({ example });
+
+export const ScheduleSchema = z
+  .object({
+    subscriptionStartAt: dateTime("2026-12-30T03:00:00.000Z"),
+    subscriptionEndAt: dateTime("2027-01-03T03:00:00.000Z"),
+    ticketStartAt: dateTime("2027-01-04T03:00:00.000Z"),
+    ticketEndAt: dateTime("2027-01-08T03:00:00.000Z"),
+    lotteryStartAt: dateTime("2027-01-09T03:00:00.000Z"),
+    lotteryEndAt: dateTime("2027-01-09T04:00:00.000Z"),
+    redemptionAt: dateTime("2027-01-10T03:00:00.000Z"),
+  })
+  .openapi("Schedule");
+
+export const LaunchpadSummary = z
+  .object({
+    tokenAddress: Address,
+    name: z.string().openapi({ example: "Mint Leaf" }),
+    symbol: z.string().openapi({ example: "MLEAF" }),
+    imageUrl: ImageUrl,
+    schedule: ScheduleSchema,
+  })
+  .openapi("LaunchpadSummary");
+
+export const LaunchpadList = z
+  .object({ items: z.array(LaunchpadSummary) })
+  .openapi("LaunchpadList");
+
+const amount = (description: string, example: string) =>
+  IntegerString.openapi({ description, example });
+
+export const LaunchpadDetail = LaunchpadSummary.extend({
+  description: z.string().openapi({ example: "민트를 주제로 한 가상의 샘플 프로젝트입니다." }),
+  ownerAddress: Address,
+  decimals: z.int().min(0).max(18).openapi({ example: 18 }),
+  totalSupply: IntegerString,
+  tokenPool: amount("판매 수량", "100000000000000000000000"),
+  targetAmountWei: amount("목표 금액", "10000000000000000000"),
+  winningTickets: z.int().min(1).openapi({ description: "당첨 티켓 수", example: 100 }),
+  ticketPriceWei: amount("티켓 1장 가격", "100000000000000000"),
+  tokenPriceWei: amount("토큰 1개 가격", "100000000000000"),
+  subscriberCount: z.int().min(0).openapi({ example: 128 }),
+  socialLinks: z.array(SocialLink),
+}).openapi("LaunchpadDetail");

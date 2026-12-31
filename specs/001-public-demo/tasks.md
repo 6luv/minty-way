@@ -54,17 +54,17 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 **독립 확인**: 두 지갑을 차례로 연결하고 거래 버튼을 모두 눌러도 승인 창이 뜨지 않는다.
 
-- [ ] T016 [P] [US3] `vite/src/hooks/useDemoNotice.ts`에 공통 데모 안내 작성. 기존 `useToastNotification` 사용
-- [ ] T017 [P] [US3] `vite/src/lib/wallet.ts`에 샘플 지갑 주소와 포인트, 본인 지갑 주소 조회 작성. 허용하는 요청은 `eth_requestAccounts`와 `eth_accounts`뿐
-- [ ] T018 [US3] `vite/src/components/WalletConnectModal.tsx`에 지갑 선택 창 작성. 지갑 프로그램이 없거나 거절하면 이유를 안내하고 다시 고를 수 있게 함
-- [ ] T019 [US3] `vite/src/components/Layout.tsx`, `Header.tsx`, `HeaderMenu.tsx`에서 `signer`를 지갑 종류와 주소로 교체. 연결한 지갑 종류와 데모 표시를 보여주고, 포인트는 샘플 지갑에서만 표시. 고른 종류만 브라우저에 기억
-- [ ] T020 [P] [US3] `vite/src/pages/Multi.tsx`에서 네트워크 변경과 전송 코드 제거. 입력과 파일 검사는 유지하고 전송은 데모 안내로 변경
-- [ ] T021 [P] [US3] `vite/src/pages/Permissions.tsx`에서 권한 부여, 제거, 포기, 토큰 관리 실행을 데모 안내로 변경
-- [ ] T022 [P] [US3] `vite/src/pages/CreateToken.tsx`와 `vite/src/components/CreateTokenModal.tsx`에서 배포와 브라우저 저장 제거. 입력 검사 후 데모 안내
-- [ ] T023 [P] [US3] `vite/src/components/CreateLaunchpadModal.tsx`와 `SocialLinkEditModal.tsx`에서 배포와 브라우저 저장 제거. 입력 검사 후 데모 안내
-- [ ] T024 [US3] `vite/src/pages/LaunchpadDetail.tsx`에서 구독과 티켓 구매를 데모 안내로 변경. 자동 추첨과 분배 실행, 토큰 받기와 환불 버튼 제거. 지갑 연결 여부와 관계없이 같은 안내
-- [ ] T025 [US3] `vite/src/pages/MyPage.tsx`와 `TokenDetail.tsx`에서 블록체인과 Moralis 조회 제거. 마이페이지는 연결 전 안내와 본인 지갑 안내까지 완성. 보유자와 소유자 정보는 이야기 2에서 API로 채움
-- [ ] T026 [US3] 쓰는 곳이 없음을 확인한 뒤 `vite/src/scripts/`, `vite/src/lib/moralis.ts`, `contractAddresses.ts`, `multiContractAbi.json` 삭제. `vite/package.json`에서 `moralis` 제거
+- [X] T016 [P] [US3] `vite/src/hooks/useDemoNotice.ts`에 공통 데모 안내 작성. 기존 `useToastNotification` 사용
+- [X] T017 [P] [US3] `vite/src/lib/wallet.ts`에 샘플 지갑 주소와 포인트, 본인 지갑 주소 조회 작성. 허용하는 요청은 `eth_requestAccounts`와 `eth_accounts`뿐
+- [X] T018 [US3] `vite/src/components/WalletConnectModal.tsx`에 지갑 선택 창 작성. 지갑 프로그램이 없거나 거절하면 이유를 안내하고 다시 고를 수 있게 함
+- [X] T019 [US3] `vite/src/components/Layout.tsx`, `Header.tsx`, `HeaderMenu.tsx`에서 `signer`를 지갑 종류와 주소로 교체. 연결한 지갑 종류와 데모 표시를 보여주고, 포인트는 샘플 지갑에서만 표시. 고른 종류만 브라우저에 기억
+- [X] T020 [P] [US3] `vite/src/pages/Multi.tsx`에서 네트워크 변경과 전송 코드 제거. 입력과 파일 검사는 유지하고 전송은 데모 안내로 변경
+- [X] T021 [P] [US3] `vite/src/pages/Permissions.tsx`에서 권한 부여, 제거, 포기, 토큰 관리 실행을 데모 안내로 변경
+- [X] T022 [P] [US3] `vite/src/pages/CreateToken.tsx`와 `vite/src/components/CreateTokenModal.tsx`에서 배포와 브라우저 저장 제거. 입력 검사 후 데모 안내
+- [X] T023 [P] [US3] `vite/src/components/CreateLaunchpadModal.tsx`와 `SocialLinkEditModal.tsx`에서 배포와 브라우저 저장 제거. 입력 검사 후 데모 안내
+- [X] T024 [US3] `vite/src/pages/LaunchpadDetail.tsx`에서 구독과 티켓 구매를 데모 안내로 변경. 자동 추첨과 분배 실행, 토큰 받기와 환불 버튼 제거. 지갑 연결 여부와 관계없이 같은 안내
+- [X] T025 [US3] `vite/src/pages/MyPage.tsx`와 `TokenDetail.tsx`에서 블록체인과 Moralis 조회 제거. 마이페이지는 연결 전 안내와 본인 지갑 안내까지 완성. 보유자와 소유자 정보는 이야기 2에서 API로 채움
+- [X] T026 [US3] 쓰는 곳이 없음을 확인한 뒤 `vite/src/scripts/`, `vite/src/lib/moralis.ts`, `contractAddresses.ts`, `multiContractAbi.json` 삭제. `vite/package.json`에서 `moralis` 제거
 - [ ] T027 [US3] quickstart.md 6번과 13번 확인. `window.ethereum` 요청을 기록해 주소 조회 외 0건인지 확인
 
 **확인**: 거래 코드가 빌드 결과에 없다. 이 단계만으로도 실제 송금 위험은 사라진다.
@@ -79,12 +79,12 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 ### 테스트
 
-- [ ] T028 [US1] `api/tests/launchpads.test.ts`: 목록, 이름과 심볼 검색, 결과 없음, `%` 검색, 100자 초과, 상세와 가격 계산, 대소문자가 다른 주소, 없는 주소 404, 잘못된 주소 400 확인
+- [X] T028 [US1] `api/tests/launchpads.test.ts`: 목록, 이름과 심볼 검색, 결과 없음, `%` 검색, 100자 초과, 상세와 가격 계산, 대소문자가 다른 주소, 없는 주소 404, 잘못된 주소 400 확인
 
 ### 구현
 
-- [ ] T029 [US1] `api/src/schemas.ts`와 `api/src/db/queries.ts`에 런치패드 응답 정의와 조회 추가
-- [ ] T030 [US1] `api/src/routes/launchpads.ts`에 목록과 상세 조회 구현. T028 통과 확인
+- [X] T029 [US1] `api/src/schemas.ts`와 `api/src/db/queries.ts`에 런치패드 응답 정의와 조회 추가
+- [X] T030 [US1] `api/src/routes/launchpads.ts`에 목록과 상세 조회 구현. T028 통과 확인
 - [ ] T031 [P] [US1] `vite/src/api/client.ts`와 `types.ts`에 API 호출, 오류 구분, 응답 타입 작성
 - [ ] T032 [P] [US1] `vite/src/components/StatusMessage.tsx`에 불러오는 중, 결과 없음, 오류와 다시 시도 안내 작성
 - [ ] T033 [P] [US1] `vite/public/samples/`에 가상 토큰 6개의 SVG 추가. 이미지가 없거나 깨지면 `coin.png`를 쓰는 `vite/src/components/TokenImage.tsx` 작성
