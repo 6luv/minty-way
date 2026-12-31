@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { createApp } from "./app";
+import { clientKey } from "./client-key";
 import { deleteExpiredWorkspaces, type Atomic } from "./db/workspace";
 
 interface Env {
@@ -22,11 +23,8 @@ function start(env: Env) {
   };
   return createApp(db, {
     atomic,
-    allowCreate: async (c) => {
-      // Vercel을 거치면 방문자의 주소는 x-real-ip에 있다. 저장하지 않는다.
-      const key = c.req.header("x-real-ip") ?? c.req.header("cf-connecting-ip") ?? "unknown";
-      return (await env.CREATE_LIMITER?.limit({ key }))?.success ?? true;
-    },
+    allowCreate: async (c) =>
+      (await env.CREATE_LIMITER?.limit({ key: clientKey(c.req.raw.headers) }))?.success ?? true,
   });
 }
 

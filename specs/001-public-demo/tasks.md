@@ -153,10 +153,11 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 **시작하기 전에 따로 확인받는다.** Neon, Cloudflare, Vercel 계정과 비밀값 입력은 프로젝트 소유자가 직접 한다.
 
-- [ ] T058 Neon에 DB를 만들고 `api/drizzle/`과 `api/src/db/seed.ts` 적용. API용 계정에는 조회 권한만 부여
-- [ ] T059 `api/wrangler.jsonc`로 Workers 배포. DB 주소는 Workers Secret에 저장
-- [ ] T060 `vite/vercel.json`에 Workers 주소를 넣고 Vercel 배포, `mintyway.6luv.dev` 연결. 무료 요금제인지 확인
+- [X] T058 Neon에 DB를 만들고 `api/drizzle/`과 `api/src/db/seed.ts` 적용. API용 계정에는 조회 권한만 부여
+- [X] T059 `api/wrangler.jsonc`로 Workers 배포. DB 주소는 Workers Secret에 저장
+- [X] T060 `vite/vercel.json`에 Workers 주소를 넣고 Vercel 배포, `mintyway.6luv.dev` 연결. 무료 요금제인지 확인
 - [ ] T061 quickstart.md의 배포 후 확인 실행. 첫 응답 5초, 요청당 CPU 10ms, 조회 전용 계정 확인
+  - 첫 응답은 2.49초로 통과. CPU는 일부 요청이 10ms를 넘었지만 모두 성공
 
 ---
 
