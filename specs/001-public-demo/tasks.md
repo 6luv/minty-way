@@ -16,9 +16,9 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 ## Phase 1: 준비
 
-- [ ] T001 `api/package.json`, `api/tsconfig.json`, `api/vitest.config.ts`를 만들고 의존성 설치. 스크립트는 `dev`, `test`, `typecheck`, `db:generate`, `db:seed`, `deploy`
-- [ ] T002 [P] `api/wrangler.jsonc`와 `api/.dev.vars.example` 작성. DB 주소는 이름만 적고, 루트 `.gitignore`에 `.dev.vars`와 `.wrangler` 추가
-- [ ] T003 [P] `vite/vite.config.ts`에 로컬 `/api` 요청을 API 서버로 전달하는 설정 추가
+- [X] T001 `api/package.json`, `api/tsconfig.json`, `api/vitest.config.ts`를 만들고 의존성 설치. 스크립트는 `dev`, `test`, `typecheck`, `db:generate`, `db:seed`, `deploy`
+- [X] T002 [P] `api/wrangler.jsonc`와 `api/.dev.vars.example` 작성. DB 주소는 이름만 적고, 루트 `.gitignore`에 `.dev.vars`와 `.wrangler` 추가
+- [X] T003 [P] `vite/vite.config.ts`에 로컬 `/api` 요청을 API 서버로 전달하는 설정 추가
 
 ---
 
@@ -28,21 +28,21 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 ### 테스트
 
-- [ ] T004 [P] `api/tests/schema.test.ts`: 잘못된 주소, 음수, 뒤바뀐 일정, 나누어떨어지지 않는 금액, 중복 런치패드가 거부되는지 확인
-- [ ] T005 [P] `api/tests/demo-schedule.test.ts`: 1년 뒤에도 구독, 티켓 구매, 종료 단계가 유지되고, 같은 날에는 일정이 바뀌지 않는지 확인
-- [ ] T006 [P] `api/tests/seed.test.ts`: 보유량 합과 총 발행량, 판매 수량, 2일 이상 이어지는 단계, 샘플 지갑의 소유·보유 토큰이 data-model.md와 같은지 확인
-- [ ] T007 [P] `api/tests/errors.test.ts`: 없는 경로는 404, 조회가 아닌 요청은 405, DB 오류는 원인을 숨긴 500인지 확인
+- [X] T004 [P] `api/tests/schema.test.ts`: 잘못된 주소, 음수, 뒤바뀐 일정, 나누어떨어지지 않는 금액, 중복 런치패드가 거부되는지 확인
+- [X] T005 [P] `api/tests/demo-schedule.test.ts`: 1년 뒤에도 구독, 티켓 구매, 종료 단계가 유지되고, 같은 날에는 일정이 바뀌지 않는지 확인
+- [X] T006 [P] `api/tests/seed.test.ts`: 보유량 합과 총 발행량, 판매 수량, 2일 이상 이어지는 단계, 샘플 지갑의 소유·보유 토큰이 data-model.md와 같은지 확인
+- [X] T007 [P] `api/tests/errors.test.ts`: 없는 경로는 404, 조회가 아닌 요청은 405, DB 오류는 원인을 숨긴 500인지 확인
 
 ### 구현
 
-- [ ] T008 `api/src/db/schema.ts`에 `tokens`와 `token_holders` 작성. 제약은 data-model.md의 `tokens.address`, `tokens.name`, `tokens.symbol`, `tokens.image_url`, `tokens.decimals`, `tokens.total_supply`, `tokens.kind`, `tokens.owner_address`, `tokens.is_mintable`, `tokens.is_burnable`, `tokens.is_freezable`, `tokens.is_blacklistable`, `tokens.is_recoverable`, `tokens.is_owner_changeable`, `tokens.created_at`, `token_holders.token_address`, `token_holders.holder_address`, `token_holders.balance`를 따름
-- [ ] T009 `api/src/db/schema.ts`에 `launchpads`와 `social_links` 추가. 제약은 data-model.md의 `launchpads.token_address`, `launchpads.description`, `launchpads.image_url`, `launchpads.token_pool`, `launchpads.target_amount_wei`, `launchpads.winning_tickets`, `launchpads.subscriber_count`, `launchpads.subscription_start_at`, `launchpads.subscription_end_at`, `launchpads.ticket_start_at`, `launchpads.ticket_end_at`, `launchpads.lottery_start_at`, `launchpads.lottery_end_at`, `launchpads.redemption_at`, `launchpads.demo_phase`, `launchpads.created_at`, `social_links.token_address`, `social_links.type`, `social_links.url`을 따름
-- [ ] T010 `api/drizzle/`에 테이블 생성 SQL을 만들고 T004 통과 확인
-- [ ] T011 [P] `api/src/demo-schedule.ts`에 샘플 일정 계산 구현, T005 통과 확인
-- [ ] T012 `api/src/db/seed.ts`에 토큰 6개, 런치패드 4개, 보유자, 소셜 링크 작성. 여러 번 실행해도 결과가 같아야 함. T006 통과 확인
-- [ ] T013 [P] `api/src/schemas.ts`에 공통 형식(주소, 정수 문자열, 검색어, 오류) 정의
-- [ ] T014 `api/src/app.ts`에 `createApp(db)`, 오류 응답, 성공 응답 60초 캐시 구현. T007 통과 확인
-- [ ] T015 `api/src/dev.ts`(PGlite)와 `api/src/worker.ts`(Neon) 시작점 작성
+- [X] T008 `api/src/db/schema.ts`에 `tokens`와 `token_holders` 작성. 제약은 data-model.md의 `tokens.address`, `tokens.name`, `tokens.symbol`, `tokens.image_url`, `tokens.decimals`, `tokens.total_supply`, `tokens.kind`, `tokens.owner_address`, `tokens.is_mintable`, `tokens.is_burnable`, `tokens.is_freezable`, `tokens.is_blacklistable`, `tokens.is_recoverable`, `tokens.is_owner_changeable`, `tokens.created_at`, `token_holders.token_address`, `token_holders.holder_address`, `token_holders.balance`를 따름
+- [X] T009 `api/src/db/schema.ts`에 `launchpads`와 `social_links` 추가. 제약은 data-model.md의 `launchpads.token_address`, `launchpads.description`, `launchpads.image_url`, `launchpads.token_pool`, `launchpads.target_amount_wei`, `launchpads.winning_tickets`, `launchpads.subscriber_count`, `launchpads.subscription_start_at`, `launchpads.subscription_end_at`, `launchpads.ticket_start_at`, `launchpads.ticket_end_at`, `launchpads.lottery_start_at`, `launchpads.lottery_end_at`, `launchpads.redemption_at`, `launchpads.demo_phase`, `launchpads.created_at`, `social_links.token_address`, `social_links.type`, `social_links.url`을 따름
+- [X] T010 `api/drizzle/`에 테이블 생성 SQL을 만들고 T004 통과 확인
+- [X] T011 [P] `api/src/demo-schedule.ts`에 샘플 일정 계산 구현, T005 통과 확인
+- [X] T012 `api/src/db/seed.ts`에 토큰 6개, 런치패드 4개, 보유자, 소셜 링크 작성. 여러 번 실행해도 결과가 같아야 함. T006 통과 확인
+- [X] T013 [P] `api/src/schemas.ts`에 공통 형식(주소, 정수 문자열, 검색어, 오류) 정의
+- [X] T014 `api/src/app.ts`에 `createApp(db)`, 오류 응답, 성공 응답 60초 캐시 구현. T007 통과 확인
+- [X] T015 `api/src/dev.ts`(PGlite)와 `api/src/worker.ts`(Neon) 시작점 작성
 
 **확인**: 테스트가 모두 통과하고, `npm --prefix api run dev`로 서버가 켜진다.
 
