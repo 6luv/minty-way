@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://minty-way-api.example.workers.dev/api/:path*"
+      "destination": "https://minty-way-api.minty-way-api.workers.dev/api/:path*"
     },
     {
       "source": "/(.*)",

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import type { z } from "zod";
 import { createApp } from "../src/app";
@@ -83,6 +83,16 @@ describe("API 문서", () => {
     const file = new URL("../../specs/001-public-demo/contracts/openapi.yaml", import.meta.url);
     const contract = parse(await readFile(file, "utf8"));
     expect(summarize(generated)).toEqual(summarize(contract));
+  });
+
+  it("문서를 한 번만 만들어 다시 쓴다", async () => {
+    const fresh = createApp(await createSeededDb());
+    const generate = vi.spyOn(fresh, "getOpenAPIDocument");
+    const first = await fresh.request("/api/openapi.json");
+    const second = await fresh.request("/api/openapi.json");
+    expect(second.headers.get("Content-Type")).toContain("application/json");
+    expect(await second.text()).toBe(await first.text());
+    expect(generate).toHaveBeenCalledTimes(1);
   });
 
   it("문서 화면을 연다", async () => {

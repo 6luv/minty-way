@@ -12,6 +12,17 @@ const description = `토큰과 런치패드를 조회하는 읽기 전용 API입
 - 금액과 수량은 최소 단위의 정수를 문자열로 전달합니다. 1 ETH는 \`1000000000000000000\`입니다.
 - 시각은 UTC 기준입니다. 샘플 런치패드의 일정은 진행 단계를 유지하도록 매일 바뀝니다.`;
 
+const documentConfig = {
+  openapi: "3.0.3",
+  info: { title: "Minty Way API", version: "1.0.0", description },
+  servers: [{ url: "/", description: "현재 주소" }],
+  tags: [
+    { name: "토큰", description: "토큰 정보, 권한, 보유자 조회" },
+    { name: "런치패드", description: "런치패드 일정과 모집 정보 조회" },
+    { name: "지갑", description: "지갑의 보유 토큰 조회" },
+  ],
+};
+
 export interface AppOptions {
   /** 샘플 일정의 기준 시각. 테스트에서 바꿔 쓴다. */
   now?: () => Date;
@@ -38,15 +49,11 @@ export function createApp(db: Db, options: AppOptions = {}) {
   launchpadRoutes(app, db, options);
   walletRoutes(app, db);
 
-  app.doc("/api/openapi.json", {
-    openapi: "3.0.3",
-    info: { title: "Minty Way API", version: "1.0.0", description },
-    servers: [{ url: "/", description: "현재 주소" }],
-    tags: [
-      { name: "토큰", description: "토큰 정보, 권한, 보유자 조회" },
-      { name: "런치패드", description: "런치패드 일정과 모집 정보 조회" },
-      { name: "지갑", description: "지갑의 보유 토큰 조회" },
-    ],
+  // 문서를 만드는 데 CPU를 많이 써서, 처음 요청될 때 한 번만 만들어 둔다.
+  let spec: string | undefined;
+  app.get("/api/openapi.json", (c) => {
+    spec ??= JSON.stringify(app.getOpenAPIDocument(documentConfig));
+    return c.body(spec, 200, { "Content-Type": "application/json" });
   });
   app.get("/api/docs", swaggerUI({ url: "/api/openapi.json", title: "Minty Way API" }));
 
