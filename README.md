@@ -157,7 +157,5 @@ npm --prefix vite run build
 
 ## 원본 프로젝트(2024)
 
-- 원본 저장소: [BCS-5/minty-way](https://github.com/BCS-5/minty-way)
 - 커밋 작성자(Git 기록 기준): 6luv, FullTimeScam, min8802
-- 2024.08.11 권한관리 페이지 디자인 업로드: [develop-shin 브랜치의 pages](https://github.com/BCS-5/minty-way/tree/develop-shin/vite/src/pages)
 - 디자인 자료: [노션](https://www.notion.so/likelion/240809-166175ca0a404809ab741c3413097cda)
