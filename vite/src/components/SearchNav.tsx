@@ -9,8 +9,9 @@ import {
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApi, withQuery } from "../api/client";
+import { withQuery } from "../api/client";
 import { List, TokenSummary } from "../api/types";
+import { useApi } from "../hooks/useApi";
 import TokenImage from "./TokenImage";
 
 const TYPING_PAUSE_MS = 300;
@@ -21,7 +22,7 @@ const SearchNav: FC = () => {
   const [text, setText] = useState<string>("");
   const [query, setQuery] = useState<string>("");
   const { data, error } = useApi<List<TokenSummary>>(
-    query ? withQuery("/api/tokens", query) : null
+    query ? withQuery("/tokens", query) : null
   );
 
   useEffect(() => {

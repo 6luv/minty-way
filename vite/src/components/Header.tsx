@@ -1,10 +1,12 @@
-import { Button, Flex, Text } from "@chakra-ui/react";
+import { Button, Flex, Text, useDisclosure } from "@chakra-ui/react";
 import { FC } from "react";
 import HeaderMenu from "./HeaderMenu";
 import { truncateAddress } from "../utils/formatting";
 import { useNavigate } from "react-router-dom";
 import SearchNav from "./SearchNav";
-import { SAMPLE_WALLET_POINTS, Wallet } from "../lib/wallet";
+import { Wallet } from "../lib/wallet";
+import { useWorkspace } from "../hooks/useWorkspace";
+import ResetWorkspaceModal from "./ResetWorkspaceModal";
 
 interface HeaderProps {
   wallet: Wallet | null;
@@ -14,6 +16,8 @@ interface HeaderProps {
 
 const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
   const navigator = useNavigate();
+  const { points } = useWorkspace();
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
   return (
     <Flex
@@ -72,14 +76,14 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
         </Text>
         {wallet ? (
           <Flex alignItems="center" gap={{ base: 2, xl: 4 }}>
-            {wallet.kind === "sample" && (
+            {wallet.kind === "sample" && points !== null && (
               <Text
                 color="#ffd700"
                 fontWeight="bold"
                 fontSize={{ base: "14px", xl: "18px" }}
                 whiteSpace="nowrap"
               >
-                {SAMPLE_WALLET_POINTS.toLocaleString()} 포인트
+                {points.toLocaleString()} 포인트
               </Text>
             )}
             <Text
@@ -92,7 +96,7 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
             </Text>
             <HeaderMenu
               text={truncateAddress(wallet.address)}
-              menuItem={["마이페이지", "로그아웃"]}
+              onReset={wallet.kind === "sample" ? onOpen : undefined}
               onLogout={() => setWallet(null)}
             />
           </Flex>
@@ -110,6 +114,7 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
           </Button>
         )}
       </Flex>
+      <ResetWorkspaceModal isOpen={isOpen} onClose={onClose} />
     </Flex>
   );
 };

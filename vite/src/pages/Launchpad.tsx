@@ -2,8 +2,9 @@ import { Divider, Flex, Grid, GridItem, Text } from "@chakra-ui/react";
 import PageBox from "../components/PageBox";
 import { FC, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApi, withQuery } from "../api/client";
+import { withQuery } from "../api/client";
 import { LaunchpadSummary, List } from "../api/types";
+import { useApi } from "../hooks/useApi";
 import LaunchpadTimerText from "../components/LaunchpadTimerText";
 import SearchInput from "../components/SearchInput";
 import StatusMessage from "../components/StatusMessage";
@@ -13,7 +14,7 @@ const Launchpad: FC = () => {
   const navigate = useNavigate();
   const [query, setQuery] = useState<string>("");
   const { data, error, retry } = useApi<List<LaunchpadSummary>>(
-    withQuery("/api/launchpads", query)
+    withQuery("/launchpads", query)
   );
 
   return (
@@ -73,6 +74,8 @@ const Launchpad: FC = () => {
                   fontWeight="bold"
                   fontSize={{ base: "24px", "2xl": "28px" }}
                   textAlign="center"
+                  maxW="full"
+                  wordBreak="break-word"
                 >
                   {launchpad.name}
                 </Text>

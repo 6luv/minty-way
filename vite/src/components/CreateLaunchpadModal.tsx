@@ -17,269 +17,153 @@ import { FC, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
 import useToastNotification from "../hooks/useToastNotification";
-import useDemoNotice from "../hooks/useDemoNotice";
+import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
+import { sendToWorkspace } from "../api/client";
 import { TokenSummary } from "../api/types";
 import { formatAmount } from "../utils/formatAmount";
+import { parseAmount } from "../utils/parseAmount";
+import ImageNote from "./ImageNote";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_WINNING_TICKETS = 2147483647;
+
+const scheduleFields = [
+  { key: "subscriptionStartAt", label: "구독 시작 시간" },
+  { key: "subscriptionEndAt", label: "구독 종료 시간" },
+  { key: "ticketStartAt", label: "티켓 구매 시작 시간" },
+  { key: "ticketEndAt", label: "티켓 구매 종료 시간" },
+  { key: "lotteryStartAt", label: "추첨 시작 시간" },
+  { key: "lotteryEndAt", label: "추첨 종료 시간" },
+  { key: "redemptionAt", label: "토큰 분배 시간" },
+];
+
+/** 종료 시각(홀수 번째)은 시작보다 늦어야 하고, 다음 단계는 바로 시작할 수 있다. */
+const isInOrder = (times: number[], index: number) =>
+  index % 2 === 1
+    ? times[index - 1] < times[index]
+    : times[index - 1] <= times[index];
+
 interface CreateLaunchpadModalProps {
-  isOpen: boolean;
   onClose: () => void;
   token: TokenSummary;
+  /** 샘플 지갑의 잔액(최소 단위) */
+  balance: string;
 }
 
 const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
-  isOpen,
   onClose,
   token,
+  balance,
 }) => {
   const { showToast } = useToastNotification();
-  const showDemoNotice = useDemoNotice();
+  const { run, isPending } = useWorkspaceAction();
 
-  const [subscriptionStartTime, setSubscriptionStartTime] = useState<number>(
-    Number(new Date())
-  );
-  const [subscriptionEndTime, setSubscriptionEndTime] = useState<number>(
-    Number(new Date())
-  );
-  const [ticketStartTime, setTicketStartTime] = useState<number>(
-    Number(new Date())
-  );
-  const [ticketEndTime, setTicketEndTime] = useState<number>(
-    Number(new Date())
-  );
-  const [lotteryStartTime, setLotteryStartTime] = useState<number>(
-    Number(new Date())
-  );
-  const [lotteryEndTime, setLotteryEndTime] = useState<number>(
-    Number(new Date())
-  );
-  const [redemptionTime, setRedemptionTime] = useState<number>(
-    Number(new Date())
-  );
-
-  const [subscriptionStartTimePickerOpen, setSubscriptionStartTimePickerOpen] =
-    useState<boolean>(false);
-  const [subscriptionEndTimePickerOpen, setSubscriptionEndTimePickerOpen] =
-    useState<boolean>(false);
-  const [ticketStartTimePickerOpen, setTicketStartTimePickerOpen] =
-    useState<boolean>(false);
-  const [ticketEndTimePickerOpen, setTicketEndTimePickerOpen] =
-    useState<boolean>(false);
-  const [lotteryStartTimePickerOpen, setLotteryStartTimePickerOpen] =
-    useState<boolean>(false);
-  const [lotteryEndTimePickerOpen, setLotteryEndTimePickerOpen] =
-    useState<boolean>(false);
-  const [redemptionTimePickerOpen, setRedemptionTimePickerOpen] =
-    useState<boolean>(false);
+  const [times, setTimes] = useState<number[]>(() => {
+    const now = Date.now();
+    return scheduleFields.map((_, index) => now + index * DAY_MS);
+  });
+  const [openPicker, setOpenPicker] = useState<number | null>(null);
 
   const [description, setDescription] = useState<string>("");
-  const [tokenPool, setTokenPool] = useState<number>(0);
-  const [winningTickets, setWinningTickets] = useState<number>(0);
-  const [targetAmount, setTargetAmount] = useState<number>(0);
-
-  const [selectedImage, setSelectedImage] = useState<
-    string | ArrayBuffer | null | undefined
-  >(null);
+  const [tokenPool, setTokenPool] = useState<string>("");
+  const [winningTickets, setWinningTickets] = useState<string>("");
+  const [targetAmount, setTargetAmount] = useState<string>("");
   const [selectedFileName, setSelectedFileName] = useState<string>("");
 
-  const handleSubscriptionStartTimeClick = () => {
-    setSubscriptionStartTimePickerOpen(true);
+  const pool = parseAmount(tokenPool, token.decimals);
+  const target = parseAmount(targetAmount);
+  const tickets = /^\d+$/.test(winningTickets.trim())
+    ? BigInt(winningTickets.trim())
+    : 0n;
+
+  const handleTimeChange = (index: number, time: number) => {
+    setOpenPicker(null);
+    setTimes((prev) => {
+      const next = prev.map((value, i) => (i === index ? time : value));
+      if (index === next.length - 1 || isInOrder(next, index + 1)) return next;
+
+      // 뒤의 일정보다 늦어지면, 간격을 유지한 채 뒤의 일정도 함께 미룬다.
+      const delay = time - prev[index];
+      return next.map((value, i) => (i > index ? value + delay : value));
+    });
   };
 
-  const handleSubscriptionStartTimeChange = (date: number) => {
-    setSubscriptionStartTime(date);
-    setSubscriptionEndTime(date);
-    setSubscriptionStartTimePickerOpen(false);
-  };
-
-  const handleSubscriptionEndTimeClick = () => {
-    setSubscriptionEndTimePickerOpen(true);
-  };
-
-  const handleSubscriptionEndTimeChange = (date: number) => {
-    setSubscriptionEndTime(date);
-    setTicketStartTime(date);
-    setSubscriptionEndTimePickerOpen(false);
-  };
-
-  const handleTicketStartTimeClick = () => {
-    setTicketStartTimePickerOpen(true);
-  };
-
-  const handleTicketStartTimeChange = (date: number) => {
-    setTicketStartTime(date);
-    setTicketEndTime(date);
-    setTicketStartTimePickerOpen(false);
-  };
-
-  const handleTicketEndTimeClick = () => {
-    setTicketEndTimePickerOpen(true);
-  };
-
-  const handleTicketEndTimeChange = (date: number) => {
-    setTicketEndTime(date);
-    setLotteryStartTime(date);
-    setTicketEndTimePickerOpen(false);
-  };
-
-  const handleLotteryStartTimeClick = () => {
-    setLotteryStartTimePickerOpen(true);
-  };
-
-  const handleLotteryStartTimeChange = (date: number) => {
-    setLotteryStartTime(date);
-    setLotteryEndTime(date);
-    setLotteryStartTimePickerOpen(false);
-  };
-
-  const handleLotteryEndTimeClick = () => {
-    setLotteryEndTimePickerOpen(true);
-  };
-
-  const handleLotteryEndTimeChange = (date: number) => {
-    setLotteryEndTime(date);
-    setRedemptionTime(date);
-    setLotteryEndTimePickerOpen(false);
-  };
-
-  const handleRedemptionTimeClick = () => {
-    setRedemptionTimePickerOpen(true);
-  };
-
-  const handleRedemptionTimeChange = (date: number) => {
-    setRedemptionTime(date);
-    setRedemptionTimePickerOpen(false);
-  };
-
-  const datePickers = [
-    {
-      label: "구독 시작 시간",
-      selectedDate: subscriptionStartTime,
-      onChange: handleSubscriptionStartTimeChange,
-      pickerOpen: subscriptionStartTimePickerOpen,
-      onClickPicker: handleSubscriptionStartTimeClick,
-      onClosePicker: () => setSubscriptionStartTimePickerOpen(false),
-      minDate: new Date(),
-      minTime: new Date(),
-    },
-    {
-      label: "구독 종료 시간",
-      selectedDate: subscriptionEndTime,
-      onChange: handleSubscriptionEndTimeChange,
-      pickerOpen: subscriptionEndTimePickerOpen,
-      onClickPicker: handleSubscriptionEndTimeClick,
-      onClosePicker: () => setSubscriptionEndTimePickerOpen(false),
-      minDate: new Date(subscriptionStartTime),
-      minTime: new Date(subscriptionStartTime),
-    },
-    {
-      label: "티켓 구매 시작 시간",
-      selectedDate: ticketStartTime,
-      onChange: handleTicketStartTimeChange,
-      pickerOpen: ticketStartTimePickerOpen,
-      onClickPicker: handleTicketStartTimeClick,
-      onClosePicker: () => setTicketStartTimePickerOpen(false),
-      minDate: new Date(subscriptionEndTime),
-      minTime: new Date(subscriptionEndTime),
-    },
-    {
-      label: "티켓 구매 종료 시간",
-      selectedDate: ticketEndTime,
-      onChange: handleTicketEndTimeChange,
-      pickerOpen: ticketEndTimePickerOpen,
-      onClickPicker: handleTicketEndTimeClick,
-      onClosePicker: () => setTicketEndTimePickerOpen(false),
-      minDate: new Date(ticketStartTime),
-      minTime: new Date(ticketStartTime),
-    },
-    {
-      label: "추첨 시작 시간",
-      selectedDate: lotteryStartTime,
-      onChange: handleLotteryStartTimeChange,
-      pickerOpen: lotteryStartTimePickerOpen,
-      onClickPicker: handleLotteryStartTimeClick,
-      onClosePicker: () => setLotteryStartTimePickerOpen(false),
-      minDate: new Date(ticketEndTime),
-      minTime: new Date(ticketEndTime),
-    },
-    {
-      label: "추첨 종료 시간",
-      selectedDate: lotteryEndTime,
-      onChange: handleLotteryEndTimeChange,
-      pickerOpen: lotteryEndTimePickerOpen,
-      onClickPicker: handleLotteryEndTimeClick,
-      onClosePicker: () => setLotteryEndTimePickerOpen(false),
-      minDate: new Date(lotteryStartTime),
-      minTime: new Date(lotteryStartTime),
-    },
-    {
-      label: "토큰 분배 시간",
-      selectedDate: redemptionTime,
-      onChange: handleRedemptionTimeChange,
-      pickerOpen: redemptionTimePickerOpen,
-      onClickPicker: handleRedemptionTimeClick,
-      onClosePicker: () => setRedemptionTimePickerOpen(false),
-      minDate: new Date(lotteryEndTime),
-      minTime: new Date(lotteryEndTime),
-    },
-  ];
-
-  const renderDatePickers = (pickers: IDatePicker[]) =>
-    pickers.map((picker, index) => (
-      <DatePickerInput
-        key={index}
-        label={picker.label}
-        selectedDate={picker.selectedDate}
-        onChange={picker.onChange}
-        pickerOpen={picker.pickerOpen}
-        onClickPicker={picker.onClickPicker}
-        onClosePicker={picker.onClosePicker}
-        minDate={picker.minDate}
-        minTime={picker.minTime}
-      />
-    ));
+  const renderDatePickers = (start: number, end: number) =>
+    scheduleFields.slice(start, end).map(({ key, label }, offset) => {
+      const index = start + offset;
+      const min = new Date(index === 0 ? Date.now() : times[index - 1]);
+      return (
+        <DatePickerInput
+          key={key}
+          label={label}
+          selectedDate={times[index]}
+          onChange={(time) => handleTimeChange(index, time)}
+          pickerOpen={openPicker === index}
+          onClickPicker={() => setOpenPicker(index)}
+          onClosePicker={() => setOpenPicker(null)}
+          minDate={min}
+          minTime={min}
+        />
+      );
+    });
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const imageUrl = reader.result;
-        setSelectedImage(imageUrl);
-        setSelectedFileName(file.name);
-      };
-      reader.readAsDataURL(file);
+    setSelectedFileName(event.target.files?.[0]?.name ?? "");
+  };
+
+  const findProblem = () => {
+    if (!description.trim()) return "프로젝트 설명을 입력해 주세요.";
+    if (description.trim().length > 1000) {
+      return "프로젝트 설명은 1000자 이하로 입력해 주세요.";
+    }
+    if (times.some((_, index) => index > 0 && !isInOrder(times, index))) {
+      return "일정의 순서를 확인해 주세요.";
+    }
+    if (!pool) return "토큰 풀은 0보다 큰 숫자로 입력해 주세요.";
+    if (tickets < 1n || tickets > BigInt(MAX_WINNING_TICKETS)) {
+      return `당첨 티켓은 1부터 ${MAX_WINNING_TICKETS.toLocaleString()}까지의 정수로 입력해 주세요.`;
+    }
+    if (!target) return "목표 모금액은 0보다 큰 숫자로 입력해 주세요.";
+    if (pool % tickets !== 0n) {
+      return "토큰 풀은 당첨 티켓 수로 나누어떨어져야 합니다.";
+    }
+    if (target % tickets !== 0n) {
+      return "목표 모금액은 당첨 티켓 수로 나누어떨어져야 합니다.";
+    }
+    if (pool > BigInt(balance)) {
+      return `토큰 풀이 잔액 ${formatAmount(balance, token.decimals)}개보다 많습니다.`;
     }
   };
 
   const onClickCreateLaunchpad = () => {
-    if (
-      !description ||
-      !selectedImage ||
-      tokenPool <= 0 ||
-      winningTickets <= 0 ||
-      targetAmount <= 0
-    ) {
-      showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
+    const problem = findProblem();
+    if (problem) {
+      showToast(problem, "", "error");
       return;
     }
 
-    showDemoNotice();
-  };
-
-  const handleClose = () => {
-    setSelectedImage(null);
-    setSelectedFileName("");
-    setDescription("");
-    setTokenPool(0);
-    setWinningTickets(0);
-    setTargetAmount(0);
-    onClose();
+    run(
+      () =>
+        sendToWorkspace("POST", "/launchpads", {
+          tokenAddress: token.address,
+          description: description.trim(),
+          tokenPool: pool?.toString(),
+          targetAmountWei: target?.toString(),
+          winningTickets: Number(tickets),
+          schedule: Object.fromEntries(
+            scheduleFields.map(({ key }, index) => [
+              key,
+              new Date(times[index]).toISOString(),
+            ])
+          ),
+        }),
+      onClose
+    );
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="6xl" isCentered>
+    <Modal isOpen onClose={onClose} size="6xl" isCentered>
       <ModalOverlay />
       <ModalContent
         mx={3}
@@ -287,7 +171,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
         border="3px solid"
         borderColor="teal"
         borderRadius="xl"
-        maxHeight="900px"
       >
         <ModalBody>
           <Flex flexDir="column">
@@ -399,6 +282,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                   display="none"
                 />
               </Button>
+              <ImageNote />
             </Flex>
           </Flex>
           <Flex
@@ -431,21 +315,21 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
             justifyContent="center"
             gap={2}
           >
-            {renderDatePickers(datePickers.slice(0, 2))}
+            {renderDatePickers(0, 2)}
           </Flex>
           <Flex
             flexDir={{ base: "column", lg: "row" }}
             justifyContent="center"
             gap={2}
           >
-            {renderDatePickers(datePickers.slice(2, 4))}
+            {renderDatePickers(2, 4)}
           </Flex>
           <Flex
             flexDir={{ base: "column", lg: "row" }}
             justifyContent="center"
             gap={2}
           >
-            {renderDatePickers(datePickers.slice(4, 7))}
+            {renderDatePickers(4, 7)}
           </Flex>
           <Flex
             flexDir={{ base: "column", lg: "row" }}
@@ -543,8 +427,13 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontWeight="bold"
                 placeholder="토큰 당 가격"
                 value={
-                  targetAmount !== 0 && tokenPool !== 0
-                    ? targetAmount / tokenPool
+                  target && pool
+                    ? formatAmount(
+                        (
+                          (target * 10n ** BigInt(token.decimals)) /
+                          pool
+                        ).toString()
+                      )
                     : ""
                 }
                 isDisabled={true}
@@ -589,7 +478,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 풀"
-                onChange={(e) => setTokenPool(Number(e.target.value))}
+                onChange={(e) => setTokenPool(e.target.value)}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -635,8 +524,8 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 h="50px"
                 isDisabled={true}
                 value={
-                  targetAmount !== 0 && winningTickets !== 0
-                    ? targetAmount / winningTickets
+                  target && tickets
+                    ? formatAmount((target / tickets).toString())
                     : ""
                 }
                 _focus={{
@@ -680,7 +569,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="당첨 티켓"
-                onChange={(e) => setWinningTickets(Number(e.target.value))}
+                onChange={(e) => setWinningTickets(e.target.value)}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -722,7 +611,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="목표 모금액"
-                onChange={(e) => setTargetAmount(Number(e.target.value))}
+                onChange={(e) => setTargetAmount(e.target.value)}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -769,6 +658,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
             bgColor="teal"
             _hover={{ bgColor: "teal.400" }}
             w="93%"
+            isLoading={isPending}
             onClick={onClickCreateLaunchpad}
           >
             <Text color="white" fontSize="20px" fontWeight="bold">

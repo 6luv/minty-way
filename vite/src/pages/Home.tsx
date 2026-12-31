@@ -2,13 +2,13 @@ import { Box, Button, Divider, Flex, Image, Text } from "@chakra-ui/react";
 import { FC, useState } from "react";
 import NewTokenCard from "../components/NewTokenCard";
 import { useNavigate } from "react-router-dom";
-import { useApi } from "../api/client";
+import { useApi } from "../hooks/useApi";
 import { List, TokenSummary } from "../api/types";
 import StatusMessage from "../components/StatusMessage";
 
 const Home: FC = () => {
   const [imageSrc, setImageSrc] = useState("/token_create.webp");
-  const { data, error, retry } = useApi<List<TokenSummary>>("/api/tokens");
+  const { data, error, retry } = useApi<List<TokenSummary>>("/tokens");
   const navigator = useNavigate();
 
   return (

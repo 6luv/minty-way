@@ -15,8 +15,7 @@ import useToastNotification from "../hooks/useToastNotification";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { Link, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
-import { useApi } from "../api/client";
-import { List, WalletToken } from "../api/types";
+import { useWalletTokens } from "../hooks/useApi";
 import SearchInput from "../components/SearchInput";
 import StatusMessage from "../components/StatusMessage";
 import TokenImage from "../components/TokenImage";
@@ -27,10 +26,7 @@ const MyPage: FC = () => {
   const { wallet, openWalletModal } = useOutletContext<OutletContext>();
   const [query, setQuery] = useState<string>("");
 
-  // 본인 지갑의 주소는 서버로 보내지 않는다.
-  const { data, error, retry } = useApi<List<WalletToken>>(
-    wallet?.kind === "sample" ? `/api/wallets/${wallet.address}/tokens` : null
-  );
+  const { data, error, retry } = useWalletTokens();
   const text = query.trim().toLowerCase();
   const tokens = data?.items.filter((token) =>
     [token.name, token.symbol, token.address].some((value) =>
@@ -146,7 +142,7 @@ const MyPage: FC = () => {
                     borderColor="teal"
                     objectFit="cover"
                   />
-                  <Flex flexDir="column">
+                  <Flex flexDir="column" minW={0}>
                     <Flex>
                       <LinkOverlay
                         as={Link}
@@ -154,6 +150,8 @@ const MyPage: FC = () => {
                         color="white"
                         fontWeight="bold"
                         fontSize="24px"
+                        whiteSpace="normal"
+                        wordBreak="break-word"
                       >
                         {v.name}
                       </LinkOverlay>
@@ -172,8 +170,19 @@ const MyPage: FC = () => {
                       </Flex>
                     </Flex>
                   </Flex>
-                  <Flex flex={1} justifyContent="end" alignSelf="flex-end">
-                    <Text color="white" textAlign="end" mb={1}>
+                  <Flex
+                    flex={1}
+                    minW="120px"
+                    justifyContent="end"
+                    alignSelf="flex-end"
+                  >
+                    <Text
+                      color="white"
+                      textAlign="end"
+                      mb={1}
+                      whiteSpace="normal"
+                      wordBreak="break-word"
+                    >
                       {formatAmount(v.balance, v.decimals)} {v.symbol}
                     </Text>
                   </Flex>
@@ -185,7 +194,9 @@ const MyPage: FC = () => {
             <StatusMessage
               error={error}
               onRetry={retry}
-              emptyText={data && "검색 결과가 없습니다."}
+              emptyText={
+                data && (text ? "검색 결과가 없습니다." : "보유한 토큰이 없습니다.")
+              }
             />
           )}
         </>

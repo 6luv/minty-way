@@ -2,11 +2,7 @@ import { Button, Flex, Input } from "@chakra-ui/react";
 import { ChangeEvent, FC, useState } from "react";
 
 interface MultiInputSetProps {
-  inputNumber: number;
-  setInputNumber: React.Dispatch<React.SetStateAction<number>>;
-  checkFormat: () => void;
   setInputValue: React.Dispatch<React.SetStateAction<string>>;
-  inputValue: string;
   setIsWriting: React.Dispatch<React.SetStateAction<boolean>>;
 }
 

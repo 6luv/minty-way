@@ -6,14 +6,3 @@ interface Window {
     }): Promise<string[]>;
   };
 }
-
-interface IDatePicker {
-  label: string;
-  selectedDate: number;
-  onChange: (number) => void;
-  pickerOpen: boolean;
-  onClickPicker: () => void;
-  onClosePicker: () => void;
-  minDate: Date;
-  minTime: Date;
-}

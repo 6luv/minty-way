@@ -6,7 +6,6 @@ export type OwnWalletFailure = "no-provider" | "rejected" | "unknown";
 
 export const SAMPLE_WALLET_ADDRESS =
   "0xde300000000000000000000000000000000000ff";
-export const SAMPLE_WALLET_POINTS = 10000;
 
 const WALLET_KIND_KEY = "walletKind";
 const USER_REJECTED_CODE = 4001;
@@ -15,6 +14,9 @@ export const sampleWallet: Wallet = {
   kind: "sample",
   address: SAMPLE_WALLET_ADDRESS,
 };
+
+export const isWalletAddress = (text: string) =>
+  /^0x[0-9a-fA-F]{40}$/.test(text);
 
 export class OwnWalletError extends Error {
   constructor(readonly reason: OwnWalletFailure) {

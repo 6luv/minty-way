@@ -1,9 +1,10 @@
 import { useToast } from "@chakra-ui/react";
+import { useCallback } from "react";
 
 const useToastNotification = () => {
   const toast = useToast();
 
-  const showToast = (
+  const showToast = useCallback((
     title: string,
     description: string,
     status: "success" | "error" | "warning" | "info",
@@ -17,7 +18,7 @@ const useToastNotification = () => {
       isClosable: true,
       position: "top-right",
     });
-  };
+  }, [toast]);
 
   return { showToast };
 };

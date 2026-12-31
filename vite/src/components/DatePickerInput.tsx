@@ -25,7 +25,12 @@ const DatePickerInput: FC<DatePickerInputProps> = ({
   minTime,
 }) => {
   return (
-    <Flex flexDir="column" color="white" p={4} w="41%">
+    <Flex
+      flexDir="column"
+      color="white"
+      p={4}
+      w={{ base: "full", lg: "41%" }}
+    >
       <Flex h="40px" justifyContent="start" alignItems="center">
         <Text fontWeight="bold" fontSize="20px">
           {label}

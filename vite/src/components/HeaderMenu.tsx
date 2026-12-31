@@ -12,16 +12,23 @@ import { useNavigate } from "react-router-dom";
 
 interface HeaderMenuProps {
   text: string;
-  menuItem: string[] | undefined;
+  /** 샘플 지갑일 때만 있다. */
+  onReset?: () => void;
   onLogout: () => void;
 }
 
-const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem, onLogout }) => {
+const HeaderMenu: FC<HeaderMenuProps> = ({ text, onReset, onLogout }) => {
   const navigator = useNavigate();
   const onClickLogout = () => {
     onLogout();
     navigator("/");
   };
+
+  const items = [
+    { label: "마이페이지", onClick: () => navigator("/my-page") },
+    ...(onReset ? [{ label: "처음으로 되돌리기", onClick: onReset }] : []),
+    { label: "로그아웃", onClick: onClickLogout },
+  ];
 
   return (
     <Menu>
@@ -41,16 +48,10 @@ const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem, onLogout }) => {
         </Text>
       </MenuButton>
       <MenuList minWidth="150px" bgColor="gray.700">
-        {menuItem?.map((v, i) => (
-          <MenuItem
-            key={i}
-            onClick={
-              v === "로그아웃" ? onClickLogout : () => navigator("/my-page")
-            }
-            bgColor="gray.700"
-          >
+        {items.map(({ label, onClick }) => (
+          <MenuItem key={label} onClick={onClick} bgColor="gray.700">
             <Text className="styled-text" color="white" fontWeight="bold">
-              {v}
+              {label}
             </Text>
           </MenuItem>
         ))}

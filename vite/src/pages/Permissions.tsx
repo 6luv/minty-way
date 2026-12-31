@@ -33,8 +33,12 @@ import {
 } from "@chakra-ui/react";
 import PageBox from "../components/PageBox";
 import { TbCaretDownFilled } from "react-icons/tb";
-import { useApi, withQuery } from "../api/client";
-import { List, TokenSummary } from "../api/types";
+import { sendToWorkspace, withQuery } from "../api/client";
+import { List, TokenPermissions, TokenSummary } from "../api/types";
+import { useApi } from "../hooks/useApi";
+import { useWorkspace } from "../hooks/useWorkspace";
+import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
+import { SAMPLE_WALLET_ADDRESS } from "../lib/wallet";
 import SearchInput from "../components/SearchInput";
 import StatusMessage from "../components/StatusMessage";
 import TokenImage from "../components/TokenImage";
@@ -60,6 +64,12 @@ const Permissions: React.FC = () => {
   const [userAddress, setUserAddress] = useState("");
   const [selectedTokenName, setSelectedTokenName] = useState(""); // 상태 초기화
   const [selectedRoleType, setSelectedRoleType] = useState("");
+  const [revokeTarget, setRevokeTarget] = useState({
+    tokenAddress: "",
+    permission: "",
+  });
+  const { isSample } = useWorkspace();
+  const { run, isPending } = useWorkspaceAction();
 
   const [userAddressManager, setUserAddressMananger] = useState("");
   const [fromAddress, setFromAddress] = useState(""); // 상태 변수 추가
@@ -69,11 +79,11 @@ const Permissions: React.FC = () => {
   const [selectedActionType, setSelectedActionType] = useState("");
   const [query, setQuery] = useState<string>("");
   const { data, error, retry } = useApi<List<TokenSummary>>(
-    withQuery("/api/tokens", query)
+    withQuery("/tokens", query)
   );
   const tokenList = data?.items ?? [];
 
-  const permissionTypeMap: { [key: string]: string } = {
+  const permissionTypeMap: Record<keyof TokenPermissions, string> = {
     mintable: "발행권한",
     burnable: "소각권한",
     freezable: "동결권한",
@@ -82,14 +92,24 @@ const Permissions: React.FC = () => {
     ownerChangeable: "소유권변경",
   };
 
+  const permissionTypes = Object.keys(
+    permissionTypeMap
+  ) as (keyof TokenPermissions)[];
+
   const handleRoleAction = () => {
     onClose();
     showDemoNotice();
   };
 
-  const handleRevokeRole = () => {
+  const handleRevokeRole = async () => {
+    const { tokenAddress, permission } = revokeTarget;
+    await run(() =>
+      sendToWorkspace(
+        "DELETE",
+        `/tokens/${tokenAddress}/permissions/${permission}`
+      )
+    );
     onRevokeModalClose();
-    showDemoNotice();
   };
 
   const handleCopyAddress = (address: string) => {
@@ -186,7 +206,7 @@ const Permissions: React.FC = () => {
                     {tokenList.map((data) => (
                       <Tr key={data.address} _hover={{ bg: "hoverColor" }}>
                         <Td>
-                          <Flex alignItems="center">
+                          <Flex alignItems="center" minW="150px">
                             <TokenImage
                               src={data.imageUrl}
                               alt={`${data.name} 이미지`}
@@ -198,7 +218,11 @@ const Permissions: React.FC = () => {
                                 transition: "transform 0.2s ease-in-out",
                               }}
                             />
-                            <Text fontWeight="bold" color="white">
+                            <Text
+                              fontWeight="bold"
+                              color="white"
+                              wordBreak="break-word"
+                            >
                               {data.name}
                             </Text>
                           </Flex>
@@ -367,7 +391,7 @@ const Permissions: React.FC = () => {
                     {tokenList.map((data) => (
                       <Tr key={data.address} _hover={{ bg: "hoverColor" }}>
                         <Td>
-                          <Flex alignItems="center">
+                          <Flex alignItems="center" minW="150px">
                             <TokenImage
                               src={data.imageUrl}
                               alt={`${data.name} 이미지`}
@@ -379,7 +403,11 @@ const Permissions: React.FC = () => {
                                 transition: "transform 0.2s ease-in-out",
                               }}
                             />
-                            <Text fontWeight="bold" color="white">
+                            <Text
+                              fontWeight="bold"
+                              color="white"
+                              wordBreak="break-word"
+                            >
                               {data.name}
                             </Text>
                           </Flex>
@@ -403,53 +431,59 @@ const Permissions: React.FC = () => {
                           </Flex>
                         </Td>
                         <Td textAlign="left">
-                          {Object.entries(data.permissions).map(
-                            ([roleType, value]) => (
-                              <Menu key={roleType}>
-                                <MenuButton
-                                  as={Button}
-                                  size="sm"
-                                  colorScheme="teal"
-                                  variant="solid"
-                                  rightIcon={<TbCaretDownFilled />}
-                                  mr={2}
-                                  my={1}
-                                  isDisabled={value ? false : true}
+                          {permissionTypes.map((roleType) => (
+                            <Menu key={roleType}>
+                              <MenuButton
+                                as={Button}
+                                size="sm"
+                                colorScheme="teal"
+                                variant="solid"
+                                rightIcon={<TbCaretDownFilled />}
+                                mr={2}
+                                my={1}
+                                isDisabled={!data.permissions[roleType]}
+                                _hover={{ bg: "teal.600" }}
+                              >
+                                {permissionTypeMap[roleType]}
+                              </MenuButton>
+                              <MenuList bgColor={"gray.700"} color="white">
+                                <MenuItem
+                                  bgColor={"gray.700"}
                                   _hover={{ bg: "teal.600" }}
+                                  onClick={() => {
+                                    setSelectedTokenName(data.name);
+                                    setSelectedRoleType(
+                                      permissionTypeMap[roleType]
+                                    );
+                                    onOpen();
+                                  }}
                                 >
-                                  {permissionTypeMap[roleType]}
-                                </MenuButton>
-                                <MenuList bgColor={"gray.700"} color="white">
-                                  <MenuItem
-                                    bgColor={"gray.700"}
-                                    _hover={{ bg: "teal.600" }}
-                                    onClick={() => {
-                                      setSelectedTokenName(data.name);
-                                      setSelectedRoleType(
-                                        permissionTypeMap[roleType]
-                                      );
-                                      onOpen();
-                                    }}
-                                  >
-                                    {permissionTypeMap[roleType]} 관리하기
-                                  </MenuItem>
-                                  <MenuItem
-                                    bgColor={"gray.700"}
-                                    _hover={{ bg: "teal.600" }}
-                                    onClick={() => {
-                                      setSelectedTokenName(data.name);
-                                      setSelectedRoleType(
-                                        permissionTypeMap[roleType]
-                                      );
-                                      onRevokeModalOpen();
-                                    }}
-                                  >
-                                    권한 및 기능 없애기
-                                  </MenuItem>
-                                </MenuList>
-                              </Menu>
-                            )
-                          )}
+                                  {permissionTypeMap[roleType]} 관리하기
+                                </MenuItem>
+                                <MenuItem
+                                  bgColor={"gray.700"}
+                                  _hover={{ bg: "teal.600" }}
+                                  isDisabled={
+                                    isSample &&
+                                    data.ownerAddress !==
+                                      SAMPLE_WALLET_ADDRESS
+                                  }
+                                  onClick={() => {
+                                    setRevokeTarget({
+                                      tokenAddress: data.address,
+                                      permission: roleType,
+                                    });
+                                    setSelectedRoleType(
+                                      permissionTypeMap[roleType]
+                                    );
+                                    onRevokeModalOpen();
+                                  }}
+                                >
+                                  권한 및 기능 없애기
+                                </MenuItem>
+                              </MenuList>
+                            </Menu>
+                          ))}
                         </Td>
                       </Tr>
                     ))}
@@ -539,7 +573,12 @@ const Permissions: React.FC = () => {
             </Text>
           </ModalBody>
           <ModalFooter>
-            <Button colorScheme="red" mr={3} onClick={handleRevokeRole}>
+            <Button
+              colorScheme="red"
+              mr={3}
+              isLoading={isPending}
+              onClick={handleRevokeRole}
+            >
               권한 없애기
             </Button>
             <Button

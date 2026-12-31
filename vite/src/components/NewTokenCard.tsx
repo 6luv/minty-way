@@ -47,7 +47,7 @@ const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
             mx="auto"
             onClick={() => navigate(`/token/${v.address}`)}
           >
-            <Flex flexDir="column" alignItems="center">
+            <Flex flexDir="column" alignItems="center" w="full">
               <TokenImage
                 src={v.imageUrl}
                 alt="coin"
@@ -56,10 +56,23 @@ const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
                 borderRadius="full"
               />
 
-              <Text fontSize="md" mt={2} color="white" fontWeight="bold">
+              <Text
+                w="full"
+                fontSize="md"
+                mt={2}
+                color="white"
+                fontWeight="bold"
+                isTruncated
+              >
                 {v.name}
               </Text>
-              <Text fontSize="sm" color="white" fontWeight="bold">
+              <Text
+                w="full"
+                fontSize="sm"
+                color="white"
+                fontWeight="bold"
+                isTruncated
+              >
                 {v.symbol}
               </Text>
             </Flex>

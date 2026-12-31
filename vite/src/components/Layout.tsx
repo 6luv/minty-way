@@ -11,6 +11,7 @@ import {
   saveWalletKind,
   Wallet,
 } from "../lib/wallet";
+import { useWorkspaceState, WorkspaceContext } from "../hooks/useWorkspace";
 
 export interface OutletContext {
   wallet: Wallet | null;
@@ -22,6 +23,7 @@ const Layout: FC = () => {
   const [wallet, setWalletState] = useState<Wallet | null>(() =>
     loadWalletKind() === "sample" ? sampleWallet : null
   );
+  const workspace = useWorkspaceState(wallet?.kind === "sample");
   const {
     isOpen: isWalletModalOpen,
     onOpen: openWalletModal,
@@ -48,32 +50,34 @@ const Layout: FC = () => {
   }, []);
 
   return (
-    <Flex minH="100vh" flexDir="column" bgColor="backgroundColor">
-      <Header
-        wallet={wallet}
-        setWallet={setWallet}
-        openWalletModal={openWalletModal}
-      />
-      <Flex flexDir={{ base: "column", lg: "row" }} flex={1}>
-        <Sidebar />
-        <Box flex={1} minW={0}>
-          <Outlet
-            context={
-              {
-                wallet,
-                setWallet,
-                openWalletModal,
-              } satisfies OutletContext
-            }
-          />
-        </Box>
+    <WorkspaceContext.Provider value={workspace}>
+      <Flex minH="100vh" flexDir="column" bgColor="backgroundColor">
+        <Header
+          wallet={wallet}
+          setWallet={setWallet}
+          openWalletModal={openWalletModal}
+        />
+        <Flex flexDir={{ base: "column", lg: "row" }} flex={1}>
+          <Sidebar />
+          <Box flex={1} minW={0}>
+            <Outlet
+              context={
+                {
+                  wallet,
+                  setWallet,
+                  openWalletModal,
+                } satisfies OutletContext
+              }
+            />
+          </Box>
+        </Flex>
+        <WalletConnectModal
+          isOpen={isWalletModalOpen}
+          onClose={closeWalletModal}
+          onConnect={setWallet}
+        />
       </Flex>
-      <WalletConnectModal
-        isOpen={isWalletModalOpen}
-        onClose={closeWalletModal}
-        onConnect={setWallet}
-      />
-    </Flex>
+    </WorkspaceContext.Provider>
   );
 };
 

@@ -13,10 +13,18 @@ import {
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
 import templateData from "../data/templateData.json";
-import { useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "./Layout";
 import useToastNotification from "../hooks/useToastNotification";
-import useDemoNotice from "../hooks/useDemoNotice";
+import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
+import { sendToWorkspace } from "../api/client";
+import { TokenDetail } from "../api/types";
+import { isWalletAddress } from "../lib/wallet";
+import { parseAmount } from "../utils/parseAmount";
+import ImageNote from "./ImageNote";
+
+/** 템플릿과 같은 순서 */
+const tokenKinds = ["meme", "basic", "pro"] as const;
 
 interface CreateTokenModalProps {
   isOpen: boolean;
@@ -31,57 +39,73 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
 }) => {
   const [name, setName] = useState<string>("");
   const [symbol, setSymbol] = useState<string>("");
-  const [initialSupply, setInitialSupply] = useState<number>(0);
+  const [initialSupply, setInitialSupply] = useState<string>("");
   const { wallet } = useOutletContext<OutletContext>();
   const [tokenOwner, setTokenOwner] = useState<string>(wallet?.address ?? "");
-  const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedFileName, setSelectedFileName] = useState<string>("");
   const { showToast } = useToastNotification();
-  const showDemoNotice = useDemoNotice();
+  const { run, isPending } = useWorkspaceAction();
+  const navigate = useNavigate();
 
   useEffect(() => {
     setTokenOwner(wallet?.address ?? "");
   }, [wallet]);
 
   const handleClose = () => {
-    setSelectedImage("");
+    if (isPending) return;
     setSelectedFileName("");
     setName("");
     setSymbol("");
-    setInitialSupply(0);
+    setInitialSupply("");
     setTokenOwner(wallet?.address ?? "");
     onClose();
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const imageUrl = reader.result;
-        setSelectedImage(imageUrl!.toString());
-        setSelectedFileName(file.name);
-      };
-      reader.readAsDataURL(file);
-    }
+    setSelectedFileName(event.target.files?.[0]?.name ?? "");
   };
 
   const onClickCreateToken = () => {
+    const totalSupply = parseAmount(initialSupply);
     // Meme 템플릿은 소유자를 직접 입력할 수 없어, 지갑이 없으면 비어 있다.
-    const isOwnerMissing = templateIndex !== 0 && !tokenOwner;
+    const isOwnerMissing = templateIndex !== 0 && !tokenOwner.trim();
 
-    if (
-      !selectedImage ||
-      !name ||
-      !symbol ||
-      initialSupply < 0 ||
-      isOwnerMissing
-    ) {
+    if (!name.trim() || !symbol.trim() || !initialSupply || isOwnerMissing) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
       return;
     }
+    if (name.trim().length > 100 || symbol.trim().length > 20) {
+      showToast(
+        "이름은 100자, 심볼은 20자 이하로 입력해 주세요.",
+        "",
+        "error"
+      );
+      return;
+    }
+    if (!totalSupply) {
+      showToast(
+        "발행량은 0보다 크고 소수점 아래 18자리 이하인 숫자여야 합니다.",
+        "",
+        "error"
+      );
+      return;
+    }
+    if (templateIndex !== 0 && !isWalletAddress(tokenOwner.trim())) {
+      showToast("토큰 소유자의 주소 형식이 올바르지 않습니다.", "", "error");
+      return;
+    }
 
-    showDemoNotice();
+    run(
+      () =>
+        sendToWorkspace<TokenDetail>("POST", "/tokens", {
+          kind: tokenKinds[templateIndex],
+          name: name.trim(),
+          symbol: symbol.trim(),
+          totalSupply: totalSupply.toString(),
+          ownerAddress: tokenOwner.trim(),
+        }),
+      (token) => navigate(`/token/${token.address}`)
+    );
   };
 
   return (
@@ -205,6 +229,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                     display="none"
                   />
                 </Button>
+                <ImageNote />
               </Flex>
             </Flex>
             <Flex justifyContent="center" gap={8}>
@@ -223,9 +248,8 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   placeholder="토큰 초기 발행량"
                   h="50px"
                   color="white"
-                  onChange={(e) => {
-                    setInitialSupply(Number(e.target.value));
-                  }}
+                  value={initialSupply}
+                  onChange={(e) => setInitialSupply(e.target.value)}
                   _focus={{
                     bgColor: "gray.700",
                     borderColor: "teal",
@@ -250,10 +274,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   placeholder="최대 토큰 발행량"
                   h="50px"
                   color="white"
-                  value={initialSupply === 0 ? "" : initialSupply}
-                  onChange={() => {
-                    initialSupply;
-                  }}
+                  value={initialSupply}
                   isDisabled={true}
                   _focus={{
                     bgColor: "gray.700",
@@ -379,6 +400,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
               bgColor="teal"
               _hover={{ bgColor: "teal.400" }}
               w="82%"
+              isLoading={isPending}
               onClick={onClickCreateToken}
             >
               <Text color="white" fontSize="20px" fontWeight="bold">

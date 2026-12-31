@@ -18,7 +18,8 @@ import {
   ExternalLinkButton,
   ExternalRightArrowButton,
 } from "../utils/iconButtons";
-import { useApi } from "../api/client";
+import { useApi } from "../hooks/useApi";
+import { useWorkspace } from "../hooks/useWorkspace";
 import { LaunchpadDetail, TokenDetail as Token } from "../api/types";
 import useToastNotification from "../hooks/useToastNotification";
 import HolderPieChart from "../components/HolderPieChart";
@@ -36,7 +37,7 @@ import { formatAmount } from "../utils/formatAmount";
 const TokenDetail: FC = () => {
   const { contractAddress = "" } = useParams();
   const { data, error, retry } = useApi<Token>(
-    `/api/tokens/${encodeURIComponent(contractAddress)}`
+    `/tokens/${encodeURIComponent(contractAddress)}`
   );
 
   if (!data) {
@@ -57,6 +58,7 @@ const TokenDetail: FC = () => {
 const TokenContent: FC<{ token: Token }> = ({ token }) => {
   const { showToast } = useToastNotification();
   const { wallet } = useOutletContext<OutletContext>();
+  const { isSample } = useWorkspace();
   const {
     isOpen: isLaunchpadModalOpen,
     onOpen: onLaunchpadModalOpen,
@@ -68,7 +70,7 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
     onClose: onSocialLinkModalClose,
   } = useDisclosure();
   const launchpad = useApi<LaunchpadDetail>(
-    token.hasLaunchpad ? `/api/launchpads/${token.address}` : null
+    token.hasLaunchpad ? `/launchpads/${token.address}` : null
   );
 
   const totalSupply = formatAmount(token.totalSupply, token.decimals);
@@ -137,10 +139,23 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
               bgColor="backgroundColor"
               objectFit="cover"
             />
-            <Text fontWeight="bold" fontSize="24px" mt={20}>
+            <Text
+              fontWeight="bold"
+              fontSize="24px"
+              mt={20}
+              px={4}
+              textAlign="center"
+              wordBreak="break-word"
+            >
               {token.name}
             </Text>
-            <Text fontWeight="bold" fontSize="18px">
+            <Text
+              fontWeight="bold"
+              fontSize="18px"
+              px={4}
+              textAlign="center"
+              wordBreak="break-word"
+            >
               {held && `${formatAmount(held.balance, token.decimals)} `}
               {token.symbol}
             </Text>
@@ -154,6 +169,7 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
               borderColor="teal"
               border="1px"
               colorScheme="teal"
+              isDisabled={isSample && !isOwner}
               onClick={onSocialLinkModalOpen}
             />
             <ExternalLinkButton size="md" />
@@ -253,7 +269,11 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                   <Text fontWeight="bold" fontSize="20px" mb={2}>
                     발행량
                   </Text>
-                  <Text fontWeight="bold" fontSize="24px">
+                  <Text
+                    fontWeight="bold"
+                    fontSize={{ base: "18px", md: "24px" }}
+                    wordBreak="break-word"
+                  >
                     {totalSupply}
                   </Text>
                 </Flex>
@@ -271,7 +291,11 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                   <Text fontWeight="bold" fontSize="20px" mb={2}>
                     최대 발행량
                   </Text>
-                  <Text fontWeight="bold" fontSize="24px">
+                  <Text
+                    fontWeight="bold"
+                    fontSize={{ base: "18px", md: "24px" }}
+                    wordBreak="break-word"
+                  >
                     {token.kind === "meme" ? totalSupply : "제한 없음"}
                   </Text>
                 </Flex>
@@ -457,16 +481,21 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
           </Flex>
         </Flex>
       </Flex>
-      <CreateLaunchpadModal
-        isOpen={isLaunchpadModalOpen}
-        onClose={onLaunchpadModalClose}
-        token={token}
-      />
-      <SocialLinkEditModal
-        isOpen={isSocialLinkModalOpen}
-        onClose={onSocialLinkModalClose}
-        links={token.socialLinks}
-      />
+      {/* 열 때마다 현재 값으로 새로 시작한다. */}
+      {isLaunchpadModalOpen && (
+        <CreateLaunchpadModal
+          onClose={onLaunchpadModalClose}
+          token={token}
+          balance={held?.balance ?? "0"}
+        />
+      )}
+      {isSocialLinkModalOpen && (
+        <SocialLinkEditModal
+          onClose={onSocialLinkModalClose}
+          tokenAddress={token.address}
+          links={token.socialLinks}
+        />
+      )}
     </>
   );
 };

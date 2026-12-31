@@ -11,13 +11,19 @@ import {
   ModalOverlay,
   Text,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import { SocialLink, SocialLinkType } from "../api/types";
-import useDemoNotice from "../hooks/useDemoNotice";
+import { sendToWorkspace } from "../api/client";
+import useToastNotification from "../hooks/useToastNotification";
+import { useWorkspace } from "../hooks/useWorkspace";
+import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
+import { isHttpsUrl } from "../utils/isHttpsUrl";
+
+const MAX_URL_LENGTH = 300;
 
 interface SocialLinkEditModalProps {
-  isOpen: boolean;
   onClose: () => void;
+  tokenAddress: string;
   links: SocialLink[];
 }
 
@@ -36,24 +42,46 @@ const toDraft = (links: SocialLink[]) => {
 };
 
 const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
-  isOpen,
   onClose,
+  tokenAddress,
   links,
 }) => {
   const [draft, setDraft] = useState(() => toDraft(links));
-  const showDemoNotice = useDemoNotice();
+  const { showToast } = useToastNotification();
+  const { isSample } = useWorkspace();
+  const { run, isPending } = useWorkspaceAction();
 
-  useEffect(() => {
-    if (isOpen) setDraft(toDraft(links));
-  }, [isOpen, links]);
+  const handleSaveSocialLinks = async () => {
+    const socialLinks = Object.entries(draft)
+      .map(([type, url]) => ({ type, url: url.trim() }))
+      .filter(({ url }) => url);
 
-  const handleSaveSocialLinks = () => {
-    showDemoNotice();
-    onClose();
+    if (
+      isSample &&
+      socialLinks.some(
+        ({ url }) => !isHttpsUrl(url) || url.length > MAX_URL_LENGTH
+      )
+    ) {
+      showToast(
+        `링크는 https://로 시작하는 ${MAX_URL_LENGTH}자 이하의 주소여야 합니다.`,
+        "",
+        "error"
+      );
+      return;
+    }
+
+    await run(
+      () =>
+        sendToWorkspace("PUT", `/tokens/${tokenAddress}/social-links`, {
+          socialLinks,
+        }),
+      onClose
+    );
+    if (!isSample) onClose();
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="5xl" isCentered>
+    <Modal isOpen onClose={onClose} size="5xl" isCentered>
       <ModalOverlay />
       <ModalContent
         mx={3}
@@ -241,6 +269,7 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
             bgColor="teal"
             _hover={{ bgColor: "teal.400" }}
             w="92%"
+            isLoading={isPending}
             onClick={handleSaveSocialLinks}
           >
             <Text color="white" fontSize="20px" fontWeight="bold">

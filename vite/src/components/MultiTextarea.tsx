@@ -2,27 +2,27 @@ import { Textarea } from "@chakra-ui/react";
 import { FC } from "react";
 
 interface MultiTextareaProps {
-  textareaRef: React.RefObject<HTMLTextAreaElement>;
-  isTextareaDisable: boolean;
-  inputChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  value: string;
+  isDisabled: boolean;
+  onChange: (value: string) => void;
 }
 
 const MultiTextarea: FC<MultiTextareaProps> = ({
-  textareaRef,
-  isTextareaDisable,
-  inputChange,
+  value,
+  isDisabled,
+  onChange,
 }) => {
   return (
     <Textarea
-      ref={textareaRef} // Textarea에 ref 할당
-      disabled={isTextareaDisable}
+      value={value}
+      disabled={isDisabled}
       color="white"
       bgColor="gray.600"
       fontSize="xl"
       h="sm"
       resize="none"
       _focus={{ borderColor: "teal", boxShadow: "none", outline: "none" }}
-      onChange={inputChange}
+      onChange={(e) => onChange(e.target.value)}
       borderColor="white"
       borderWidth="2px"
       placeholder="주소 , 보내는 수량

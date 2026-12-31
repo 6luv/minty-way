@@ -8,17 +8,15 @@ import { TbFileUpload } from "react-icons/tb";
 interface MultiUploadTooltipProps {
   inputKey: number;
   onChangeFile: (e: ChangeEvent<HTMLInputElement>) => Promise<void>;
-  excelValue: string;
-  setIsTextareaDisable: React.Dispatch<React.SetStateAction<boolean>>;
-  setExcelValue: React.Dispatch<string>;
+  isFromFile: boolean;
+  onEdit: () => void;
 }
 
 const MultiUploadTooltip: FC<MultiUploadTooltipProps> = ({
   inputKey,
   onChangeFile,
-  excelValue,
-  setIsTextareaDisable,
-  setExcelValue,
+  isFromFile,
+  onEdit,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null); // ref 생성
 
@@ -98,14 +96,11 @@ const MultiUploadTooltip: FC<MultiUploadTooltipProps> = ({
           txt ?
         </Button>
       </Tooltip>
-      {excelValue ? (
+      {isFromFile ? (
         <Button
           ml="4"
           w="16"
-          onClick={() => {
-            setIsTextareaDisable(false);
-            setExcelValue("");
-          }}
+          onClick={onEdit}
           variant="ghost"
           borderColor="teal.500"
           borderWidth="2px"

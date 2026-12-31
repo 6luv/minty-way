@@ -1,63 +1,87 @@
 import { Box, Button, Divider, Flex, Select, Text } from "@chakra-ui/react";
-import { ChangeEvent, FC, useEffect, useRef, useState } from "react";
+import { ChangeEvent, FC, useState } from "react";
 import * as XLSX from "xlsx";
 import MultiInputSet from "../components/MultiInputSet";
 import MultiTextarea from "../components/MultiTextarea";
 import MultiUploadTooltip from "../components/MultiUploadTooltip";
 import { TbSend } from "react-icons/tb";
 import useToastNotification from "../hooks/useToastNotification";
-import useDemoNotice from "../hooks/useDemoNotice";
+import { sendToWorkspace } from "../api/client";
+import { useWalletTokens } from "../hooks/useApi";
+import { useWorkspace } from "../hooks/useWorkspace";
+import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
+import { SAMPLE_WALLET_ADDRESS } from "../lib/wallet";
+import { formatAmount } from "../utils/formatAmount";
+import { parseRecipients } from "../utils/parseRecipients";
+
+/** 엑셀의 숫자 칸은 1e+21처럼 바뀔 수 있어, 지수 없이 적는다. */
+const toPlainText = (value: unknown) =>
+  typeof value === "number"
+    ? value.toLocaleString("en-US", {
+        useGrouping: false,
+        maximumFractionDigits: 20,
+      })
+    : String(value).trim();
 
 const Multi: FC = () => {
-  const textareaRef = useRef<HTMLTextAreaElement>(null); // Textarea를 참조할 ref
-  const [excelValue, setExcelValue] = useState<string>("");
   const [inputValue, setInputValue] = useState<string>("");
-  const [isError, setIsError] = useState<boolean>(false);
-  const [isTextareaDisable, setIsTextareaDisable] = useState<boolean>(false);
+  /** 파일에서 읽은 내용은 "수정"을 누르기 전까지 잠근다. */
+  const [isFromFile, setIsFromFile] = useState<boolean>(false);
   const [inputKey, setInputKey] = useState<number>(0); // 키값을 관리할 상태 : 동일한 excel파일 선택했을때 브라우저가 변경으로 인식하지 않아서 onChange이벤트 발생 X
   //react key속성을 사용해서 <input type="file">로 input요소를 강제로 다시 렌더링 하면 동일 파일 선택했을 때도 onChange이벤트 발생
   const [addrAmountInputPage, setAddrAmountInputPage] = useState<number>(0);
-  // const theme = useTheme();
-  const [inputNumber, setInputNumber] = useState<number>(1);
   const [isWriting, setIsWriting] = useState<boolean>(true);
+  const [tokenAddress, setTokenAddress] = useState<string>("");
   const { showToast } = useToastNotification();
-  const showDemoNotice = useDemoNotice();
+  const { isSample } = useWorkspace();
+  const { run, isPending } = useWorkspaceAction();
+  const { data, error, retry } = useWalletTokens();
+  const tokens = data?.items ?? [];
+  const token = tokens.find(({ address }) => address === tokenAddress);
 
-  const inputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInputValue(e.target.value);
+  const selectPlaceholder = !isSample
+    ? "샘플 지갑을 연결하면 토큰을 고를 수 있습니다."
+    : error
+    ? error.message
+    : !data
+    ? "토큰을 불러오는 중입니다."
+    : tokens.length === 0
+    ? "보유한 토큰이 없습니다."
+    : "보낼 토큰을 골라 주세요.";
+
+  const openInputPage = (page: number) => {
+    setAddrAmountInputPage(page);
+    setInputValue("");
+    setIsFromFile(false);
+    setIsWriting(true);
+    setInputKey((key) => key + 1); // 직접 입력한 줄도 비운다.
   };
 
-  const checkFormat = () => {
-    let input = inputValue.trim().replace(/\r\n|\r|\n/g, "\n"); // 모든 줄바꿈 문자를 통일된 '\n'으로 변경
-    input = input.replace(/,\s+/g, ","); // ,뒤에 \s는 공백 문자를 의미. +는 앞의 패턴이 1회 이상 반복됨을 의미 -> 공백 있으면 그냥 ,로 replace
-
-    const lines = input.split("\n");
-    const lineFormat = /^0x[a-fA-F0-9]{40},\d+(\.\d+)?$/i; // 각 줄을 검사할 정규식
-
-    let isValid = true;
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      if (!lineFormat.test(line)) {
-        isValid = false;
-        alert(
-          `전송 불가능: ${i + 1}번째 줄에 문제가 있습니다. \n내용: "${line}"`
-        );
-      }
-    }
-
-    if (!isValid) {
-      setIsError(true);
-      return;
-    }
-    setIsError(false);
-
-    if (lines.some((line) => parseFloat(line.split(",")[1]) === 0)) {
-      showToast("수량은 0보다 커야 합니다.", "", "error");
+  const onClickSend = () => {
+    if (isSample && !token) {
+      showToast("보낼 토큰을 골라 주세요.", "", "error");
       return;
     }
 
-    showDemoNotice();
+    let recipients: ReturnType<typeof parseRecipients>;
+    try {
+      recipients = parseRecipients(inputValue, {
+        address: isSample ? SAMPLE_WALLET_ADDRESS : undefined,
+        token,
+      });
+    } catch (problem) {
+      setIsFromFile(false);
+      showToast((problem as Error).message, "", "error", 5000);
+      return;
+    }
+
+    run(
+      () =>
+        sendToWorkspace("POST", `/tokens/${tokenAddress}/transfers`, {
+          recipients,
+        }),
+      () => openInputPage(addrAmountInputPage)
+    );
   };
 
   const onChangeFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -66,6 +90,7 @@ const Multi: FC = () => {
     try {
       if (!e.currentTarget.files) return;
       const file = e.currentTarget.files[0];
+      if (!file) return;
       const fileType = file.type;
       const validExcelTypes = [
         "application/vnd.ms-excel", // .xls
@@ -89,7 +114,10 @@ const Multi: FC = () => {
 
       if (event.target?.result) {
         const arrayBuffer = event.target.result;
-        const workbook = XLSX.read(arrayBuffer, { type: "array" });
+        const workbook = XLSX.read(arrayBuffer, {
+          type: "array",
+          raw: true, // csv와 txt의 수량을 숫자로 바꾸지 않는다.
+        });
         const sheetNames = workbook.SheetNames; //시트 전체 이름 호출
         const sheetName = sheetNames[0]; //첫번째 시트 이름
         const sheet = workbook.Sheets[sheetName]; //시트들 중에 첫번째 시트 선택
@@ -104,7 +132,9 @@ const Multi: FC = () => {
             const cellB = sheet[XLSX.utils.encode_cell({ r: row, c: 1 })];
 
             if (cellA && cellB) {
-              const concatAddressAmount = `${cellA.w},${Number(cellB.v)}`;
+              const concatAddressAmount = `${toPlainText(
+                cellA.v
+              )},${toPlainText(cellB.v)}`;
               excelData += concatAddressAmount + "\n"; // 주소, 수량 엔터 역할 줄바꿈
             } else {
               alert(
@@ -113,27 +143,16 @@ const Multi: FC = () => {
                 } 혹은 보내는 수량을 확인해 주세요.`
               );
             }
-            setExcelValue(excelData.trim());
-            setInputValue(excelData.trim());
-            if (textareaRef.current) {
-              textareaRef.current.value = excelData.trim(); // Textarea에 값 설정
-              setIsTextareaDisable(true);
-            }
           }
+          setInputValue(excelData.trim());
+          setIsFromFile(true);
         } else {
           alert("빈엑셀 입니다"); //출력확인
         }
-        setInputKey(inputKey + 1);
+        setInputKey((key) => key + 1);
       }
     };
   };
-
-  useEffect(() => {
-    if (isError) {
-      setExcelValue("");
-      setIsTextareaDisable(false);
-    }
-  }, [isError]);
 
   return (
     <Flex
@@ -172,9 +191,26 @@ const Multi: FC = () => {
               borderColor="brand.500"
               borderWidth="2px"
               cursor="pointer"
+              color="white"
+              bgColor="gray.600"
+              aria-label="토큰 선택"
+              placeholder={selectPlaceholder}
+              isDisabled={tokens.length === 0}
+              value={token?.address ?? ""}
+              onChange={(e) => setTokenAddress(e.target.value)}
+              sx={{ option: { bgColor: "gray.700" } }}
             >
-              <option value="option1">Ethereum</option>
+              {tokens.map(({ address, name, symbol, balance, decimals }) => (
+                <option key={address} value={address}>
+                  {name} · {formatAmount(balance, decimals)} {symbol}
+                </option>
+              ))}
             </Select>
+            {error && (
+              <Button mt="2" size="sm" alignSelf="start" onClick={retry}>
+                다시 시도
+              </Button>
+            )}
           </Flex>
         </Flex>
         <Flex flexDir="column" pt="4">
@@ -186,54 +222,41 @@ const Multi: FC = () => {
           <Flex justifyContent="space-between" mb="4">
             <Button
               w="49%"
-              onClick={() => {
-                setAddrAmountInputPage(0);
-                setInputValue("");
-                setInputNumber(1);
-                setIsWriting(true);
-              }}
+              onClick={() => openInputPage(0)}
             >
               주소 수량 입력 1
             </Button>
             <Button
               w="49%"
-              onClick={() => {
-                setAddrAmountInputPage(1);
-                setInputValue("");
-              }}
+              onClick={() => openInputPage(1)}
             >
               주소 수량 입력 2
             </Button>
           </Flex>
           {addrAmountInputPage == 0 ? (
             <MultiTextarea
-              textareaRef={textareaRef}
-              isTextareaDisable={isTextareaDisable}
-              inputChange={inputChange}
+              value={inputValue}
+              isDisabled={isFromFile}
+              onChange={setInputValue}
             />
           ) : (
-            <>
-              <MultiInputSet
-                inputNumber={inputNumber}
-                setInputNumber={setInputNumber}
-                checkFormat={checkFormat}
-                inputValue={inputValue}
-                setInputValue={setInputValue}
-                setIsWriting={setIsWriting}
-              />
-            </>
+            <MultiInputSet
+              key={inputKey}
+              setInputValue={setInputValue}
+              setIsWriting={setIsWriting}
+            />
           )}
           {addrAmountInputPage == 0 ? (
             <>
               <MultiUploadTooltip
                 inputKey={inputKey}
                 onChangeFile={onChangeFile}
-                excelValue={excelValue}
-                setIsTextareaDisable={setIsTextareaDisable}
-                setExcelValue={setExcelValue}
+                isFromFile={isFromFile}
+                onEdit={() => setIsFromFile(false)}
               />
               <Button
-                onClick={checkFormat}
+                isLoading={isPending}
+                onClick={onClickSend}
                 borderColor="teal.500"
                 borderWidth="2px"
                 mt="5"
@@ -253,7 +276,8 @@ const Multi: FC = () => {
                 <></>
               ) : (
                 <Button
-                  onClick={checkFormat}
+                  isLoading={isPending}
+                onClick={onClickSend}
                   borderColor="teal.500"
                   borderWidth="2px"
                   mt="5"

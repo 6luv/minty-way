@@ -19,8 +19,8 @@ import {
 } from "@chakra-ui/react";
 import { FC, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useApi } from "../api/client";
-import { LaunchpadDetail as Launchpad } from "../api/types";
+import { sendToWorkspace } from "../api/client";
+import { LaunchpadDetail as Launchpad, Participation } from "../api/types";
 import { CopyAddressButton } from "../utils/iconButtons";
 import LaunchpadTimer from "../components/LaunchpadTimer";
 import SocialLinks from "../components/SocialLinks";
@@ -29,14 +29,16 @@ import TokenImage from "../components/TokenImage";
 import { formatAmount } from "../utils/formatAmount";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
-import useDemoNotice from "../hooks/useDemoNotice";
+import { useApi } from "../hooks/useApi";
+import { useWorkspace } from "../hooks/useWorkspace";
+import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
 import { useLaunchpadTimer } from "../hooks/useLaunchpadTimer";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
 
 const LaunchpadDetail: FC = () => {
   const { tokenAddress = "" } = useParams();
-  const { data, error, retry } = useApi<Launchpad>(
-    `/api/launchpads/${encodeURIComponent(tokenAddress)}`
+  const { data, error, retry, isRefreshing } = useApi<Launchpad>(
+    `/launchpads/${encodeURIComponent(tokenAddress)}`
   );
 
   if (!data) {
@@ -51,27 +53,71 @@ const LaunchpadDetail: FC = () => {
     );
   }
 
-  return <LaunchpadContent launchpad={data} />;
+  return <LaunchpadContent launchpad={data} isRefreshing={isRefreshing} />;
 };
 
-const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
+interface LaunchpadContentProps {
+  launchpad: Launchpad;
+  isRefreshing: boolean;
+}
+
+const LaunchpadContent: FC<LaunchpadContentProps> = ({
+  launchpad,
+  isRefreshing,
+}) => {
   const { schedule } = launchpad;
   const { showToast } = useToastNotification();
-  const showDemoNotice = useDemoNotice();
+  const { isSample } = useWorkspace();
+  const { run, isPending } = useWorkspaceAction();
+  // 결과가 화면에 보일 때까지 버튼을 막는다.
+  const isLoading = isPending || isRefreshing;
   const { phase, step } = useLaunchpadTimer(schedule);
-  const [ticketAmount, setTicketAmount] = useState<number>(0);
+  const [ticketAmount, setTicketAmount] = useState<string>("");
+
+  const {
+    subscribed,
+    ticketCount,
+    ticketLimit,
+  }: Participation = launchpad.participation ?? {
+    subscribed: false,
+    ticketCount: 0,
+    ticketLimit: 30,
+  };
+  const remainingTickets = ticketLimit - ticketCount;
+  const path = `/launchpads/${launchpad.tokenAddress}`;
+
+  const onClickSubscribe = () =>
+    run(() => sendToWorkspace("POST", `${path}/subscription`));
 
   const onClickBuyTicket = () => {
-    if (!(ticketAmount >= 0)) {
-      showToast("잘못된 입력입니다.", "", "error");
+    const text = ticketAmount.trim();
+    const quantity = /^\d+$/.test(text) ? Number(text) : 0;
+
+    if (isSample && remainingTickets === 0) {
+      showToast(
+        `티켓은 런치패드마다 ${ticketLimit}장까지 살 수 있습니다.`,
+        "",
+        "error"
+      );
+      return;
+    }
+    if (isSample && (quantity < 1 || quantity > remainingTickets)) {
+      showToast(
+        `티켓 수는 1부터 ${remainingTickets}까지의 정수로 입력해 주세요.`,
+        "",
+        "error"
+      );
       return;
     }
 
-    showDemoNotice();
+    run(
+      () => sendToWorkspace("POST", `${path}/tickets`, { quantity }),
+      () => setTicketAmount("")
+    );
   };
 
   const onClickMax = () => {
-    setTicketAmount(30); // 미정
+    setTicketAmount(String(remainingTickets));
   };
 
   const steps = [
@@ -194,14 +240,20 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
             gap={8}
           >
             <Flex justifyContent="space-between" mt={4}>
-              <Text fontWeight="bold" fontSize="24px">
+              <Text fontWeight="bold" fontSize="24px" wordBreak="break-word">
                 {launchpad.name}
               </Text>
               <Flex gap={2}>
                 <SocialLinks links={launchpad.socialLinks} size="sm" />
               </Flex>
             </Flex>
-            <Text w="full" fontWeight="bold" fontSize="20px">
+            <Text
+              w="full"
+              fontWeight="bold"
+              fontSize="20px"
+              whiteSpace="pre-wrap"
+              wordBreak="break-word"
+            >
               {launchpad.description}
             </Text>
           </Flex>
@@ -262,7 +314,7 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
               </Flex>
             </Box>
           </Flex>
-          <Grid w="full" templateColumns="repeat(2, 1fr)" gap={4} mt={4}>
+          <Grid w="full" templateColumns="repeat(2, minmax(0, 1fr))" gap={4} mt={4}>
             <GridItem
               border="3px solid"
               borderColor="gray.600"
@@ -290,7 +342,13 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
                 </Text>
               </Flex>
               <Divider borderColor="gray.600" />
-              <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "18px", md: "24px" }}
+                textAlign="center"
+                p={4}
+                wordBreak="break-word"
+              >
                 {formatAmount(launchpad.totalSupply, launchpad.decimals)}
               </Text>
             </GridItem>
@@ -329,16 +387,20 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
             <LaunchpadTimer schedule={schedule} />
             {phase === "subscription" && (
               <Flex flexDir="column" gap={1}>
-                <Text color="#ffd700" fontWeight="bold" fontSize="20px">
-                  -1,000 포인트
-                </Text>
+                {!subscribed && (
+                  <Text color="#ffd700" fontWeight="bold" fontSize="20px">
+                    -1,000 포인트
+                  </Text>
+                )}
                 <Button
                   bgColor="teal"
                   _hover={{ bgColor: "teal.400" }}
-                  onClick={showDemoNotice}
+                  isDisabled={subscribed}
+                  isLoading={isLoading}
+                  onClick={onClickSubscribe}
                 >
                   <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
-                    구독
+                    {subscribed ? "구독 완료" : "구독"}
                   </Text>
                 </Button>
               </Flex>
@@ -346,7 +408,7 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
             {phase === "ticket" && (
               <Flex flexDir="column" alignItems="center" gap={4} w="full">
                 <Text fontWeight="bold" fontSize="20px">
-                  0장 보유
+                  {ticketCount}장 보유
                 </Text>
                 <Flex w="full" gap={2}>
                   <Input
@@ -359,7 +421,7 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
                     _focus={{ bgColor: "gray.600", borderColor: "teal" }}
                     color="white"
                     value={ticketAmount}
-                    onChange={(e) => setTicketAmount(Number(e.target.value))}
+                    onChange={(e) => setTicketAmount(e.target.value)}
                   />
                   {[
                     { label: "MAX", onClick: onClickMax },
@@ -371,6 +433,7 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
                       bgColor="teal"
                       color="white"
                       _hover={{ bgColor: "teal.400" }}
+                      isLoading={label === "구매" && isLoading}
                       onClick={onClick}
                     >
                       {label}
@@ -381,7 +444,10 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
             )}
           </Flex>
         </Flex>
-        <Grid templateColumns="repeat(2, 1fr)" gap={{ base: 3, "2xl": 6 }}>
+        <Grid
+          templateColumns="repeat(2, minmax(0, 1fr))"
+          wordBreak="break-word"
+          gap={{ base: 3, "2xl": 6 }}>
           <GridItem
             pb={4}
             border="3px solid"
