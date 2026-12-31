@@ -1,8 +1,6 @@
 import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
-import type { AppOptions } from "../app";
-import { findLaunchpad, findLaunchpads, findSocialLinks, type Source } from "../db/queries";
+import { findLaunchpad, findLaunchpads, findSocialLinks } from "../db/queries";
 import type { Db } from "../db/schema";
-import { resolveSchedule } from "../demo-schedule";
 import { ApiError, errorDoc } from "../errors";
 import { addressParam, LaunchpadDetail, LaunchpadList, LaunchpadSummary, searchQuery } from "../schemas";
 
@@ -47,36 +45,36 @@ const detailRoute = createRoute({
 
 type Row = NonNullable<Awaited<ReturnType<typeof findLaunchpad>>>;
 
-export function toLaunchpadSummary({ launchpad, token }: Row, now: Date): z.infer<typeof LaunchpadSummary> {
-  const s = resolveSchedule(launchpad, launchpad.demoPhase, now);
+function toLaunchpadSummary({ launchpad, token }: Row): z.infer<typeof LaunchpadSummary> {
   return {
     tokenAddress: token.address,
     name: token.name,
     symbol: token.symbol,
     imageUrl: launchpad.imageUrl,
     schedule: {
-      subscriptionStartAt: s.subscriptionStartAt.toISOString(),
-      subscriptionEndAt: s.subscriptionEndAt.toISOString(),
-      ticketStartAt: s.ticketStartAt.toISOString(),
-      ticketEndAt: s.ticketEndAt.toISOString(),
-      lotteryStartAt: s.lotteryStartAt.toISOString(),
-      lotteryEndAt: s.lotteryEndAt.toISOString(),
-      redemptionAt: s.redemptionAt.toISOString(),
+      subscriptionStartAt: launchpad.subscriptionStartAt.toISOString(),
+      subscriptionEndAt: launchpad.subscriptionEndAt.toISOString(),
+      ticketStartAt: launchpad.ticketStartAt.toISOString(),
+      ticketEndAt: launchpad.ticketEndAt.toISOString(),
+      lotteryStartAt: launchpad.lotteryStartAt.toISOString(),
+      lotteryEndAt: launchpad.lotteryEndAt.toISOString(),
+      redemptionAt: launchpad.redemptionAt.toISOString(),
     },
   };
 }
 
-export async function loadLaunchpadDetail(db: Db, address: string, now: Date, source?: Source) {
+async function loadLaunchpadDetail(db: Db, address: string) {
   const [row, links] = await Promise.all([
-    findLaunchpad(db, address, source),
-    findSocialLinks(db, address, source),
+    findLaunchpad(db, address),
+    findSocialLinks(db, address),
   ]);
   if (!row) throw new ApiError("LAUNCHPAD_NOT_FOUND");
 
   const { launchpad, token } = row;
   const { targetAmountWei, tokenPool, winningTickets } = launchpad;
   return {
-    ...toLaunchpadSummary(row, now),
+    ...toLaunchpadSummary(row),
+    launchpadAddress: launchpad.address,
     description: launchpad.description,
     ownerAddress: token.ownerAddress,
     decimals: token.decimals,
@@ -91,18 +89,13 @@ export async function loadLaunchpadDetail(db: Db, address: string, now: Date, so
   } satisfies z.infer<typeof LaunchpadDetail>;
 }
 
-export function launchpadRoutes(
-  app: OpenAPIHono,
-  db: Db,
-  { now = () => new Date() }: AppOptions,
-) {
+export function launchpadRoutes(app: OpenAPIHono, db: Db) {
   app.openapi(listRoute, async (c) => {
     const rows = await findLaunchpads(db, c.req.valid("query").q);
-    const current = now();
-    return c.json({ items: rows.map((row) => toLaunchpadSummary(row, current)) }, 200);
+    return c.json({ items: rows.map(toLaunchpadSummary) }, 200);
   });
 
   app.openapi(detailRoute, async (c) =>
-    c.json(await loadLaunchpadDetail(db, c.req.valid("param").address, now()), 200),
+    c.json(await loadLaunchpadDetail(db, c.req.valid("param").address), 200),
   );
 }

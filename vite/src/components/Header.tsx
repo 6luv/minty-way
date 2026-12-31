@@ -1,12 +1,10 @@
-import { Button, Flex, Text, useDisclosure } from "@chakra-ui/react";
+import { Button, Flex, Text } from "@chakra-ui/react";
 import { FC } from "react";
 import HeaderMenu from "./HeaderMenu";
 import { truncateAddress } from "../utils/formatting";
 import { useNavigate } from "react-router-dom";
 import SearchNav from "./SearchNav";
 import { Wallet } from "../lib/wallet";
-import { useWorkspace } from "../hooks/useWorkspace";
-import ResetWorkspaceModal from "./ResetWorkspaceModal";
 
 interface HeaderProps {
   wallet: Wallet | null;
@@ -16,8 +14,6 @@ interface HeaderProps {
 
 const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
   const navigator = useNavigate();
-  const { points } = useWorkspace();
-  const { isOpen, onOpen, onClose } = useDisclosure();
 
   return (
     <Flex
@@ -72,34 +68,13 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
           py={1}
           whiteSpace="nowrap"
         >
-          샘플 데이터 데모
+          Sepolia 테스트넷
         </Text>
         {wallet ? (
-          <Flex alignItems="center" gap={{ base: 2, xl: 4 }}>
-            {wallet.kind === "sample" && points !== null && (
-              <Text
-                color="#ffd700"
-                fontWeight="bold"
-                fontSize={{ base: "14px", xl: "18px" }}
-                whiteSpace="nowrap"
-              >
-                {points.toLocaleString()} 포인트
-              </Text>
-            )}
-            <Text
-              display={{ base: "none", md: "block" }}
-              color="white"
-              fontSize="14px"
-              whiteSpace="nowrap"
-            >
-              {wallet.kind === "sample" ? "샘플 지갑" : "본인 지갑"}
-            </Text>
-            <HeaderMenu
-              text={truncateAddress(wallet.address)}
-              onReset={wallet.kind === "sample" ? onOpen : undefined}
-              onLogout={() => setWallet(null)}
-            />
-          </Flex>
+          <HeaderMenu
+            text={truncateAddress(wallet.address)}
+            onLogout={() => setWallet(null)}
+          />
         ) : (
           <Button
             p={0}
@@ -114,7 +89,6 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
           </Button>
         )}
       </Flex>
-      <ResetWorkspaceModal isOpen={isOpen} onClose={onClose} />
     </Flex>
   );
 };

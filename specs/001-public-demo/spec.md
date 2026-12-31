@@ -1,5 +1,7 @@
 # Feature Specification: 공개 데모와 조회 서비스
 
+> 일부 요구사항은 [004 Sepolia 명세](../004-sepolia/spec.md)에서 바뀌었습니다.
+
 **Feature Branch**: `feat/spec-kit`
 
 **Created**: 2026-12-31

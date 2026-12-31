@@ -1,12 +1,13 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   char,
   check,
   integer,
   numeric,
   pgEnum,
-  pgTable,
+  pgSchema,
   primaryKey,
   smallint,
   text,
@@ -18,7 +19,6 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const tokenKind = pgEnum("token_kind", ["meme", "basic", "pro"]);
-export const demoPhase = pgEnum("demo_phase", ["subscription", "ticket", "ended"]);
 export const linkType = pgEnum("link_type", [
   "website",
   "whitepaper",
@@ -28,42 +28,51 @@ export const linkType = pgEnum("link_type", [
   "discord",
 ]);
 
-export const address = (name: string) => char(name, { length: 42 });
+const address = (name: string) => char(name, { length: 42 });
 /** 최소 단위의 정수. 이더리움의 가장 큰 정수(uint256)까지 담는다. */
-export const amount = (name: string) => numeric(name, { precision: 78, scale: 0, mode: "bigint" });
-export const time = (name: string) => timestamp(name, { withTimezone: true });
-export const isAddress = (column: AnyPgColumn) => sql`${column} ~ '^0x[0-9a-f]{40}$'`;
+const amount = (name: string) => numeric(name, { precision: 78, scale: 0, mode: "bigint" });
+const time = (name: string) => timestamp(name, { withTimezone: true });
+const flag = (name: string) => boolean(name).notNull().default(false);
+const isAddress = (column: AnyPgColumn) => sql`${column} ~ '^0x[0-9a-f]{40}$'`;
+/** 이 블록까지의 상태다. 늦게 도착한 옛 상태가 덮어쓰지 못하게 한다. */
+const syncedBlock = () => bigint("synced_block", { mode: "number" }).notNull();
 
-/** 공용 샘플과 체험 공간이 함께 쓰는 열과 제약 */
-export const tokenColumns = () => ({
-  name: varchar("name", { length: 100 }).notNull(),
-  symbol: varchar("symbol", { length: 20 }).notNull(),
-  imageUrl: text("image_url"),
-  decimals: smallint("decimals").notNull().default(18),
-  totalSupply: amount("total_supply").notNull(),
-  kind: tokenKind("kind").notNull(),
-  ownerAddress: address("owner_address").notNull(),
-  isMintable: boolean("is_mintable").notNull().default(false),
-  isBurnable: boolean("is_burnable").notNull().default(false),
-  isFreezable: boolean("is_freezable").notNull().default(false),
-  isBlacklistable: boolean("is_blacklistable").notNull().default(false),
-  isRecoverable: boolean("is_recoverable").notNull().default(false),
-  isOwnerChangeable: boolean("is_owner_changeable").notNull().default(false),
-  createdAt: time("created_at").notNull().defaultNow(),
-});
+/** Sepolia의 상태를 옮겨 적은 데이터. 원본은 체인이고, 끝난 거래를 확인할 때마다 다시 읽는다. */
+export const chain = pgSchema("chain");
 
-type Columns<Names extends string> = Record<Names, AnyPgColumn>;
+export const tokens = chain.table(
+  "tokens",
+  {
+    address: address("address").primaryKey(),
+    name: varchar("name", { length: 100 }).notNull(),
+    symbol: varchar("symbol", { length: 20 }).notNull(),
+    imageUrl: text("image_url"),
+    decimals: smallint("decimals").notNull().default(18),
+    totalSupply: amount("total_supply").notNull(),
+    kind: tokenKind("kind").notNull(),
+    ownerAddress: address("owner_address").notNull(),
+    isMintable: flag("is_mintable"),
+    isBurnable: flag("is_burnable"),
+    isFreezable: flag("is_freezable"),
+    isBlacklistable: flag("is_blacklistable"),
+    isRecoverable: flag("is_recoverable"),
+    isOwnerChangeable: flag("is_owner_changeable"),
+    createdAt: time("created_at").notNull().defaultNow(),
+    syncedBlock: syncedBlock(),
+    /** 부적절한 이름의 토큰을 목록에서 내릴 때 쓴다. */
+    isHidden: flag("is_hidden"),
+  },
+  (t) => [check("tokens_address_format", isAddress(t.address))],
+);
 
-export const tokenChecks = (
-  t: Columns<"address" | "ownerAddress" | "decimals" | "totalSupply">,
-) => [
-  check("tokens_address_format", isAddress(t.address)),
-  check("tokens_owner_address_format", isAddress(t.ownerAddress)),
-  check("tokens_decimals_range", sql`${t.decimals} BETWEEN 0 AND 18`),
-  check("tokens_total_supply_positive", sql`${t.totalSupply} > 0`),
-];
+const tokenAddress = () =>
+  address("token_address")
+    .notNull()
+    .references(() => tokens.address, { onDelete: "cascade" });
 
-export const launchpadColumns = () => ({
+export const launchpads = chain.table("launchpads", {
+  tokenAddress: tokenAddress().primaryKey(),
+  address: address("address").notNull().unique(),
   description: text("description").notNull(),
   imageUrl: text("image_url"),
   tokenPool: amount("token_pool").notNull(),
@@ -77,65 +86,23 @@ export const launchpadColumns = () => ({
   lotteryStartAt: time("lottery_start_at").notNull(),
   lotteryEndAt: time("lottery_end_at").notNull(),
   redemptionAt: time("redemption_at").notNull(),
-  demoPhase: demoPhase("demo_phase"),
   createdAt: time("created_at").notNull().defaultNow(),
+  syncedBlock: syncedBlock(),
 });
 
-export const launchpadChecks = (
-  t: Columns<Exclude<keyof ReturnType<typeof launchpadColumns>, "description" | "imageUrl">>,
-) => [
-  check("launchpads_token_pool_positive", sql`${t.tokenPool} > 0`),
-  check("launchpads_target_amount_positive", sql`${t.targetAmountWei} > 0`),
-  check("launchpads_winning_tickets_positive", sql`${t.winningTickets} > 0`),
-  check("launchpads_subscriber_count_range", sql`${t.subscriberCount} >= 0`),
-  // 당첨 티켓이 0이면 나눗셈 오류가 먼저 나지 않도록 NULLIF를 쓴다.
-  check(
-    "launchpads_ticket_price_whole",
-    sql`${t.targetAmountWei} % NULLIF(${t.winningTickets}, 0) = 0`,
-  ),
-  check(
-    "launchpads_schedule_order",
-    sql`${t.subscriptionStartAt} < ${t.subscriptionEndAt}
-        AND ${t.subscriptionEndAt} <= ${t.ticketStartAt}
-        AND ${t.ticketStartAt} < ${t.ticketEndAt}
-        AND ${t.ticketEndAt} <= ${t.lotteryStartAt}
-        AND ${t.lotteryStartAt} < ${t.lotteryEndAt}
-        AND ${t.lotteryEndAt} <= ${t.redemptionAt}`,
-  ),
-];
-
-export const tokens = pgTable(
-  "tokens",
-  { address: address("address").primaryKey(), ...tokenColumns() },
-  tokenChecks,
-);
-
-const tokenAddress = () =>
-  address("token_address")
-    .notNull()
-    .references(() => tokens.address, { onDelete: "cascade" });
-
-export const launchpads = pgTable(
-  "launchpads",
-  { tokenAddress: tokenAddress().primaryKey(), ...launchpadColumns() },
-  launchpadChecks,
-);
-
-export const tokenHolders = pgTable(
+/** 이 서비스의 거래에서 본 보유자. 다른 곳에서 한 전송은 다음에 확인할 때 반영된다. */
+export const tokenHolders = chain.table(
   "token_holders",
   {
     tokenAddress: tokenAddress(),
     holderAddress: address("holder_address").notNull(),
     balance: amount("balance").notNull(),
+    syncedBlock: syncedBlock(),
   },
-  (t) => [
-    primaryKey({ columns: [t.tokenAddress, t.holderAddress] }),
-    check("token_holders_address_format", isAddress(t.holderAddress)),
-    check("token_holders_balance_positive", sql`${t.balance} > 0`),
-  ],
+  (t) => [primaryKey({ columns: [t.tokenAddress, t.holderAddress] })],
 );
 
-export const socialLinks = pgTable(
+export const socialLinks = chain.table(
   "social_links",
   {
     tokenAddress: tokenAddress(),

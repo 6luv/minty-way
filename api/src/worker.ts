@@ -1,30 +1,29 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { createApp } from "./app";
+import { createRpc, SEPOLIA_RPC } from "./chain/rpc";
 import { clientKey } from "./client-key";
-import { deleteExpiredWorkspaces, type Atomic } from "./db/workspace";
+import type { Atomic } from "./db/atomic";
 
 interface Env {
-  /** 공용 샘플은 조회만, 체험 공간은 수정도 할 수 있는 계정의 주소 */
+  /** `chain` 스키마만 읽고 쓰는 계정의 주소 */
   DATABASE_URL: string;
-  /** 한 사람이 체험 공간을 몰아서 만드는 것을 줄인다. */
-  CREATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** 정하지 않으면 공개 RPC를 쓴다. */
+  SEPOLIA_RPC_URL?: string;
+  WRITE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
-const connect = (env: Env) => drizzle(neon(env.DATABASE_URL));
-
 function start(env: Env) {
-  const db = connect(env);
+  const db = drizzle(neon(env.DATABASE_URL));
   // 문장들을 한 번에 보내고, Neon이 한 트랜잭션으로 실행한다.
   const atomic: Atomic = async ([first, ...rest]) => {
-    if (!first) return [];
-    const results = await db.batch([db.execute(first), ...rest.map((s) => db.execute(s))]);
-    return results.map((result) => result.rows);
+    if (first) await db.batch([db.execute(first), ...rest.map((s) => db.execute(s))]);
   };
   return createApp(db, {
     atomic,
-    allowCreate: async (c) =>
-      (await env.CREATE_LIMITER?.limit({ key: clientKey(c.req.raw.headers) }))?.success ?? true,
+    rpc: createRpc(env.SEPOLIA_RPC_URL ?? SEPOLIA_RPC),
+    allowWrite: async (c) =>
+      (await env.WRITE_LIMITER?.limit({ key: clientKey(c.req.raw.headers) }))?.success ?? true,
   });
 }
 
@@ -34,8 +33,5 @@ export default {
   fetch(request: Request, env: Env) {
     app ??= start(env);
     return app.fetch(request);
-  },
-  async scheduled(_event: unknown, env: Env) {
-    await deleteExpiredWorkspaces(connect(env), new Date());
   },
 };

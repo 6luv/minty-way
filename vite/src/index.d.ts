@@ -1,8 +1,11 @@
 interface Window {
-  // 데모에서 허용하는 지갑 요청은 주소 조회뿐이다.
   ethereum?: {
-    request(args: {
-      method: "eth_requestAccounts" | "eth_accounts";
-    }): Promise<string[]>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    request<T = any>(args: { method: string; params?: unknown[] }): Promise<T>;
+    on?(event: "accountsChanged", listener: (accounts: string[]) => void): void;
+    removeListener?(
+      event: "accountsChanged",
+      listener: (accounts: string[]) => void
+    ): void;
   };
 }

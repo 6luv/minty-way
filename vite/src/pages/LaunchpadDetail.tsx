@@ -19,9 +19,9 @@ import {
 } from "@chakra-ui/react";
 import { FC, useState } from "react";
 import { useParams } from "react-router-dom";
-import { sendToWorkspace } from "../api/client";
-import { LaunchpadDetail as Launchpad, Participation } from "../api/types";
+import { LaunchpadDetail as Launchpad } from "../api/types";
 import { CopyAddressButton } from "../utils/iconButtons";
+import LaunchpadSettlement from "../components/LaunchpadSettlement";
 import LaunchpadTimer from "../components/LaunchpadTimer";
 import SocialLinks from "../components/SocialLinks";
 import StatusMessage from "../components/StatusMessage";
@@ -30,10 +30,13 @@ import { formatAmount } from "../utils/formatAmount";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
 import { useApi } from "../hooks/useApi";
-import { useWorkspace } from "../hooks/useWorkspace";
-import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
+import { useChainAction } from "../hooks/useChainAction";
+import { useSale } from "../hooks/useSale";
 import { useLaunchpadTimer } from "../hooks/useLaunchpadTimer";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
+
+/** 티켓마다 저장하느라 가스가 들어, 한 번에 살 수 있는 수를 제한한다. */
+const MAX_TICKETS = 30;
 
 const LaunchpadDetail: FC = () => {
   const { tokenAddress = "" } = useParams();
@@ -67,43 +70,25 @@ const LaunchpadContent: FC<LaunchpadContentProps> = ({
 }) => {
   const { schedule } = launchpad;
   const { showToast } = useToastNotification();
-  const { isSample } = useWorkspace();
-  const { run, isPending } = useWorkspaceAction();
+  const { run, isPending } = useChainAction();
+  const sale = useSale(launchpad);
   // 결과가 화면에 보일 때까지 버튼을 막는다.
-  const isLoading = isPending || isRefreshing;
+  const isLoading = isPending || isRefreshing || !sale;
   const { phase, step } = useLaunchpadTimer(schedule);
   const [ticketAmount, setTicketAmount] = useState<string>("");
 
-  const {
-    subscribed,
-    ticketCount,
-    ticketLimit,
-  }: Participation = launchpad.participation ?? {
-    subscribed: false,
-    ticketCount: 0,
-    ticketLimit: 30,
-  };
-  const remainingTickets = ticketLimit - ticketCount;
-  const path = `/launchpads/${launchpad.tokenAddress}`;
+  const { launchpadAddress, ticketPriceWei } = launchpad;
+  const subscribed = !!sale?.subscribed;
 
   const onClickSubscribe = () =>
-    run(() => sendToWorkspace("POST", `${path}/subscription`));
+    run({ type: "subscribe", launchpad: launchpadAddress });
 
   const onClickBuyTicket = () => {
     const text = ticketAmount.trim();
     const quantity = /^\d+$/.test(text) ? Number(text) : 0;
-
-    if (isSample && remainingTickets === 0) {
+    if (quantity < 1 || quantity > MAX_TICKETS) {
       showToast(
-        `티켓은 런치패드마다 ${ticketLimit}장까지 살 수 있습니다.`,
-        "",
-        "error"
-      );
-      return;
-    }
-    if (isSample && (quantity < 1 || quantity > remainingTickets)) {
-      showToast(
-        `티켓 수는 1부터 ${remainingTickets}까지의 정수로 입력해 주세요.`,
+        `티켓 수는 1부터 ${MAX_TICKETS}까지의 정수로 입력해 주세요.`,
         "",
         "error"
       );
@@ -111,13 +96,18 @@ const LaunchpadContent: FC<LaunchpadContentProps> = ({
     }
 
     run(
-      () => sendToWorkspace("POST", `${path}/tickets`, { quantity }),
+      {
+        type: "buyTickets",
+        launchpad: launchpadAddress,
+        quantity,
+        ticketPriceWei,
+      },
       () => setTicketAmount("")
     );
   };
 
   const onClickMax = () => {
-    setTicketAmount(String(remainingTickets));
+    setTicketAmount(String(MAX_TICKETS));
   };
 
   const steps = [
@@ -325,7 +315,7 @@ const LaunchpadContent: FC<LaunchpadContentProps> = ({
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                샘플 데이터
+                Sepolia
               </Text>
             </GridItem>
             <GridItem
@@ -387,11 +377,6 @@ const LaunchpadContent: FC<LaunchpadContentProps> = ({
             <LaunchpadTimer schedule={schedule} />
             {phase === "subscription" && (
               <Flex flexDir="column" gap={1}>
-                {!subscribed && (
-                  <Text color="#ffd700" fontWeight="bold" fontSize="20px">
-                    -1,000 포인트
-                  </Text>
-                )}
                 <Button
                   bgColor="teal"
                   _hover={{ bgColor: "teal.400" }}
@@ -408,7 +393,7 @@ const LaunchpadContent: FC<LaunchpadContentProps> = ({
             {phase === "ticket" && (
               <Flex flexDir="column" alignItems="center" gap={4} w="full">
                 <Text fontWeight="bold" fontSize="20px">
-                  {ticketCount}장 보유
+                  {sale?.tickets ?? 0}장 보유
                 </Text>
                 <Flex w="full" gap={2}>
                   <Input
@@ -433,6 +418,7 @@ const LaunchpadContent: FC<LaunchpadContentProps> = ({
                       bgColor="teal"
                       color="white"
                       _hover={{ bgColor: "teal.400" }}
+                      isDisabled={!!sale && !subscribed}
                       isLoading={label === "구매" && isLoading}
                       onClick={onClick}
                     >
@@ -440,7 +426,19 @@ const LaunchpadContent: FC<LaunchpadContentProps> = ({
                     </Button>
                   ))}
                 </Flex>
+                {sale && !subscribed && (
+                  <Text color="gray.400">구독한 지갑만 살 수 있습니다.</Text>
+                )}
               </Flex>
+            )}
+            {sale && (
+              <LaunchpadSettlement
+                launchpad={launchpad}
+                sale={sale}
+                phase={phase}
+                isLoading={isLoading}
+                run={run}
+              />
             )}
           </Flex>
         </Flex>

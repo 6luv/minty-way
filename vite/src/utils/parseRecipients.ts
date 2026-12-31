@@ -6,7 +6,7 @@ const MAX_RECIPIENTS = 100;
 
 interface Sender {
   address?: string;
-  /** 고른 토큰. 샘플 지갑이 아니면 없다. */
+  /** 고른 토큰 */
   token?: { balance: string; decimals: number };
 }
 

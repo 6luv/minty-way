@@ -29,19 +29,11 @@ export const requestJson = async <T>(
   throw error ? new ApiError(error.code, error.message) : connectionError();
 };
 
-/** 체험 공간을 바꾸는 요청. `path`는 `/api/workspace` 뒤의 주소다. */
-export const sendToWorkspace = <T>(
-  method: "POST" | "PUT" | "DELETE",
-  path: string,
-  body?: unknown
-) =>
-  requestJson<T>(`/api/workspace${path}`, {
-    method,
-    ...(body !== undefined && {
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
-  });
+export const sendJson = (method: "POST" | "PUT", body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
 
 export const withQuery = (path: string, query: string) =>
   query.trim() ? `${path}?q=${encodeURIComponent(query.trim())}` : path;

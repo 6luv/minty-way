@@ -1,3 +1,5 @@
+> 이 기능은 [004 Sepolia 명세](../004-sepolia/spec.md)로 대체되어 없어졌습니다.
+
 # Feature Specification: 샘플 지갑 체험 공간
 
 **Feature Branch**: `feat/spec-kit`

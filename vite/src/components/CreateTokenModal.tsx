@@ -16,9 +16,7 @@ import templateData from "../data/templateData.json";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "./Layout";
 import useToastNotification from "../hooks/useToastNotification";
-import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
-import { sendToWorkspace } from "../api/client";
-import { TokenDetail } from "../api/types";
+import { useChainAction } from "../hooks/useChainAction";
 import { isWalletAddress } from "../lib/wallet";
 import { parseAmount } from "../utils/parseAmount";
 import ImageNote from "./ImageNote";
@@ -44,7 +42,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [tokenOwner, setTokenOwner] = useState<string>(wallet?.address ?? "");
   const [selectedFileName, setSelectedFileName] = useState<string>("");
   const { showToast } = useToastNotification();
-  const { run, isPending } = useWorkspaceAction();
+  const { run, isPending } = useChainAction();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -68,7 +66,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const onClickCreateToken = () => {
     const totalSupply = parseAmount(initialSupply);
     // Meme 템플릿은 소유자를 직접 입력할 수 없어, 지갑이 없으면 비어 있다.
-    const isOwnerMissing = templateIndex !== 0 && !tokenOwner.trim();
+    const isOwnerMissing = !!wallet && templateIndex !== 0 && !tokenOwner.trim();
 
     if (!name.trim() || !symbol.trim() || !initialSupply || isOwnerMissing) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
@@ -90,21 +88,21 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
       );
       return;
     }
-    if (templateIndex !== 0 && !isWalletAddress(tokenOwner.trim())) {
+    if (tokenOwner.trim() && !isWalletAddress(tokenOwner.trim())) {
       showToast("토큰 소유자의 주소 형식이 올바르지 않습니다.", "", "error");
       return;
     }
 
     run(
-      () =>
-        sendToWorkspace<TokenDetail>("POST", "/tokens", {
-          kind: tokenKinds[templateIndex],
-          name: name.trim(),
-          symbol: symbol.trim(),
-          totalSupply: totalSupply.toString(),
-          ownerAddress: tokenOwner.trim(),
-        }),
-      (token) => navigate(`/token/${token.address}`)
+      {
+        type: "createToken",
+        kind: tokenKinds[templateIndex],
+        name: name.trim(),
+        symbol: symbol.trim(),
+        totalSupply: totalSupply.toString(),
+        ownerAddress: tokenOwner.trim() || undefined,
+      },
+      (address) => navigate(`/token/${address}`)
     );
   };
 

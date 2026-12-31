@@ -6,11 +6,9 @@ import MultiTextarea from "../components/MultiTextarea";
 import MultiUploadTooltip from "../components/MultiUploadTooltip";
 import { TbSend } from "react-icons/tb";
 import useToastNotification from "../hooks/useToastNotification";
-import { sendToWorkspace } from "../api/client";
 import { useWalletTokens } from "../hooks/useApi";
-import { useWorkspace } from "../hooks/useWorkspace";
-import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
-import { SAMPLE_WALLET_ADDRESS } from "../lib/wallet";
+import { useChainAction } from "../hooks/useChainAction";
+import { useWallet } from "../hooks/useWallet";
 import { formatAmount } from "../utils/formatAmount";
 import { parseRecipients } from "../utils/parseRecipients";
 
@@ -33,14 +31,14 @@ const Multi: FC = () => {
   const [isWriting, setIsWriting] = useState<boolean>(true);
   const [tokenAddress, setTokenAddress] = useState<string>("");
   const { showToast } = useToastNotification();
-  const { isSample } = useWorkspace();
-  const { run, isPending } = useWorkspaceAction();
+  const { wallet, openWalletModal } = useWallet();
+  const { run, isPending } = useChainAction();
   const { data, error, retry } = useWalletTokens();
   const tokens = data?.items ?? [];
   const token = tokens.find(({ address }) => address === tokenAddress);
 
-  const selectPlaceholder = !isSample
-    ? "샘플 지갑을 연결하면 토큰을 고를 수 있습니다."
+  const selectPlaceholder = !wallet
+    ? "지갑을 연결하면 토큰을 고를 수 있습니다."
     : error
     ? error.message
     : !data
@@ -58,7 +56,11 @@ const Multi: FC = () => {
   };
 
   const onClickSend = () => {
-    if (isSample && !token) {
+    if (!wallet) {
+      openWalletModal();
+      return;
+    }
+    if (!token) {
       showToast("보낼 토큰을 골라 주세요.", "", "error");
       return;
     }
@@ -66,7 +68,7 @@ const Multi: FC = () => {
     let recipients: ReturnType<typeof parseRecipients>;
     try {
       recipients = parseRecipients(inputValue, {
-        address: isSample ? SAMPLE_WALLET_ADDRESS : undefined,
+        address: wallet.address,
         token,
       });
     } catch (problem) {
@@ -75,12 +77,8 @@ const Multi: FC = () => {
       return;
     }
 
-    run(
-      () =>
-        sendToWorkspace("POST", `/tokens/${tokenAddress}/transfers`, {
-          recipients,
-        }),
-      () => openInputPage(addrAmountInputPage)
+    run({ type: "transfer", token: token.address, recipients }, () =>
+      openInputPage(addrAmountInputPage)
     );
   };
 
@@ -294,7 +292,7 @@ const Multi: FC = () => {
             </>
           )}
           <Text mt="4" color="white">
-            계정당 전송 수수료 : 0.0001 ETH
+            여러 명에게 보낼 때는 지갑에서 승인과 전송을 차례로 확인합니다.
           </Text>
         </Flex>
       </Flex>

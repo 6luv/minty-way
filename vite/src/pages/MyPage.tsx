@@ -45,7 +45,7 @@ const MyPage: FC = () => {
 
   return (
     <PageBox>
-      {wallet?.kind !== "sample" ? (
+      {!wallet ? (
         <Flex
           flexDir="column"
           gap={6}
@@ -60,22 +60,15 @@ const MyPage: FC = () => {
             fontSize={{ base: "20px", lg: "28px" }}
             textAlign="center"
           >
-            {wallet
-              ? "보유한 샘플 토큰이 없습니다."
-              : "지갑을 연결하면 보유한 토큰을 볼 수 있습니다."}
+            지갑을 연결하면 보유한 토큰을 볼 수 있습니다.
           </Text>
-          {wallet && (
-            <Text color="gray.400" fontSize="18px">
-              샘플 지갑으로 연결하면 샘플 토큰을 볼 수 있습니다.
-            </Text>
-          )}
           <Button
             bgColor="teal"
             _hover={{ bgColor: "teal.400" }}
             onClick={openWalletModal}
           >
             <Text color="white" fontWeight="bold">
-              {wallet ? "다른 지갑 연결" : "지갑 연결"}
+              지갑 연결
             </Text>
           </Button>
         </Flex>
@@ -166,7 +159,7 @@ const MyPage: FC = () => {
                           size="sm"
                           onCopy={handleCopyAddress}
                         />
-                        <ExternalLinkButton size="sm" />
+                        <ExternalLinkButton address={v.address} size="sm" />
                       </Flex>
                     </Flex>
                   </Flex>

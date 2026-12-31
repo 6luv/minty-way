@@ -88,7 +88,8 @@ const amount = (description: string, example: string) =>
   IntegerString.openapi({ description, example });
 
 export const LaunchpadDetail = LaunchpadSummary.extend({
-  description: z.string().openapi({ example: "민트를 주제로 한 가상의 샘플 프로젝트입니다." }),
+  launchpadAddress: Address.openapi({ description: "판매 컨트랙트 주소" }),
+  description: z.string().openapi({ example: "작은 화분에서 시작한 민트 농장 이야기입니다." }),
   ownerAddress: Address,
   decimals: z.int().min(0).max(18).openapi({ example: 18 }),
   totalSupply: IntegerString,

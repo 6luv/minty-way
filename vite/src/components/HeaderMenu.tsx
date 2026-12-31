@@ -12,12 +12,10 @@ import { useNavigate } from "react-router-dom";
 
 interface HeaderMenuProps {
   text: string;
-  /** 샘플 지갑일 때만 있다. */
-  onReset?: () => void;
   onLogout: () => void;
 }
 
-const HeaderMenu: FC<HeaderMenuProps> = ({ text, onReset, onLogout }) => {
+const HeaderMenu: FC<HeaderMenuProps> = ({ text, onLogout }) => {
   const navigator = useNavigate();
   const onClickLogout = () => {
     onLogout();
@@ -26,7 +24,6 @@ const HeaderMenu: FC<HeaderMenuProps> = ({ text, onReset, onLogout }) => {
 
   const items = [
     { label: "마이페이지", onClick: () => navigator("/my-page") },
-    ...(onReset ? [{ label: "처음으로 되돌리기", onClick: onReset }] : []),
     { label: "로그아웃", onClick: onClickLogout },
   ];
 

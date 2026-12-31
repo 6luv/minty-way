@@ -19,7 +19,6 @@ import {
   ExternalRightArrowButton,
 } from "../utils/iconButtons";
 import { useApi } from "../hooks/useApi";
-import { useWorkspace } from "../hooks/useWorkspace";
 import { LaunchpadDetail, TokenDetail as Token } from "../api/types";
 import useToastNotification from "../hooks/useToastNotification";
 import HolderPieChart from "../components/HolderPieChart";
@@ -58,7 +57,6 @@ const TokenDetail: FC = () => {
 const TokenContent: FC<{ token: Token }> = ({ token }) => {
   const { showToast } = useToastNotification();
   const { wallet } = useOutletContext<OutletContext>();
-  const { isSample } = useWorkspace();
   const {
     isOpen: isLaunchpadModalOpen,
     onOpen: onLaunchpadModalOpen,
@@ -169,10 +167,10 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
               borderColor="teal"
               border="1px"
               colorScheme="teal"
-              isDisabled={isSample && !isOwner}
+              isDisabled={!isOwner}
               onClick={onSocialLinkModalOpen}
             />
-            <ExternalLinkButton size="md" />
+            <ExternalLinkButton address={token.address} size="md" />
           </Flex>
           <Flex
             gap={2}

@@ -31,13 +31,8 @@ export interface LaunchpadSummary {
   schedule: Schedule;
 }
 
-export interface Participation {
-  subscribed: boolean;
-  ticketCount: number;
-  ticketLimit: number;
-}
-
 export interface LaunchpadDetail extends LaunchpadSummary {
+  launchpadAddress: string;
   description: string;
   ownerAddress: string;
   decimals: number;
@@ -49,8 +44,6 @@ export interface LaunchpadDetail extends LaunchpadSummary {
   tokenPriceWei: string;
   subscriberCount: number;
   socialLinks: SocialLink[];
-  /** 체험 공간에서 조회할 때만 있다. */
-  participation?: Participation;
 }
 
 export interface TokenPermissions {
@@ -88,11 +81,6 @@ export interface TokenDetail extends TokenSummary {
 
 export interface WalletToken extends TokenSummary {
   balance: string;
-}
-
-export interface Workspace {
-  points: number;
-  expiresAt: string;
 }
 
 export interface List<T> {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { clientKey } from "../src/client-key";
 
-describe("체험 공간 만들기를 제한할 방문자 구분", () => {
+describe("요청 수를 제한할 방문자 구분", () => {
   it("Vercel을 거치면 서버가 아니라 방문자의 주소를 쓴다", () => {
     const from = (visitor: string) =>
       new Headers({

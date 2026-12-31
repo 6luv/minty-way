@@ -33,24 +33,32 @@ import {
 } from "@chakra-ui/react";
 import PageBox from "../components/PageBox";
 import { TbCaretDownFilled } from "react-icons/tb";
-import { sendToWorkspace, withQuery } from "../api/client";
+import { withQuery } from "../api/client";
 import { List, TokenPermissions, TokenSummary } from "../api/types";
 import { useApi } from "../hooks/useApi";
-import { useWorkspace } from "../hooks/useWorkspace";
-import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
-import { SAMPLE_WALLET_ADDRESS } from "../lib/wallet";
+import { Action } from "../chain/actions";
+import { useChainAction } from "../hooks/useChainAction";
+import { useWallet } from "../hooks/useWallet";
+import { isWalletAddress } from "../lib/wallet";
+import { parseAmount } from "../utils/parseAmount";
 import SearchInput from "../components/SearchInput";
 import StatusMessage from "../components/StatusMessage";
 import TokenImage from "../components/TokenImage";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
-import useDemoNotice from "../hooks/useDemoNotice";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
+
+/** 메뉴 이름과, 주소 하나만 받는 거래 */
+const accountActions = {
+  "주소 동결": "freeze",
+  "주소 동결 해제": "unfreeze",
+  "블랙리스트 등록": "blacklist",
+  "블랙리스트 해제": "unblacklist",
+} as const;
 
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const showDemoNotice = useDemoNotice();
   const {
     isOpen: isRevokeModalOpen,
     onOpen: onRevokeModalOpen,
@@ -64,12 +72,15 @@ const Permissions: React.FC = () => {
   const [userAddress, setUserAddress] = useState("");
   const [selectedTokenName, setSelectedTokenName] = useState(""); // 상태 초기화
   const [selectedRoleType, setSelectedRoleType] = useState("");
-  const [revokeTarget, setRevokeTarget] = useState({
-    tokenAddress: "",
-    permission: "",
-  });
-  const { isSample } = useWorkspace();
-  const { run, isPending } = useWorkspaceAction();
+  /** 권한을 관리하거나 없앨 대상 */
+  const [target, setTarget] = useState<{
+    token: string;
+    permission: keyof TokenPermissions;
+  }>({ token: "", permission: "mintable" });
+  /** 토큰이나 사용자를 관리할 대상 */
+  const [managedToken, setManagedToken] = useState("");
+  const { wallet } = useWallet();
+  const { run, isPending } = useChainAction();
 
   const [userAddressManager, setUserAddressMananger] = useState("");
   const [fromAddress, setFromAddress] = useState(""); // 상태 변수 추가
@@ -96,19 +107,23 @@ const Permissions: React.FC = () => {
     permissionTypeMap
   ) as (keyof TokenPermissions)[];
 
-  const handleRoleAction = () => {
+  const isAddress = (address: string) => {
+    if (isWalletAddress(address)) return true;
+    showToast("지갑 주소를 확인해 주세요.", "", "error");
+    return false;
+  };
+
+  const handleRoleAction = async (
+    type: "grantPermission" | "revokePermission"
+  ) => {
+    const account = userAddress.trim();
+    if (!isAddress(account)) return;
+    await run({ type, ...target, account }, () => setUserAddress(""));
     onClose();
-    showDemoNotice();
   };
 
   const handleRevokeRole = async () => {
-    const { tokenAddress, permission } = revokeTarget;
-    await run(() =>
-      sendToWorkspace(
-        "DELETE",
-        `/tokens/${tokenAddress}/permissions/${permission}`
-      )
-    );
+    await run({ type: "removePermission", ...target });
     onRevokeModalClose();
   };
 
@@ -121,15 +136,48 @@ const Permissions: React.FC = () => {
     );
   };
 
-  const handleOpenActionModal = (tokenName: string, actionType: string) => {
-    setSelectedTokenNameManager(tokenName);
+  const handleOpenActionModal = (token: TokenSummary, actionType: string) => {
+    setManagedToken(token.address);
+    setSelectedTokenNameManager(token.name);
     setSelectedActionType(actionType);
     onOpenTokenManager();
   };
 
-  const handleExecuteAction = () => {
+  /** 입력이 올바르지 않으면 안내하고 null을 준다. */
+  const toAction = (): Action | null => {
+    const token = managedToken;
+    const account = userAddressManager.trim();
+    if (selectedActionType in accountActions) {
+      const type =
+        accountActions[selectedActionType as keyof typeof accountActions];
+      return isAddress(account) ? { type, token, account } : null;
+    }
+
+    const value = parseAmount(amount)?.toString();
+    if (!value) {
+      showToast("수량은 0보다 큰 숫자로 입력해 주세요.", "", "error");
+      return null;
+    }
+    if (selectedActionType === "복구") {
+      const [from, to] = [fromAddress.trim(), toAddress.trim()];
+      return isAddress(from) && isAddress(to)
+        ? { type: "recover", token, from, to, amount: value }
+        : null;
+    }
+    const type = selectedActionType === "소각" ? "burn" : "mint";
+    return isAddress(account) ? { type, token, account, amount: value } : null;
+  };
+
+  const handleExecuteAction = async () => {
+    const action = toAction();
+    if (!action) return;
+    await run(action, () => {
+      setAmount("");
+      setUserAddressMananger("");
+      setFromAddress("");
+      setToAddress("");
+    });
     onCloseTokenManager();
-    showDemoNotice();
   };
 
   return (
@@ -242,7 +290,7 @@ const Permissions: React.FC = () => {
                               size="sm"
                               onCopy={handleCopyAddress}
                             />
-                            <ExternalLinkButton size="sm" />
+                            <ExternalLinkButton address={data.address} size="sm" />
                           </Flex>
                         </Td>
                         <Td textAlign="left">
@@ -284,7 +332,7 @@ const Permissions: React.FC = () => {
                                         _hover={{ bg: "teal.600" }}
                                         onClick={() => {
                                           handleOpenActionModal(
-                                            data.name,
+                                            data,
                                             actionType
                                           );
                                         }}
@@ -331,7 +379,7 @@ const Permissions: React.FC = () => {
                                       _hover={{ bg: "teal.600" }}
                                       onClick={() =>
                                         handleOpenActionModal(
-                                          data.name,
+                                            data,
                                           actionType
                                         )
                                       }
@@ -427,7 +475,7 @@ const Permissions: React.FC = () => {
                               size="sm"
                               onCopy={handleCopyAddress}
                             />
-                            <ExternalLinkButton size="sm" />
+                            <ExternalLinkButton address={data.address} size="sm" />
                           </Flex>
                         </Td>
                         <Td textAlign="left">
@@ -452,6 +500,10 @@ const Permissions: React.FC = () => {
                                   _hover={{ bg: "teal.600" }}
                                   onClick={() => {
                                     setSelectedTokenName(data.name);
+                                    setTarget({
+                                      token: data.address,
+                                      permission: roleType,
+                                    });
                                     setSelectedRoleType(
                                       permissionTypeMap[roleType]
                                     );
@@ -464,13 +516,11 @@ const Permissions: React.FC = () => {
                                   bgColor={"gray.700"}
                                   _hover={{ bg: "teal.600" }}
                                   isDisabled={
-                                    isSample &&
-                                    data.ownerAddress !==
-                                      SAMPLE_WALLET_ADDRESS
+                                    data.ownerAddress !== wallet?.address
                                   }
                                   onClick={() => {
-                                    setRevokeTarget({
-                                      tokenAddress: data.address,
+                                    setTarget({
+                                      token: data.address,
                                       permission: roleType,
                                     });
                                     setSelectedRoleType(
@@ -530,13 +580,19 @@ const Permissions: React.FC = () => {
             />
           </ModalBody>
           <ModalFooter>
-            <Button colorScheme="blue" mr={3} onClick={handleRoleAction}>
+            <Button
+              colorScheme="blue"
+              mr={3}
+              isLoading={isPending}
+              onClick={() => handleRoleAction("grantPermission")}
+            >
               <Text fontWeight="bold">권한 부여</Text>
             </Button>
             <Button
               colorScheme="red"
               mr={3}
-              onClick={handleRoleAction}
+              isLoading={isPending}
+              onClick={() => handleRoleAction("revokePermission")}
               isDisabled={selectedRoleType === "소유권변경"}
             >
               <Text fontWeight="bold">권한 회수</Text>
@@ -671,7 +727,12 @@ const Permissions: React.FC = () => {
             )}
           </ModalBody>
           <ModalFooter>
-            <Button colorScheme="blue" mr={3} onClick={handleExecuteAction}>
+            <Button
+              colorScheme="blue"
+              mr={3}
+              isLoading={isPending}
+              onClick={handleExecuteAction}
+            >
               <Text fontWeight="bold">실행</Text>
             </Button>
             <Button

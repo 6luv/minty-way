@@ -11,7 +11,7 @@ import {
   TbLink,
   TbArrowBigRight,
 } from "react-icons/tb";
-import useToastNotification from "../hooks/useToastNotification";
+import { addressUrl } from "../lib/sepolia";
 
 interface CopyAddressButtonProps {
   address: string;
@@ -48,21 +48,16 @@ export const CopyAddressButton: React.FC<CopyAddressButtonProps> = ({
   );
 };
 
-/** 블록 탐색기로 가던 버튼. 샘플 토큰은 블록체인에 없어서 이동하지 않고 안내한다. */
-export const ExternalLinkButton: React.FC<{ size: string }> = ({ size }) => {
-  const { showToast } = useToastNotification();
-
-  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    showToast(
-      "샘플 토큰입니다.",
-      "실제 블록체인에 없어서 블록 탐색기로 이동하지 않아요.",
-      "info"
-    );
-  };
-
+/** Etherscan의 Sepolia 화면을 연다. */
+export const ExternalLinkButton: React.FC<{ address: string; size: string }> = ({
+  address,
+  size,
+}) => {
   return (
     <IconButton
+      as={Link}
+      href={addressUrl(address)}
+      isExternal
       aria-label="Open Link"
       icon={<TbExternalLink size="20px" />}
       variant="ghost"
@@ -70,7 +65,7 @@ export const ExternalLinkButton: React.FC<{ size: string }> = ({ size }) => {
       border="1px"
       size={size}
       colorScheme="teal"
-      onClick={handleClick}
+      onClick={(e: MouseEvent) => e.stopPropagation()}
     />
   );
 };

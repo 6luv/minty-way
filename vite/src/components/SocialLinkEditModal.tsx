@@ -13,10 +13,10 @@ import {
 } from "@chakra-ui/react";
 import { FC, useState } from "react";
 import { SocialLink, SocialLinkType } from "../api/types";
-import { sendToWorkspace } from "../api/client";
+import { requestJson, sendJson } from "../api/client";
 import useToastNotification from "../hooks/useToastNotification";
-import { useWorkspace } from "../hooks/useWorkspace";
-import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
+import { useChainAction } from "../hooks/useChainAction";
+import { explainError, signSocialLinks } from "../lib/sepolia";
 import { isHttpsUrl } from "../utils/isHttpsUrl";
 
 const MAX_URL_LENGTH = 300;
@@ -48,16 +48,14 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
 }) => {
   const [draft, setDraft] = useState(() => toDraft(links));
   const { showToast } = useToastNotification();
-  const { isSample } = useWorkspace();
-  const { run, isPending } = useWorkspaceAction();
+  const { runTask, notify, isPending } = useChainAction();
 
   const handleSaveSocialLinks = async () => {
     const socialLinks = Object.entries(draft)
-      .map(([type, url]) => ({ type, url: url.trim() }))
+      .map(([type, url]) => ({ type: type as SocialLinkType, url: url.trim() }))
       .filter(({ url }) => url);
 
     if (
-      isSample &&
       socialLinks.some(
         ({ url }) => !isHttpsUrl(url) || url.length > MAX_URL_LENGTH
       )
@@ -70,14 +68,23 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
       return;
     }
 
-    await run(
-      () =>
-        sendToWorkspace("PUT", `/tokens/${tokenAddress}/social-links`, {
-          socialLinks,
-        }),
-      onClose
-    );
-    if (!isSample) onClose();
+    await runTask(async (account) => {
+      try {
+        notify("loading", "지갑에서 서명해 주세요. 가스비는 들지 않습니다.");
+        const body = await signSocialLinks(account, tokenAddress, socialLinks);
+        await requestJson(
+          `/api/tokens/${tokenAddress}/social-links`,
+          sendJson("PUT", body)
+        );
+      } catch (error) {
+        notify("error", "링크를 바꾸지 못했습니다.", {
+          reason: explainError(error),
+        });
+        return;
+      }
+      notify("success", "소셜 링크를 바꿨습니다.");
+      onClose();
+    });
   };
 
   return (

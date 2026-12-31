@@ -1,5 +1,5 @@
 import { createRoute, type OpenAPIHono, type z } from "@hono/zod-openapi";
-import { findHolders, findSocialLinks, findToken, findTokens, type Source } from "../db/queries";
+import { findHolders, findSocialLinks, findToken, findTokens } from "../db/queries";
 import type { Db, tokens } from "../db/schema";
 import { ApiError, errorDoc } from "../errors";
 import { addressParam, searchQuery, TokenDetail, TokenList, TokenSummary } from "../schemas";
@@ -65,13 +65,13 @@ export function toTokenSummary(token: typeof tokens.$inferSelect): z.infer<typeo
 }
 
 /** 소수점 둘째 자리까지 버림한 비율(%) */
-const percentageOf = (part: bigint, total: bigint) => Number((part * 10_000n) / total) / 100;
+const percentageOf = (part: bigint, total: bigint) => total === 0n ? 0 : Number((part * 10_000n) / total) / 100;
 
-export async function loadTokenDetail(db: Db, address: string, source?: Source) {
+async function loadTokenDetail(db: Db, address: string) {
   const [row, holders, links] = await Promise.all([
-    findToken(db, address, source),
-    findHolders(db, address, source),
-    findSocialLinks(db, address, source),
+    findToken(db, address),
+    findHolders(db, address),
+    findSocialLinks(db, address),
   ]);
   if (!row) throw new ApiError("TOKEN_NOT_FOUND");
 

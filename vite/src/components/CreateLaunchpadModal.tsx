@@ -17,9 +17,8 @@ import { FC, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
 import useToastNotification from "../hooks/useToastNotification";
-import { useWorkspaceAction } from "../hooks/useWorkspaceAction";
-import { sendToWorkspace } from "../api/client";
-import { TokenSummary } from "../api/types";
+import { useChainAction } from "../hooks/useChainAction";
+import { Schedule, TokenSummary } from "../api/types";
 import { formatAmount } from "../utils/formatAmount";
 import { parseAmount } from "../utils/parseAmount";
 import ImageNote from "./ImageNote";
@@ -47,7 +46,7 @@ const isInOrder = (times: number[], index: number) =>
 interface CreateLaunchpadModalProps {
   onClose: () => void;
   token: TokenSummary;
-  /** 샘플 지갑의 잔액(최소 단위) */
+  /** 연결한 지갑의 잔액(최소 단위) */
   balance: string;
 }
 
@@ -57,7 +56,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   balance,
 }) => {
   const { showToast } = useToastNotification();
-  const { run, isPending } = useWorkspaceAction();
+  const { run, isPending } = useChainAction();
 
   const [times, setTimes] = useState<number[]>(() => {
     const now = Date.now();
@@ -144,20 +143,20 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     }
 
     run(
-      () =>
-        sendToWorkspace("POST", "/launchpads", {
-          tokenAddress: token.address,
-          description: description.trim(),
-          tokenPool: pool?.toString(),
-          targetAmountWei: target?.toString(),
-          winningTickets: Number(tickets),
-          schedule: Object.fromEntries(
-            scheduleFields.map(({ key }, index) => [
-              key,
-              new Date(times[index]).toISOString(),
-            ])
-          ),
-        }),
+      {
+        type: "createLaunchpad",
+        token: token.address,
+        description: description.trim(),
+        tokenPool: pool!.toString(),
+        targetAmountWei: target!.toString(),
+        winningTickets: Number(tickets),
+        schedule: Object.fromEntries(
+          scheduleFields.map(({ key }, index) => [
+            key,
+            new Date(times[index]).toISOString(),
+          ])
+        ) as unknown as Schedule,
+      },
       onClose
     );
   };

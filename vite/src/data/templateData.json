@@ -2,7 +2,7 @@
   {
     "image": "/coin.png",
     "template": "Meme 토큰",
-    "price": "0.0002 ETH",
+    "price": "가스비만 필요",
     "properties": [
       { "key": "총 공급량 제한", "description": "총 공급량 설명" }
     ],
@@ -11,7 +11,7 @@
   {
     "image": "/coin.png",
     "template": "Basic 토큰",
-    "price": "0.02 ETH",
+    "price": "가스비만 필요",
     "properties": [
       { "key": "총 공급량 제한 없음", "description": "총 공급량 설명" },
       { "key": "소유권", "description": "소유권 설명" },
@@ -23,7 +23,7 @@
   {
     "image": "/coin.png",
     "template": "Pro 토큰",
-    "price": "0.1 ETH",
+    "price": "가스비만 필요",
     "properties": [
       { "key": "총 공급량 제한 없음", "description": "총 공급량 설명" },
       { "key": "소유권", "description": "소유권 설명" },

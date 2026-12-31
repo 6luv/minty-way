@@ -15,6 +15,13 @@
       "when": 1798723628767,
       "tag": "0001_demo_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798727740336,
+      "tag": "0002_chain_sepolia",
+      "breakpoints": true
     }
   ]
 }

@@ -1,2 +1,2 @@
-# API가 쓰는 Neon 계정의 주소를 넣습니다. public은 조회만, demo는 읽고 쓸 수 있으면 됩니다. 이 파일을 .dev.vars로 복사해서 쓰고, 커밋하지 않습니다.
+# API가 쓰는 Neon 계정의 주소를 넣습니다. chain 스키마를 읽고 쓸 수 있으면 됩니다. 이 파일을 .dev.vars로 복사해서 쓰고, 커밋하지 않습니다.
 DATABASE_URL=
