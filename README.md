@@ -66,6 +66,13 @@ Minty Way는 코드를 몰라도 ERC-20 토큰을 만들고 판매할 수 있는
 - [vite/contracts](vite/contracts): 토큰, 멀티센더, 런치패드 컨트랙트
 - [vite/src/chain](vite/src/chain): 화면과 API가 함께 쓰는 거래 코드와 배포 주소
 
+Sepolia에 배포한 공용 컨트랙트입니다. 토큰과 런치패드는 만들 때마다 새 주소로 배포됩니다.
+
+| 컨트랙트 | 주소 |
+| :--- | :--- |
+| 포인트 관리 | [`0x570C9A03b08FA64B0a52c385116AE22f4DaFf71e`](https://sepolia.etherscan.io/address/0x570C9A03b08FA64B0a52c385116AE22f4DaFf71e) |
+| 다중 전송 | [`0x083b4428DC06490bc6D39AE293D54cAf00bC1A17`](https://sepolia.etherscan.io/address/0x083b4428DC06490bc6D39AE293D54cAf00bC1A17) |
+
 개발하면서 해결한 문제는 다음과 같습니다. 자세한 내용은 [기술 문서](docs/technical.md#해결한-문제)에 있습니다.
 
 - **데이터 공유:** 만든 사람의 브라우저에만 저장되던 목록을 DB로 옮겨 누구나 볼 수 있게 했습니다.
