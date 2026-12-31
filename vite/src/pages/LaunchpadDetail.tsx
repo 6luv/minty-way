@@ -35,325 +35,50 @@ import LaunchpadTimer from "../components/LaunchpadTimer";
 import { OutletContext } from "../components/Layout";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
-import {
-  getSubscriberCount,
-  isSubscribe,
-  subscription,
-  buyTicket,
-  getTicketAmount,
-  getBuyer,
-  setLotteryResult,
-  getIsExcuted,
-  getIsWinner,
-  getIsNonWinner,
-  claim,
-  refund,
-  redemption,
-  getWinnerTicket,
-  getIsRedemptionExcuted,
-} from "../scripts/launchpadContract";
-import { getLotteryResult } from "../utils/random";
-import { getOwner } from "../scripts/erc20Contract";
-import { ethToWei, weiToEth } from "../utils/formatEthWei";
-import { deductPoints } from "../scripts/pointContract";
+import useDemoNotice from "../hooks/useDemoNotice";
+import { weiToEth } from "../utils/formatEthWei";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
+
+const emptySocialLinks: ISocialLinks = {
+  github: "",
+  x: "",
+  telegram: "",
+  discord: "",
+  whitepaper: "",
+  website: "",
+};
 
 const LaunchpadDetail: FC = () => {
   const location = useLocation();
-  const { tokenAddress, launchpad } = location.state;
+  const { launchpad } = location.state;
 
   const { showToast } = useToastNotification();
-  const { signer, step, setStep, point, setPoint } =
-    useOutletContext<OutletContext>();
-  const [subscriberCount, setSubscriberCount] = useState<number>(0);
-  const [isSubscriber, setIsSubscriber] = useState<boolean>();
-  const [subscriptionLoading, setSubscriptionLoading] = useState(false);
-  const [owner, setOwner] = useState<string>("");
-
+  const showDemoNotice = useDemoNotice();
+  const { step } = useOutletContext<OutletContext>();
   const [ticketAmount, setTicketAmount] = useState<number>(0);
-  const [totalTicketAmount, setTotalTicketAmount] = useState<number>(0);
-  const [buyTicketLoading, setBuyTicketLoading] = useState(false);
-  const [isExecuted, setIsExcuted] = useState<boolean>();
-  const KST_OFFSET = 9 * 60 * 60 * 1000;
-  const [now, setNow] = useState(() => new Date().getTime() + KST_OFFSET);
-  const [isWinner, setIsWinner] = useState<boolean>(false);
-  const [isNonWinner, setIsNonWinner] = useState<boolean>(false);
-  const [winnerTicket, setWinnerTicket] = useState<number>(0);
+  const [now, setNow] = useState(() => Date.now());
 
-  const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null);
-  const [claimLoading, setClaimLoading] = useState<boolean>(false);
-  const [refundLoading, setRefundLoading] = useState<boolean>(false);
-
-  const [github, setGithub] = useState<string>("");
-  const [x, setX] = useState<string>("");
-  const [telegram, setTelegram] = useState<string>("");
-  const [discord, setDiscord] = useState<string>("");
-  const [whitepaper, setWhitepaper] = useState<string>("");
-  const [website, setWebsite] = useState<string>("");
+  // TODO(US1): 소유자와 소셜 링크를 API 응답으로 바꾼다.
+  const owner = "";
+  const { github, x, telegram, discord, whitepaper, website } =
+    emptySocialLinks;
 
   useEffect(() => {
-    if (!tokenAddress || !signer) return;
-
-    const fetchData = async () => {
-      setIsSubscriber(await isSubscribe(tokenAddress, signer));
-      setSubscriberCount(await getSubscriberCount(tokenAddress, signer));
-      setIsExcuted(await getIsExcuted(tokenAddress, signer));
-      setTotalTicketAmount(Number(await getTicketAmount(tokenAddress, signer)));
-    };
-
-    const fetchLotteryResult = async () => {
-      if (!isExecuted) return;
-      setIsWinner(await getIsWinner(tokenAddress, signer));
-      setIsNonWinner(await getIsNonWinner(tokenAddress, signer));
-    };
-
-    fetchData();
-    fetchLotteryResult();
-  }, [signer]);
-
-  useEffect(() => {
-    const fetchOwner = async () => {
-      try {
-        setOwner(await getOwner(launchpad.tokenAddress, signer));
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchOwner();
-  }, [launchpad]);
-
-  useEffect(() => {
-    const token = tokenAddress;
-    console.log("token", tokenAddress);
-    const savedLinks = JSON.parse(
-      localStorage.getItem(`socialLinks_${token}`) || "{}"
-    );
-
-    if (savedLinks) {
-      setGithub(savedLinks.github || "");
-      setX(savedLinks.x || "");
-      setTelegram(savedLinks.telegram || "");
-      setDiscord(savedLinks.discord || "");
-      setWhitepaper(savedLinks.whitepaper || "");
-      setWebsite(savedLinks.website || "");
-    }
-  }, [tokenAddress]);
-
-  const onClickSubscription = async () => {
-    if (!tokenAddress || !signer || !launchpad) return;
-    setSubscriptionLoading(true);
-
-    if (point < 1000) {
-      // 미정
-      showToast("포인트 부족", "1,000 포인트로 구독할 수 있습니다.", "error");
-      setSubscriptionLoading(false);
-    } else {
-      try {
-        await deductPoints(signer, 1000);
-        await subscription(signer, tokenAddress);
-        setSubscriberCount(await getSubscriberCount(tokenAddress, signer));
-        setIsSubscriber(await isSubscribe(tokenAddress, signer));
-        setPoint(point - 1000);
-        showToast("구독이 완료되었습니다.", "", "success");
-      } catch (error) {
-        console.error(error);
-        showToast("이미 구독 중입니다.", "", "error");
-      } finally {
-        setSubscriptionLoading(false);
-      }
-    }
-  };
-
-  const onClickBuyTicket = async () => {
-    if (!tokenAddress || !signer || !launchpad) return;
-    setBuyTicketLoading(true);
-
-    if (!isSubscriber) {
-      showToast("구독자가 아닙니다.", "", "error");
-      setBuyTicketLoading(false);
-      return;
-    }
-
-    if (ticketAmount < 0) {
-      showToast("잘못된 입력입니다.", "", "error");
-      setBuyTicketLoading(false);
-    } else {
-      try {
-        console.log(
-          "ticketPrice : ",
-          ethToWei(launchpad.launchpadInfo.pricePerTicket)
-        );
-        await buyTicket(
-          tokenAddress,
-          signer,
-          launchpad.launchpadInfo.pricePerTicket,
-          ticketAmount
-        );
-        setTotalTicketAmount(await getTicketAmount(tokenAddress, signer));
-        showToast(`${ticketAmount}장 구매되었습니다.`, "", "success");
-      } catch (error) {
-        console.error(error);
-        showToast("금액이 부족합니다.", "", "error");
-      } finally {
-        setBuyTicketLoading(false);
-      }
-    }
-  };
-
-  useEffect(() => {
-    const fetchTotalTicketAmount = async () => {
-      if (!signer || !tokenAddress) return;
-
-      setTotalTicketAmount(await getTicketAmount(tokenAddress, signer));
-    };
-
-    fetchTotalTicketAmount();
-  }, [totalTicketAmount, signer, tokenAddress]);
-
-  const onClickMax = () => {
-    setTicketAmount(30); // 미정
-  };
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setNow(new Date().getTime() + KST_OFFSET);
-    }, 1000);
-
-    setIntervalId(interval);
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    if (
-      now >= launchpad.lotteryStartTime + KST_OFFSET &&
-      now < launchpad.lotteryEndTime + KST_OFFSET
-    ) {
-      const getBuyerList = async () => {
-        if ((await getIsExcuted(tokenAddress, signer)) || isExecuted) return;
-
-        try {
-          const buyerList = await getBuyer(tokenAddress, signer);
-          const { winners, nonWinners } = getLotteryResult(
-            buyerList,
-            launchpad.launchpadInfo.winningTickets
-          );
-          console.log(winners);
-          console.log(nonWinners);
-          await setLotteryResult(tokenAddress, winners, nonWinners);
-        } catch (error) {
-          console.error(error);
-        }
-      };
-
-      getBuyerList();
+  const onClickBuyTicket = () => {
+    if (ticketAmount < 0) {
+      showToast("잘못된 입력입니다.", "", "error");
+      return;
     }
 
-    if (now > launchpad.redemptionTime + KST_OFFSET && intervalId) {
-      handleWinnerTicket(tokenAddress);
-      handleRedemption(launchpad);
-      clearInterval(intervalId);
-      handleLotteryResult();
-    }
-  }, [now]);
-
-  const handleRedemption = async (launchpad: ILaunchpad) => {
-    try {
-      const isRedemptionExcuted = await getIsRedemptionExcuted(
-        tokenAddress,
-        signer
-      );
-      console.log("isRedemptionExcuted : ", isRedemptionExcuted);
-      if (isRedemptionExcuted) return;
-
-      const owner = await getOwner(launchpad.tokenAddress, signer);
-      console.log("redemption owner :", owner);
-      console.log(
-        "launchpadInfo :",
-        await ethToWei(launchpad.launchpadInfo.targetAmount)
-      );
-      const targetAmountToWei = await ethToWei(
-        launchpad.launchpadInfo.targetAmount
-      );
-      await redemption(
-        launchpad.tokenAddress,
-        owner,
-        Number(targetAmountToWei)
-      );
-    } catch (error) {
-      console.error(error);
-    }
+    showDemoNotice();
   };
 
-  const handleWinnerTicket = async (tokenAddress: string) => {
-    try {
-      setWinnerTicket(await getWinnerTicket(tokenAddress, signer));
-    } catch (error) {
-      console.error("WinnerTicket: ", winnerTicket);
-    }
-  };
-
-  useEffect(() => {
-    console.log("launchpad : ", step);
-    setStep(step);
-  }, [step]);
-
-  useEffect(() => console.log("github", github), []);
-
-  const handleLotteryResult = async () => {
-    if (!tokenAddress || !signer) return;
-
-    try {
-      setIsWinner(await getIsWinner(tokenAddress, signer));
-      setIsNonWinner(await getIsNonWinner(tokenAddress, signer));
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const onClickClaim = async () => {
-    if (!tokenAddress || !signer) return;
-
-    try {
-      setClaimLoading(true);
-
-      const claimTokenAmount =
-        launchpad.launchpadInfo.pricePerTicket /
-        launchpad.launchpadInfo.pricePerToken;
-
-      console.log("claimTokenAmount : ", Math.floor(claimTokenAmount));
-
-      await claim(tokenAddress, signer, Math.floor(claimTokenAmount));
-      showToast("토큰 전송이 완료되었습니다.", "", "success");
-      setIsWinner(false);
-    } catch (error) {
-      console.error(error);
-      showToast("토큰 전송이 실패했습니다.", "", "error");
-    } finally {
-      setClaimLoading(false);
-      setIsWinner(await getIsWinner(tokenAddress, signer));
-    }
-  };
-
-  const onClickRefund = async () => {
-    if (!tokenAddress || !signer) return;
-
-    try {
-      setRefundLoading(true);
-      await refund(
-        tokenAddress,
-        signer,
-        launchpad.launchpadInfo.pricePerTicket
-      );
-      showToast("ETH 환불이 완료되었습니다.", "", "success");
-      setIsNonWinner(false);
-    } catch (error) {
-      console.error(error);
-      showToast("ETH 환불이 실패했습니다.", "", "error");
-    } finally {
-      setRefundLoading(false);
-      setIsNonWinner(await getIsNonWinner(tokenAddress, signer));
-    }
+  const onClickMax = () => {
+    setTicketAmount(30); // 미정
   };
 
   const steps = [
@@ -614,8 +339,8 @@ const LaunchpadDetail: FC = () => {
             alignItems="center"
           >
             <LaunchpadTimer launchpad={launchpad} />
-            {now >= launchpad.subscriptionStartTime + KST_OFFSET &&
-              now < launchpad.subscriptionEndTime + KST_OFFSET && (
+            {now >= launchpad.subscriptionStartTime &&
+              now < launchpad.subscriptionEndTime && (
                 <Flex flexDir="column" gap={1}>
                   <Text color="#ffd700" fontWeight="bold" fontSize="20px">
                     -1,000 포인트
@@ -623,9 +348,7 @@ const LaunchpadDetail: FC = () => {
                   <Button
                     bgColor="teal"
                     _hover={{ bgColor: "teal.400" }}
-                    onClick={onClickSubscription}
-                    isLoading={subscriptionLoading}
-                    isDisabled={subscriptionLoading || isSubscriber}
+                    onClick={showDemoNotice}
                   >
                     <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
                       구독
@@ -633,20 +356,18 @@ const LaunchpadDetail: FC = () => {
                   </Button>
                 </Flex>
               )}
-            {now >= launchpad.ticketStartTime + KST_OFFSET &&
-              now < launchpad.ticketEndTime + KST_OFFSET && (
+            {now >= launchpad.ticketStartTime &&
+              now < launchpad.ticketEndTime && (
                 <Flex
                   flexDir="column"
                   justifyContent="center"
                   alignItems="center"
                   gap={4}
                 >
-                  {isSubscribe ? (
-                    <>
                       <Text
                         fontWeight="bold"
                         fontSize="20px"
-                      >{`${totalTicketAmount}장 보유`}</Text>
+                      >0장 보유</Text>
                       <InputGroup w="90%" mx={12}>
                         <Input
                           placeholder="티켓 수"
@@ -677,52 +398,14 @@ const LaunchpadDetail: FC = () => {
                           ml={4}
                           w={20}
                           onClick={onClickBuyTicket}
-                          isDisabled={!isSubscribe}
-                          isLoading={buyTicketLoading}
                         >
                           <Text color="white" fontWeight="bold">
                             구매
                           </Text>
                         </Button>
                       </InputGroup>
-                    </>
-                  ) : (
-                    <Flex>
-                      <Text>구독자가 아닙니다.</Text>
-                    </Flex>
-                  )}
                 </Flex>
               )}
-            {now >= launchpad.redemptionTime + KST_OFFSET && (
-              <Flex gap={4}>
-                {isWinner && (
-                  <Button
-                    bgColor="teal"
-                    _hover={{ bgColor: "teal.400" }}
-                    onClick={onClickClaim}
-                    isLoading={claimLoading}
-                    isDisabled={claimLoading}
-                  >
-                    <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
-                      토큰 받기
-                    </Text>
-                  </Button>
-                )}
-                {isNonWinner && (
-                  <Button
-                    bgColor="teal"
-                    _hover={{ bgColor: "teal.400" }}
-                    onClick={onClickRefund}
-                    isLoading={refundLoading}
-                    isDisabled={refundLoading}
-                  >
-                    <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
-                      환불 받기
-                    </Text>
-                  </Button>
-                )}
-              </Flex>
-            )}
           </Flex>
         </Flex>
         <Grid
@@ -848,7 +531,7 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {subscriberCount}
+              {launchpad.launchpadInfo.participants}
             </Text>
           </GridItem>
         </Grid>

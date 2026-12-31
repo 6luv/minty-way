@@ -11,24 +11,20 @@ import {
   ModalOverlay,
   Text,
 } from "@chakra-ui/react";
-import { FC, useState, useEffect } from "react";
+import { FC, useEffect, useState } from "react";
 import templateData from "../data/templateData.json";
 import { useOutletContext } from "react-router-dom";
 import { OutletContext } from "./Layout";
 import useToastNotification from "../hooks/useToastNotification";
-import { getCreateTokenContract } from "../scripts/createTokenContract";
-import { getBalance } from "../scripts/erc20Contract";
-import { JsonRpcSigner } from "ethers";
+import useDemoNotice from "../hooks/useDemoNotice";
 
 interface CreateTokenModalProps {
-  signer: JsonRpcSigner | null;
   isOpen: boolean;
   onClose: () => void;
   templateIndex: number;
 }
 
 const CreateTokenModal: FC<CreateTokenModalProps> = ({
-  signer,
   isOpen,
   onClose,
   templateIndex,
@@ -36,18 +32,18 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [name, setName] = useState<string>("");
   const [symbol, setSymbol] = useState<string>("");
   const [initialSupply, setInitialSupply] = useState<number>(0);
-  const { newTokenList, setNewTokenList } = useOutletContext<OutletContext>();
-  const [tokenOwner, setTokenOwner] = useState<string | undefined>(
-    signer?.address
+  const { wallet } = useOutletContext<OutletContext>();
+  const [tokenOwner, setTokenOwner] = useState<string>(
+    wallet?.address ?? ""
   );
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedFileName, setSelectedFileName] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(false);
   const { showToast } = useToastNotification();
+  const showDemoNotice = useDemoNotice();
 
   useEffect(() => {
-    handleClose();
-  }, [signer]);
+    setTokenOwner(wallet?.address ?? "");
+  }, [wallet]);
 
   const handleClose = () => {
     setSelectedImage("");
@@ -55,7 +51,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     setName("");
     setSymbol("");
     setInitialSupply(0);
-    setTokenOwner(signer?.address);
+    setTokenOwner(wallet?.address ?? "");
     onClose();
   };
 
@@ -72,109 +68,22 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     }
   };
 
-  const handleTokenCreation = (
-    newToken: ICreateToken,
-    newTokenAddress: string,
-    balance: number,
-    permissions: IPermissions
-  ) => {
-    const token: INewToken = {
-      balance,
-      decimals: 18,
-      logo: newToken.image as string,
-      name: newToken.name,
-      percentage_relative_to_total_supply:
-        (balance / newToken.initialSupply) * 100,
-      possible_spam: false,
-      symbol: newToken.symbol,
-      thumbnail: newToken.image as string,
-      token_address: newTokenAddress,
-      total_supply: newToken.initialSupply,
-      total_supply_formatted: (
-        Number(newToken.initialSupply) / Math.pow(10, 18)
-      ).toFixed(18),
-      verified_contract: false,
-    };
-
-    const createToken: IToken = {
-      tokenInfo: token,
-      templateIndex,
-      permissions,
-    };
-
-    const storedNewTokenList = JSON.parse(
-      localStorage.getItem("newTokens") || "[]"
-    );
-
-    const updateNewTokenList = [...storedNewTokenList, createToken];
-    localStorage.setItem("newTokens", JSON.stringify(updateNewTokenList));
-
-    setNewTokenList([...newTokenList, createToken]);
-  };
-
-  const onClickCreateToken = async () => {
-    if (!signer) return;
-    setLoading(true);
+  const onClickCreateToken = () => {
+    // Meme 템플릿은 소유자를 직접 입력할 수 없어, 지갑이 없으면 비어 있다.
+    const isOwnerMissing = templateIndex !== 0 && !tokenOwner;
 
     if (
       !selectedImage ||
       !name ||
       !symbol ||
       initialSupply < 0 ||
-      !tokenOwner
+      isOwnerMissing
     ) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
-      setLoading(false);
       return;
     }
 
-    const newToken: ICreateToken = {
-      name,
-      symbol,
-      image: selectedImage,
-      initialSupply,
-      tokenOwner,
-    };
-
-    try {
-      const { newTokenAddress, permissions } = await getCreateTokenContract(
-        signer,
-        newToken,
-        templateIndex
-      );
-
-      if (newTokenAddress) {
-        const balance = await getBalance(newTokenAddress, signer);
-
-        handleTokenCreation(
-          newToken,
-          newTokenAddress.toLocaleLowerCase()!,
-          Number(balance),
-          permissions
-        );
-        showToast(
-          `${templateData[templateIndex].template} 생성이 완료되었습니다.`,
-          "",
-          "success"
-        );
-        onClose();
-      } else {
-        showToast(
-          `${templateData[templateIndex].template} 생성이 실패했습니다.`,
-          "다시 시도해 주세요.",
-          "error"
-        );
-      }
-    } catch (error) {
-      console.error(error);
-      showToast(
-        `${templateData[templateIndex].template} 생성이 실패했습니다.`,
-        "다시 시도해 주세요.",
-        "error"
-      );
-    } finally {
-      setLoading(false);
-    }
+    showDemoNotice();
   };
 
   return (
@@ -453,8 +362,6 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
               _hover={{ bgColor: "teal.400" }}
               w="82%"
               onClick={onClickCreateToken}
-              isLoading={loading}
-              isDisabled={loading}
             >
               <Text color="white" fontSize="20px" fontWeight="bold">
                 토큰 생성

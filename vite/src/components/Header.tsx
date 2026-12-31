@@ -1,133 +1,28 @@
 import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
-import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import HeaderMenu from "./HeaderMenu";
-import { JsonRpcSigner, ethers } from "ethers";
 import { TbZoom } from "react-icons/tb";
 import { truncateAddress } from "../utils/formatting";
 import { useNavigate } from "react-router-dom";
 import SearchNav from "./SearchNav";
-import { getWalletTokens, startMoralis } from "../lib/moralis";
+import { SAMPLE_WALLET_POINTS, Wallet } from "../lib/wallet";
 
 interface HeaderProps {
-  signer: JsonRpcSigner | null;
-  setSigner: Dispatch<SetStateAction<JsonRpcSigner | null>>;
-  point: number;
+  wallet: Wallet | null;
+  setWallet: (wallet: Wallet | null) => void;
+  openWalletModal: () => void;
 }
 
-const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
+// TODO(US2): 상단 검색을 API에 연결한다.
+const tokens: IToken[] = [];
+
+const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
   const navigator = useNavigate();
-  const [loading, setLoading] = useState<boolean>(true);
   const [filteredData, setFilteredData] = useState<IToken[] | null>([]);
-  const [tokens, setTokens] = useState<IToken[]>([]);
-
-  useEffect(() => {
-    const fetchMoralis = async () => {
-      try {
-        await startMoralis();
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchMoralis();
-  }, []);
-
-  const getSigner = async () => {
-    if (!window.ethereum) return;
-
-    const provider = new ethers.BrowserProvider(window.ethereum);
-    setSigner(await provider.getSigner());
-  };
 
   const onClickToken = (token: IToken) => {
     navigator(`/token/${token.tokenInfo.token_address}`, { state: token });
   };
-
-  const onClickMetamaskLogin = async () => {
-    try {
-      getSigner();
-      localStorage.setItem("isLogin", "true");
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  useEffect(() => {
-    const localIsLogin = localStorage.getItem("isLogin");
-    if (localIsLogin === "true") {
-      getSigner();
-    } else {
-      localStorage.removeItem("isLogin");
-    }
-  }, []);
-
-  useEffect(() => {
-    const fetchTokens = async () => {
-      if (signer?.address) {
-        try {
-          setLoading(true);
-          const walletTokens = await getWalletTokens(signer.address);
-
-          const storedNewTokenList = JSON.parse(
-            localStorage.getItem("newTokens") || "[]"
-          );
-
-          const storedTokensMap = new Map<string, IToken>(
-            storedNewTokenList.map((stored: IToken) => [
-              stored.tokenInfo.token_address.toLowerCase(),
-              stored,
-            ])
-          );
-
-          const updatedTokens: IToken[] = walletTokens.map((walletToken) => {
-            const addressLower = walletToken.token_address.toLowerCase();
-            const storedToken = storedTokensMap.get(addressLower);
-
-            if (storedToken) {
-              return {
-                ...storedToken,
-                tokenInfo: {
-                  ...walletToken,
-                  logo: storedToken.tokenInfo.logo,
-                },
-              };
-            } else {
-              return {
-                tokenInfo: {
-                  ...walletToken,
-                  logo: "/coin.png",
-                },
-                templateIndex: 0,
-                permissions: {
-                  isMintable: false,
-                  isBurnable: false,
-                  isFreezable: false,
-                  isBlacklistable: false,
-                  isRecoverable: false,
-                  isOwnerChangeable: false,
-                },
-              };
-            }
-          });
-
-          setTokens(updatedTokens);
-        } catch (error) {
-          console.error(error);
-        } finally {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchTokens();
-  }, [signer, loading]);
-
-  useEffect(() => {
-    console.log(tokens);
-  }, [tokens]);
-  useEffect(() => {
-    console.log(filteredData);
-  }, [filteredData]);
 
   return (
     <Flex
@@ -207,16 +102,38 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
           </Flex>
         ))}
       </Flex>
-      <Flex>
-        {signer ? (
+      <Flex alignItems="center" gap={4}>
+        <Text
+          color="teal.200"
+          fontSize="14px"
+          border="1px solid"
+          borderColor="teal"
+          borderRadius="md"
+          px={2}
+          py={1}
+          whiteSpace="nowrap"
+        >
+          샘플 데이터 데모
+        </Text>
+        {wallet ? (
           <Flex alignItems="center" gap={4}>
-            <Text color="#ffd700" fontWeight="bold" fontSize="18px">
-              {point} 포인트
+            {wallet.kind === "sample" && (
+              <Text
+                color="#ffd700"
+                fontWeight="bold"
+                fontSize="18px"
+                whiteSpace="nowrap"
+              >
+                {SAMPLE_WALLET_POINTS.toLocaleString()} 포인트
+              </Text>
+            )}
+            <Text color="white" fontSize="14px" whiteSpace="nowrap">
+              {wallet.kind === "sample" ? "샘플 지갑" : "본인 지갑"}
             </Text>
             <HeaderMenu
-              text={truncateAddress(signer.address)}
+              text={truncateAddress(wallet.address)}
               menuItem={["마이페이지", "로그아웃"]}
-              setSigner={setSigner}
+              onLogout={() => setWallet(null)}
             />
           </Flex>
         ) : (
@@ -225,7 +142,7 @@ const Header: FC<HeaderProps> = ({ signer, setSigner, point }) => {
             bgColor="teal"
             w="170px"
             _hover={{ bgColor: "teal.400" }}
-            onClick={onClickMetamaskLogin}
+            onClick={openWalletModal}
           >
             <Text color="white" fontWeight="bold">
               지갑 연결

@@ -8,21 +8,22 @@ import {
   Text,
   Box,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { getWalletTokens } from "../lib/moralis";
 import { OutletContext } from "../components/Layout";
 import SearchMy from "../components/SearchMy";
+
+const noTokens: IToken[] = [];
 
 const MyPage: FC = () => {
   const { showToast } = useToastNotification();
   const navigate = useNavigate();
-  const { signer } = useOutletContext<OutletContext>();
-  const [tokens, setTokens] = useState<IToken[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const { wallet, openWalletModal } = useOutletContext<OutletContext>();
+  // TODO(US2): 샘플 지갑의 보유 토큰을 API로 불러온다. 본인 지갑 주소는 보내지 않는다.
+  const tokens = noTokens;
   const [filteredData, setFilteredData] = useState<IToken[]>([]);
 
   const handleCopyAddress = (address: string) => {
@@ -37,67 +38,6 @@ const MyPage: FC = () => {
   const onClickToken = (token: IToken) => {
     navigate(`/token/${token.tokenInfo.token_address}`, { state: token });
   };
-
-  useEffect(() => {
-    const fetchTokens = async () => {
-      if (signer?.address) {
-        try {
-          setLoading(true);
-          const walletTokens = await getWalletTokens(signer.address);
-
-          const storedNewTokenList = JSON.parse(
-            localStorage.getItem("newTokens") || "[]"
-          );
-
-          const storedTokensMap = new Map<string, IToken>(
-            storedNewTokenList.map((stored: IToken) => [
-              stored.tokenInfo.token_address.toLowerCase(),
-              stored,
-            ])
-          );
-
-          const updatedTokens: IToken[] = walletTokens.map((walletToken) => {
-            const addressLower = walletToken.token_address.toLowerCase();
-            const storedToken = storedTokensMap.get(addressLower);
-
-            if (storedToken) {
-              return {
-                ...storedToken,
-                tokenInfo: {
-                  ...walletToken,
-                  logo: storedToken.tokenInfo.logo,
-                },
-              };
-            } else {
-              return {
-                tokenInfo: {
-                  ...walletToken,
-                  logo: "/coin.png",
-                },
-                templateIndex: 0,
-                permissions: {
-                  isMintable: false,
-                  isBurnable: false,
-                  isFreezable: false,
-                  isBlacklistable: false,
-                  isRecoverable: false,
-                  isOwnerChangeable: false,
-                },
-              };
-            }
-          });
-
-          setTokens(updatedTokens);
-        } catch (error) {
-          console.error(error);
-        } finally {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchTokens();
-  }, [signer]);
 
   return (
     <Flex
@@ -121,11 +61,34 @@ const MyPage: FC = () => {
         border="3px solid"
         borderColor="teal"
       >
-        {loading ? (
-          <Flex justifyContent="center" alignItems="center" w="full" h="full">
-            <Text color="white" fontWeight="bold" fontSize="40px">
-              Loading...
+        {wallet?.kind !== "sample" ? (
+          <Flex
+            flexDir="column"
+            gap={6}
+            justifyContent="center"
+            alignItems="center"
+            w="full"
+            h="full"
+          >
+            <Text color="white" fontWeight="bold" fontSize="28px">
+              {wallet
+                ? "보유한 샘플 토큰이 없습니다."
+                : "지갑을 연결하면 보유한 토큰을 볼 수 있습니다."}
             </Text>
+            {wallet && (
+              <Text color="gray.400" fontSize="18px">
+                샘플 지갑으로 연결하면 샘플 토큰을 볼 수 있습니다.
+              </Text>
+            )}
+            <Button
+              bgColor="teal"
+              _hover={{ bgColor: "teal.400" }}
+              onClick={openWalletModal}
+            >
+              <Text color="white" fontWeight="bold">
+                {wallet ? "다른 지갑 연결" : "지갑 연결"}
+              </Text>
+            </Button>
           </Flex>
         ) : (
           <>

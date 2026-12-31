@@ -17,28 +17,22 @@ import { FC, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
 import useToastNotification from "../hooks/useToastNotification";
-import { deployLaunchpadContract } from "../scripts/launchpadContract";
-import { JsonRpcSigner } from "ethers";
+import useDemoNotice from "../hooks/useDemoNotice";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
-import BigNumber from "bignumber.js";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
   token: IToken;
-  onLaunchpadCreated: (launchpad: ILaunchpad) => void;
-  signer: JsonRpcSigner | null;
 }
 
 const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
   isOpen,
   onClose,
   token,
-  onLaunchpadCreated,
-  signer,
 }) => {
   const { showToast } = useToastNotification();
-  const [loading, setLoading] = useState<boolean>(false);
+  const showDemoNotice = useDemoNotice();
 
   const [subscriptionStartTime, setSubscriptionStartTime] = useState<number>(
     Number(new Date())
@@ -257,10 +251,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     }
   };
 
-  const onClickCreateLaunchpad = async () => {
-    if (!signer) return;
-
-    setLoading(true);
+  const onClickCreateLaunchpad = () => {
     if (
       !description ||
       !selectedImage ||
@@ -269,72 +260,10 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
       targetAmount <= 0
     ) {
       showToast("모든 필드를 올바르게 입력해 주세요.", "", "error");
-      setLoading(false);
       return;
     }
 
-    const newLaunchpad: ILaunchpad = {
-      tokenAddress: token.tokenInfo.token_address,
-      name: token.tokenInfo.name,
-      symbol: token.tokenInfo.symbol,
-      description,
-      image: selectedImage,
-      subscriptionStartTime,
-      subscriptionEndTime,
-      ticketStartTime,
-      ticketEndTime,
-      lotteryStartTime,
-      lotteryEndTime,
-      redemptionTime,
-      projectInfo: {
-        network: "Arbitrum",
-        totalSupply: token.tokenInfo.total_supply,
-      },
-      launchpadInfo: {
-        pricePerToken: Number(
-          new BigNumber(targetAmount).div(new BigNumber(tokenPool)).toFixed(6)
-        ),
-        tokenPool,
-        pricePerTicket: Number(
-          new BigNumber(targetAmount)
-            .div(new BigNumber(winningTickets))
-            .toFixed(6)
-        ),
-        winningTickets,
-        targetAmount: Number(new BigNumber(targetAmount).toFixed(6)),
-        participants: 0,
-      },
-    };
-
-    try {
-      const launchpadAddress = await deployLaunchpadContract(
-        signer,
-        newLaunchpad,
-        newLaunchpad.launchpadInfo.tokenPool
-      );
-      console.log(`Launchpad deployed at address: ${launchpadAddress}`);
-      const storedLaunchpadList = JSON.parse(
-        localStorage.getItem("launchpadList") || "[]"
-      );
-
-      const updatedLaunchpadList = [...storedLaunchpadList, newLaunchpad];
-      localStorage.setItem(
-        "launchpadList",
-        JSON.stringify(updatedLaunchpadList)
-      );
-      onLaunchpadCreated(newLaunchpad);
-      showToast("런치패드 생성이 완료되었습니다.", "", "success");
-      onClose();
-    } catch (error) {
-      console.error("Error deploying Launchpad:", error);
-      showToast(
-        "런치패드 생성이 실패했습니다.",
-        "다시 시도해 주세요.",
-        "error"
-      );
-    } finally {
-      setLoading(false);
-    }
+    showDemoNotice();
   };
 
   const handleClose = () => {
@@ -752,8 +681,6 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
             _hover={{ bgColor: "teal.400" }}
             w="93%"
             onClick={onClickCreateLaunchpad}
-            isLoading={loading}
-            isDisabled={loading}
           >
             <Text color="white" fontSize="20px" fontWeight="bold">
               런치패드 생성

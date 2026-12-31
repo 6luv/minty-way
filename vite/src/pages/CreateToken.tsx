@@ -12,21 +12,13 @@ import { FC, useState } from "react";
 import CreateTokenModal from "../components/CreateTokenModal";
 import templateData from "../data/templateData.json";
 import useToastNotification from "../hooks/useToastNotification";
-import { useOutletContext } from "react-router-dom";
-import { OutletContext } from "../components/Layout";
 
 const CreateToken: FC = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [selectedTemplateIndex, setSelectedTemplateIndex] = useState<number>(0);
-  const { signer } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
 
   const handleCreateToken = () => {
-    if (!signer) {
-      showToast("지갑 연결 후 이용해주세요.", "", "error");
-      return;
-    }
-
     if (selectedTemplateIndex !== null) {
       onOpen();
     } else {
@@ -165,7 +157,6 @@ const CreateToken: FC = () => {
         </Box>
       </Flex>
       <CreateTokenModal
-        signer={signer}
         isOpen={isOpen}
         onClose={onClose}
         templateIndex={selectedTemplateIndex}

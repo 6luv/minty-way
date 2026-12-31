@@ -5,13 +5,8 @@ import MultiInputSet from "../components/MultiInputSet";
 import MultiTextarea from "../components/MultiTextarea";
 import MultiUploadTooltip from "../components/MultiUploadTooltip";
 import { TbSend } from "react-icons/tb";
-import { useOutletContext } from "react-router-dom";
-import { OutletContext } from "../components/Layout";
-import { Contract } from "ethers";
-import multiContractAbi from "../lib/multiContractAbi.json";
 import useToastNotification from "../hooks/useToastNotification";
-import { multisenderContractAddress } from "../lib/contractAddresses";
-import { addPoints } from "../scripts/pointContract";
+import useDemoNotice from "../hooks/useDemoNotice";
 
 const Multi: FC = () => {
   const textareaRef = useRef<HTMLTextAreaElement>(null); // Textarea를 참조할 ref
@@ -25,33 +20,14 @@ const Multi: FC = () => {
   // const theme = useTheme();
   const [inputNumber, setInputNumber] = useState<number>(1);
   const [isWriting, setIsWriting] = useState<boolean>(true);
-  const [multiContract, setMultiContract] = useState<Contract | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { signer } = useOutletContext<OutletContext>();
   const { showToast } = useToastNotification();
+  const showDemoNotice = useDemoNotice();
 
   const inputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInputValue(e.target.value);
   };
 
-  const switchToArbitrum = async () => {
-    try {
-      const arbitrumChainId = "0xa4b1"; // Arbitrum One Chain ID (42161 in decimal)
-      await window.ethereum.request({
-        method: "wallet_switchEthereumChain",
-        params: [{ chainId: arbitrumChainId }],
-      });
-    } catch (error) {
-      console.error("네트워크를 변경하지 못했습니다:", error);
-    }
-  };
-
-  const checkFormat = async () => {
-    if (!signer) {
-      showToast("지갑 연결 후 이용해주세요.", "", "error");
-      return;
-    }
-
+  const checkFormat = () => {
     let input = inputValue.trim().replace(/\r\n|\r|\n/g, "\n"); // 모든 줄바꿈 문자를 통일된 '\n'으로 변경
     input = input.replace(/,\s+/g, ","); // ,뒤에 \s는 공백 문자를 의미. +는 앞의 패턴이 1회 이상 반복됨을 의미 -> 공백 있으면 그냥 ,로 replace
 
@@ -70,58 +46,18 @@ const Multi: FC = () => {
       }
     }
 
-    const addresses = [];
-    const amounts = [];
-    let totalValue: number = 0;
-
-    for (let i = 0; i < lines.length; i++) {
-      const [address, amount] = lines[i].split(",");
-      addresses.push(address);
-      if (parseFloat(amount) === 0) return;
-      amounts.push(parseFloat(amount) * 10 ** 18);
-      totalValue += parseFloat(amount) * 10 ** 18;
-    }
-
-    console.log(addresses);
-    console.log(amounts);
-
-    await switchToArbitrum();
-
-    if (!multiContract) return;
-    setIsLoading(true);
-
-    try {
-      const tx = await multiContract.multisender(addresses, amounts, {
-        value: totalValue + lines.length * 10 ** 14,
-      });
-      showToast(
-        "토큰 전송 중",
-        "토큰을 전송하고 있습니다. 잠시만 기다려주세요.",
-        "info"
-      );
-      await tx.wait();
-
-      showToast(
-        "전송 완료!",
-        "토큰 전송이 성공적으로 완료되었습니다.",
-        "success"
-      );
-
-      await addPoints(signer, 10 * lines.length);
-    } catch (error) {
-      console.log(error);
-      showToast("전송 실패", "토큰 전송 중 오류가 발생했습니다.", "error");
-    } finally {
-      setIsLoading(false);
-    }
-
     if (!isValid) {
       setIsError(true);
-      // alert("전송 불가능");
-    } else {
-      setIsError(false);
-      // alert("전송 가능");
+      return;
     }
+    setIsError(false);
+
+    if (lines.some((line) => parseFloat(line.split(",")[1]) === 0)) {
+      showToast("수량은 0보다 커야 합니다.", "", "error");
+      return;
+    }
+
+    showDemoNotice();
   };
 
   const onChangeFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -211,20 +147,6 @@ const Multi: FC = () => {
       setIsTextareaDisable(false);
     }
   }, [isError]);
-
-  useEffect(() => {
-    setMultiContract(
-      new Contract(multisenderContractAddress, multiContractAbi, signer)
-    );
-  }, [signer]);
-
-  useEffect(() => {
-    console.log(multiContract);
-  }, [multiContract]);
-
-  useEffect(() => {
-    console.log(isLoading);
-  }, [isLoading]);
 
   return (
     <Flex
@@ -331,7 +253,6 @@ const Multi: FC = () => {
                 bgColor="teal"
                 _hover={{ bgColor: "teal.400" }}
                 color="white"
-                isDisabled={isLoading}
               >
                 <TbSend size="20" />
                 <Text ml="1" _hover="teal.400">
@@ -352,7 +273,6 @@ const Multi: FC = () => {
                   bgColor="teal"
                   _hover={{ bgColor: "teal.400" }}
                   color="white"
-                  isDisabled={isLoading}
                 >
                   <TbSend size="20" />
                   <Text ml="1" _hover="teal.400">

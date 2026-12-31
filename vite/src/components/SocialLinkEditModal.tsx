@@ -11,85 +11,34 @@ import {
   ModalOverlay,
   Text,
 } from "@chakra-ui/react";
-import { Dispatch, FC, SetStateAction, useEffect } from "react";
+import { FC, useEffect, useState } from "react";
+import useDemoNotice from "../hooks/useDemoNotice";
 
 interface SocialLinkEditModalProps {
-  tokenAddress: string;
   isOpen: boolean;
   onClose: () => void;
-  github: string;
-  setGithub: Dispatch<SetStateAction<string>>;
-  x: string;
-  setX: Dispatch<SetStateAction<string>>;
-  telegram: string;
-  setTelegram: Dispatch<SetStateAction<string>>;
-  discord: string;
-  setDiscord: Dispatch<SetStateAction<string>>;
-  whitepaper: string;
-  setWhitepaper: Dispatch<SetStateAction<string>>;
-  website: string;
-  setWebsite: Dispatch<SetStateAction<string>>;
+  links: ISocialLinks;
 }
 
 const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
-  tokenAddress,
   isOpen,
   onClose,
-  github,
-  setGithub,
-  x,
-  setX,
-  telegram,
-  setTelegram,
-  discord,
-  setDiscord,
-  whitepaper,
-  setWhitepaper,
-  website,
-  setWebsite,
+  links,
 }) => {
+  const [draft, setDraft] = useState<ISocialLinks>(links);
+  const showDemoNotice = useDemoNotice();
+
   useEffect(() => {
-    const token = tokenAddress;
-    const savedLinks = JSON.parse(
-      localStorage.getItem(`socialLinks_${token}`) || "{}"
-    );
-    if (savedLinks) {
-      setGithub(savedLinks.github || "");
-      setX(savedLinks.x || "");
-      setTelegram(savedLinks.telegram || "");
-      setDiscord(savedLinks.discord || "");
-      setWhitepaper(savedLinks.whitepaper || "");
-      setWebsite(savedLinks.website || "");
-    }
-  }, [tokenAddress]);
+    if (isOpen) setDraft(links);
+  }, [isOpen, links]);
 
   const handleSaveSocialLinks = () => {
-    const token = tokenAddress;
-    console.log("tokenAddress : ", tokenAddress);
-    const links = {
-      github,
-      x,
-      telegram,
-      discord,
-      whitepaper,
-      website,
-    };
-    localStorage.setItem(`socialLinks_${token}`, JSON.stringify(links));
-    onClose();
-  };
-
-  const handleClose = () => {
-    setGithub("");
-    setX("");
-    setTelegram("");
-    setDiscord("");
-    setWhitepaper("");
-    setWebsite("");
+    showDemoNotice();
     onClose();
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="5xl" isCentered>
+    <Modal isOpen={isOpen} onClose={onClose} size="5xl" isCentered>
       <ModalOverlay />
       <ModalContent
         bgColor="boxColor"
@@ -121,8 +70,8 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="깃허브 주소"
-                value={github}
-                onChange={(e) => setGithub(e.target.value)}
+                value={draft.github}
+                onChange={(e) => setDraft({ ...draft, github: e.target.value })}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -147,8 +96,8 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="X 주소"
-                value={x}
-                onChange={(e) => setX(e.target.value)}
+                value={draft.x}
+                onChange={(e) => setDraft({ ...draft, x: e.target.value })}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -173,8 +122,8 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="텔레그램 주소"
-                value={telegram}
-                onChange={(e) => setTelegram(e.target.value)}
+                value={draft.telegram}
+                onChange={(e) => setDraft({ ...draft, telegram: e.target.value })}
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -200,8 +149,8 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 fontWeight="bold"
                 placeholder="디스코드 주소"
                 h="50px"
-                value={discord}
-                onChange={(e) => setDiscord(e.target.value)}
+                value={draft.discord}
+                onChange={(e) => setDraft({ ...draft, discord: e.target.value })}
                 _focus={{
                   bgColor: "gray.700",
                   borderColor: "teal",
@@ -226,8 +175,8 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 fontWeight="bold"
                 placeholder="백서 주소"
                 h="50px"
-                value={whitepaper}
-                onChange={(e) => setWhitepaper(e.target.value)}
+                value={draft.whitepaper}
+                onChange={(e) => setDraft({ ...draft, whitepaper: e.target.value })}
                 _focus={{
                   bgColor: "gray.700",
                   borderColor: "teal",
@@ -252,8 +201,8 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 fontWeight="bold"
                 placeholder="웹 사이트 주소"
                 h="50px"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
+                value={draft.website}
+                onChange={(e) => setDraft({ ...draft, website: e.target.value })}
                 _focus={{
                   bgColor: "gray.700",
                   borderColor: "teal",

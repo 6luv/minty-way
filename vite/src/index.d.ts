@@ -1,13 +1,10 @@
 interface Window {
-  ethereum: any;
-}
-
-interface ICreateToken {
-  name: string;
-  symbol: string;
-  image: string | ArrayBuffer | null | undefined;
-  initialSupply: number;
-  tokenOwner: string | undefined;
+  // 데모에서 허용하는 지갑 요청은 주소 조회뿐이다.
+  ethereum?: {
+    request(args: {
+      method: "eth_requestAccounts" | "eth_accounts";
+    }): Promise<string[]>;
+  };
 }
 
 interface IPermissions {
@@ -92,14 +89,13 @@ interface IDatePicker {
   minTime: Date;
 }
 
-interface ILotteryWinner {
-  buyer: string;
-  wins: number;
-}
-
-interface ILotteryNonWinner {
-  buyer: string;
-  nonWins: number;
+interface ISocialLinks {
+  github: string;
+  x: string;
+  telegram: string;
+  discord: string;
+  whitepaper: string;
+  website: string;
 }
 
 interface ITokenHolder {

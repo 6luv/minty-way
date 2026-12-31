@@ -7,21 +7,19 @@ import {
   MenuItem,
 } from "@chakra-ui/react";
 import { ChevronDownIcon } from "@chakra-ui/icons";
-import { Dispatch, FC, SetStateAction } from "react";
-import { JsonRpcSigner } from "ethers";
+import { FC } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 interface HeaderMenuProps {
   text: string;
   menuItem: string[] | undefined;
-  setSigner: Dispatch<SetStateAction<JsonRpcSigner | null>>;
+  onLogout: () => void;
 }
 
-const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem, setSigner }) => {
+const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem, onLogout }) => {
   const navigator = useNavigate();
-  const onClickMetamaskLogout = () => {
-    setSigner(null);
-    localStorage.removeItem("isLogin");
+  const onClickLogout = () => {
+    onLogout();
     navigator("/");
   };
 
@@ -43,7 +41,7 @@ const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem, setSigner }) => {
         {menuItem?.map((v, i) => (
           <MenuItem
             key={i}
-            onClick={v === "로그아웃" ? onClickMetamaskLogout : undefined}
+            onClick={v === "로그아웃" ? onClickLogout : undefined}
             bgColor="gray.700"
           >
             {v === "마이페이지" ? (

@@ -36,11 +36,8 @@ import { TbCaretDownFilled } from "react-icons/tb";
 import Search from "../components/Search";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
+import useDemoNotice from "../hooks/useDemoNotice";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
-import { ethers } from "ethers";
-import erc20PermissionsControlData from "../../artifacts/contracts/permissions/proPlan.sol/MintyWay_MintPro.json";
-import { useOutletContext } from "react-router-dom";
-import { OutletContext } from "../components/Layout";
 
 //  Permissions 타입 정의
 type Permissions = {
@@ -55,7 +52,7 @@ type Permissions = {
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const { signer } = useOutletContext<OutletContext>();
+  const showDemoNotice = useDemoNotice();
   const {
     isOpen: isRevokeModalOpen,
     onOpen: onRevokeModalOpen,
@@ -79,11 +76,6 @@ const Permissions: React.FC = () => {
   const [filteredData, setFilteredData] = useState<TokenData[]>([]);
 
   const [tokenList, setTokenList] = useState<IToken[]>([]);
-  const [selectedTokenAddress, setSelectedTokenAddress] = useState<string>("");
-
-  const [permissionLoading, setPermissionLoading] = useState<boolean>(false);
-  const [revokeLoading, setRevokeLoading] = useState<boolean>(false);
-  const [tokenActionLoading, setTokenActionLoading] = useState<boolean>(false);
 
   const permissionTypeMap: { [key: string]: string } = {
     isMintable: "발행권한",
@@ -101,195 +93,14 @@ const Permissions: React.FC = () => {
     setTokenList(storedNewTokenList);
   }, []);
 
-  useEffect(() => console.log(selectedTokenAddress), [selectedTokenAddress]);
-
-  async function handleRoleAction(
-    action: string,
-    roleType: string,
-    tokenName: string,
-    userAddress: string
-  ) {
-    if (!tokenName || !roleType) {
-      console.error("Token name or role type is missing");
-      return;
-    }
-
-    try {
-      setPermissionLoading(true);
-      const contractAddress = selectedTokenAddress;
-      const contract = new ethers.Contract(
-        contractAddress,
-        erc20PermissionsControlData.abi,
-        signer
-      );
-
-      let tx;
-      if (action === "Give") {
-        switch (roleType) {
-          case "발행권한":
-            tx = await contract.addMinter(userAddress, { gasLimit: 55000 });
-            break;
-          case "소각권한":
-            tx = await contract.addBurner(userAddress, { gasLimit: 55000 });
-            break;
-          case "동결권한":
-            tx = await contract.addFreezer(userAddress, { gasLimit: 55000 });
-            break;
-          case "블랙리스트권한":
-            tx = await contract.addBlacklistManager(userAddress, {
-              gasLimit: 55000,
-            });
-            break;
-          case "복구권한":
-            tx = await contract.addRecoverer(userAddress);
-            break;
-          case "소유권변경":
-            tx = await contract.transferOwnership(userAddress, {
-              gasLimit: 55000,
-            });
-            break;
-          default:
-            throw new Error("Unknown role type");
-        }
-        await tx.wait();
-        console.log(
-          `${tokenName} ${roleType} role given to address: ${userAddress}`
-        );
-        showToast(
-          "성공",
-          `${tokenName}의 ${roleType} 권한이 ${userAddress}에게 부여되었습니다.`,
-          "success"
-        );
-      } else if (action === "Remove") {
-        switch (roleType) {
-          case "발행권한":
-            tx = await contract.removeMinter(userAddress, { gasLimit: 55000 });
-            break;
-          case "소각권한":
-            tx = await contract.removeBurner(userAddress, { gasLimit: 55000 });
-            break;
-          case "동결권한":
-            tx = await contract.removeFreezer(userAddress, { gasLimit: 55000 });
-            break;
-          case "블랙리스트권한":
-            tx = await contract.removeBlacklistManager(userAddress, {
-              gasLimit: 55000,
-            });
-            break;
-          case "복구권한":
-            tx = await contract.removeRecoverer(userAddress, {
-              gasLimit: 55000,
-            });
-            break;
-          default:
-            throw new Error("Unknown role type");
-        }
-        await tx.wait();
-        console.log(
-          `${tokenName} ${roleType} role removed from address: ${userAddress}`
-        );
-        showToast(
-          "성공",
-          `${tokenName}의 ${roleType} 권한이 ${userAddress}으로부터 회수되었습니다.`,
-          "success"
-        );
-      }
-    } catch (error) {
-      console.error("Error executing contract action:", error);
-      const errorMessage =
-        action === "Give"
-          ? `${roleType} 권한 부여 중 오류가 발생했습니다.`
-          : `${roleType} 권한 회수 중 오류가 발생했습니다.`;
-      showToast("실패", errorMessage, "error");
-    } finally {
-      onClose();
-      setPermissionLoading(false);
-    }
-  }
-
-  // const handleOpenRoleModal = (tokenName: string, roleType: string) => {
-  //   setSelectedTokenName(tokenName);
-  //   setSelectedRoleType(roleType);
-  //   onOpen();
-  // };
-
-  const handleAddRole = () => {
-    handleRoleAction("Give", selectedRoleType, selectedTokenName, userAddress);
+  const handleRoleAction = () => {
+    onClose();
+    showDemoNotice();
   };
 
-  const handleRemoveRole = () => {
-    handleRoleAction(
-      "Remove",
-      selectedRoleType,
-      selectedTokenName,
-      userAddress
-    );
-  };
-
-  const handleRevokeRole = async (roleType: string) => {
-    try {
-      setRevokeLoading(true);
-      const contractAddress = selectedTokenAddress;
-      const contract = new ethers.Contract(
-        contractAddress,
-        erc20PermissionsControlData.abi,
-        signer
-      );
-
-      const storedNewTokenList = JSON.parse(
-        localStorage.getItem("newTokens") || "[]"
-      );
-
-      const foundToken = storedNewTokenList.find(
-        (token: IToken) => token.tokenInfo.token_address === contractAddress
-      );
-      console.log("foundToken : ", foundToken);
-
-      let tx;
-      switch (roleType) {
-        case "발행권한":
-          tx = await contract.revokeMinter({ gasLimit: 50000 });
-          foundToken.permissions.isMintable = false;
-          break;
-        case "소각권한":
-          tx = await contract.revokeBurner({ gasLimit: 50000 });
-          foundToken.permissions.isBurnable = false;
-          break;
-        case "동결권한":
-          tx = await contract.revokeFreezer({ gasLimit: 50000 });
-          foundToken.permissions.isFreezable = false;
-          break;
-        case "블랙리스트권한":
-          tx = await contract.revokeBlacklistManager({ gasLimit: 50000 });
-          foundToken.permissions.isBlacklistable = false;
-          break;
-        case "복구권한":
-          tx = await contract.revokeRecoverer({ gasLimit: 50000 });
-          foundToken.permissions.isRecoverable = false;
-          break;
-        case "소유권변경":
-          tx = await contract.revokeOwnership({ gasLimit: 55000 });
-          foundToken.permissions.isOwnerChangeable = false;
-          break;
-        default:
-          throw new Error("Unknown role type");
-      }
-
-      await tx.wait();
-      console.log(`${roleType} role revoked.`);
-      showToast("성공", `${roleType} 권한이 제거되었습니다.`, "success");
-      localStorage.setItem("newTokens", JSON.stringify(storedNewTokenList));
-    } catch (error) {
-      console.error(`Error revoking ${roleType} role:`, error);
-      showToast(
-        "실패",
-        `${roleType} 권한 제거 중 오류가 발생했습니다.`,
-        "error"
-      );
-    } finally {
-      onRevokeModalClose();
-      setRevokeLoading(false);
-    }
+  const handleRevokeRole = () => {
+    onRevokeModalClose();
+    showDemoNotice();
   };
 
   // const handleFreezeAction = (action: string, tokenName: string) => {
@@ -315,95 +126,9 @@ const Permissions: React.FC = () => {
     onOpenTokenManager();
   };
 
-  async function handleTokenAction(
-    action: string,
-    userAddressManager: string,
-    fromAddress: string = "",
-    toAddress: string = "",
-    amount: string
-  ) {
-    try {
-      setTokenActionLoading(true);
-      const contractAddress = selectedTokenAddress;
-      const contract = new ethers.Contract(
-        contractAddress,
-        erc20PermissionsControlData.abi,
-        signer
-      );
-
-      let tx;
-      switch (action) {
-        case "추가발행":
-          tx = await contract.mint(
-            userAddressManager,
-            ethers.parseUnits(amount, "ether"),
-            { gasLimit: 80000 }
-          );
-          break;
-        case "소각":
-          tx = await contract.burn(
-            userAddressManager,
-            ethers.parseUnits(amount, "ether"),
-            { gasLimit: 80000 }
-          );
-          break;
-        case "주소 동결":
-          tx = await contract.freezeAccount(userAddressManager, {
-            gasLimit: 500000,
-          });
-          break;
-        case "주소 동결 해제":
-          tx = await contract.unfreezeAccount(userAddressManager, {
-            gasLimit: 80000,
-          });
-          break;
-        case "블랙리스트 등록":
-          tx = await contract.addToBlacklist(userAddressManager, {
-            gasLimit: 550000,
-          });
-          break;
-        case "블랙리스트 해제":
-          tx = await contract.removeFromBlacklist(userAddressManager, {
-            gasLimit: 80000,
-          });
-          break;
-        case "복구":
-          tx = await contract.recover(
-            fromAddress,
-            toAddress,
-            ethers.parseUnits(amount, "ether"),
-            { gasLimit: 80000 }
-          );
-          break;
-        default:
-          throw new Error("Unknown action type");
-      }
-
-      await tx.wait();
-      showToast(
-        "성공",
-        `${action} 작업이 성공적으로 수행되었습니다.`,
-        "success"
-      );
-    } catch (error) {
-      console.error(`Error executing ${action}:`, error);
-      showToast("실패", `${action} 작업 중 오류가 발생했습니다.`, "error");
-    } finally {
-      onCloseTokenManager();
-      setTokenActionLoading(false);
-    }
-  }
-
   const handleExecuteAction = () => {
-    const fromAddr = selectedActionType === "복구" ? fromAddress : "";
-    const toAddr = selectedActionType === "복구" ? toAddress : "";
-    handleTokenAction(
-      selectedActionType,
-      userAddressManager,
-      fromAddr,
-      toAddr,
-      amount
-    );
+    onCloseTokenManager();
+    showDemoNotice();
   };
 
   return (
@@ -580,9 +305,6 @@ const Permissions: React.FC = () => {
                                               data.tokenInfo.name,
                                               actionType
                                             );
-                                            setSelectedTokenAddress(
-                                              data.tokenInfo.token_address
-                                            );
                                           }}
                                         >
                                           <Text fontWeight="bold">
@@ -750,9 +472,6 @@ const Permissions: React.FC = () => {
                                         setSelectedRoleType(
                                           permissionTypeMap[roleType]
                                         );
-                                        setSelectedTokenAddress(
-                                          data.tokenInfo.token_address
-                                        );
                                         onOpen();
                                       }}
                                     >
@@ -767,9 +486,6 @@ const Permissions: React.FC = () => {
                                         );
                                         setSelectedRoleType(
                                           permissionTypeMap[roleType]
-                                        );
-                                        setSelectedTokenAddress(
-                                          data.tokenInfo.token_address
                                         );
                                         onRevokeModalOpen();
                                       }}
@@ -920,19 +636,16 @@ const Permissions: React.FC = () => {
             <Button
               colorScheme="blue"
               mr={3}
-              onClick={handleAddRole}
-              isLoading={permissionLoading}
-              isDisabled={permissionLoading}
+              onClick={handleRoleAction}
             >
               <Text fontWeight="bold">권한 부여</Text>
             </Button>
             <Button
               colorScheme="red"
               mr={3}
-              onClick={handleRemoveRole}
-              isLoading={permissionLoading}
+              onClick={handleRoleAction}
               isDisabled={
-                selectedRoleType === "소유권변경" || permissionLoading
+                selectedRoleType === "소유권변경"
               }
             >
               <Text fontWeight="bold">권한 회수</Text>
@@ -942,8 +655,6 @@ const Permissions: React.FC = () => {
               onClick={onClose}
               bgColor="white"
               _hover={{ bgColor: "gray.300" }}
-              isLoading={permissionLoading}
-              isDisabled={permissionLoading}
             >
               <Text fontWeight="bold">취소</Text>
             </Button>
@@ -974,9 +685,7 @@ const Permissions: React.FC = () => {
             <Button
               colorScheme="red"
               mr={3}
-              onClick={() => handleRevokeRole(selectedRoleType)}
-              isLoading={revokeLoading}
-              isDisabled={revokeLoading}
+              onClick={handleRevokeRole}
             >
               권한 없애기
             </Button>
@@ -985,8 +694,6 @@ const Permissions: React.FC = () => {
               onClick={onRevokeModalClose}
               bgColor="white"
               _hover={{ bgColor: "gray.300" }}
-              isLoading={revokeLoading}
-              isDisabled={revokeLoading}
             >
               취소
             </Button>
@@ -1076,8 +783,6 @@ const Permissions: React.FC = () => {
               colorScheme="blue"
               mr={3}
               onClick={handleExecuteAction}
-              isLoading={tokenActionLoading}
-              isDisabled={tokenActionLoading}
             >
               <Text fontWeight="bold">실행</Text>
             </Button>
@@ -1086,8 +791,6 @@ const Permissions: React.FC = () => {
               onClick={onCloseTokenManager}
               bgColor="white"
               _hover={{ bgColor: "gray.400" }}
-              isLoading={tokenActionLoading}
-              isDisabled={tokenActionLoading}
             >
               <Text fontWeight="bold">취소</Text>
             </Button>

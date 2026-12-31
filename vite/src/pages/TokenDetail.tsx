@@ -32,17 +32,26 @@ import HolderAreaChart from "../components/HolderAreaChart";
 import { OutletContext } from "../components/Layout";
 import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
 import LaunchpadTimer from "../components/LaunchpadTimer";
-import { getTokenHolders } from "../lib/moralis";
 import { TbEdit } from "react-icons/tb";
 import SocialLinkEditModal from "../components/SocialLinkEditModal";
-import { getOwner, getTotalSupply } from "../scripts/erc20Contract";
 import { weiToEth } from "../utils/formatEthWei";
+
+const emptySocialLinks: ISocialLinks = {
+  github: "",
+  x: "",
+  telegram: "",
+  discord: "",
+  whitepaper: "",
+  website: "",
+};
+
+const noHolders: ITokenHolder[] = [];
 
 const TokenDetail: FC = () => {
   const location = useLocation();
   const token = location.state;
   const { showToast } = useToastNotification();
-  const { launchpadList, setLaunchpadList, setStep, signer } =
+  const { launchpadList, setLaunchpadList, wallet } =
     useOutletContext<OutletContext>();
   const {
     isOpen: isLaunchpadModalOpen,
@@ -57,19 +66,16 @@ const TokenDetail: FC = () => {
   const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
   const [launchpad, setLaunchpad] = useState<ILaunchpad | null>();
   const [tokenAddress, setTokenAddress] = useState<string>("");
-  const [holderLoading, setHolderLoading] = useState<boolean>(false);
-  const [holders, setHolders] = useState<ITokenHolder[]>([]);
   const navigate = useNavigate();
 
-  const [github, setGithub] = useState<string>("");
-  const [x, setX] = useState<string>("");
-  const [telegram, setTelegram] = useState<string>("");
-  const [discord, setDiscord] = useState<string>("");
-  const [whitepaper, setWhitepaper] = useState<string>("");
-  const [website, setWebsite] = useState<string>("");
+  // TODO(US2): 소유자, 보유자, 소셜 링크를 API 응답으로 바꾼다.
+  const owner = "" as string;
+  const holders: ITokenHolder[] = noHolders;
+  const holderLoading = false;
+  const socialLinks = emptySocialLinks;
+  const { github, x, telegram, discord, whitepaper, website } = socialLinks;
 
-  const [totalSupply, setTotalSupply] = useState<number>(0);
-  const [owner, setOwner] = useState<string>("");
+  const isOwner = !!wallet && !!owner && owner === wallet.address;
 
   const permissionTypeMap: { [key: string]: string } = {
     isMintable: "발행 권한",
@@ -97,34 +103,6 @@ const TokenDetail: FC = () => {
   }, [setLaunchpadList]);
 
   useEffect(() => {
-    if (!token) return;
-
-    const fetchTotalSupply = async () => {
-      try {
-        setTotalSupply(
-          await getTotalSupply(token.tokenInfo.token_address, signer)
-        );
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchTotalSupply();
-  }, [signer, token]);
-
-  useEffect(() => {
-    const fetchOwner = async () => {
-      try {
-        setOwner(await getOwner(token.tokenInfo.token_address, signer));
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchOwner();
-  }, [signer, token]);
-
-  useEffect(() => {
     const foundLaunchpad = launchpadList.find(
       (launchpad) => launchpad.tokenAddress === token.tokenInfo.token_address
     );
@@ -139,13 +117,6 @@ const TokenDetail: FC = () => {
     }
   }, [launchpadList, token.tokenInfo.token_address]);
 
-  const updateLaunchpadList = (newLaunchpad: ILaunchpad) => {
-    setLaunchpadList([...launchpadList, newLaunchpad]);
-    setLaunchpad(newLaunchpad);
-    setStep(0);
-    setHasTokenAddress(true);
-  };
-
   const onClickLaunchpad = async () => {
     navigate(`/launchpad-detail/${tokenAddress}`, {
       state: {
@@ -154,23 +125,6 @@ const TokenDetail: FC = () => {
       },
     });
   };
-
-  useEffect(() => {
-    if (!token.tokenInfo.token_address) return;
-
-    const fetchHolder = async () => {
-      try {
-        setHolderLoading(true);
-        setHolders(await getTokenHolders(token.tokenInfo.token_address));
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setHolderLoading(false);
-      }
-    };
-
-    fetchHolder();
-  }, [token]);
 
   return (
     <>
@@ -330,7 +284,7 @@ const TokenDetail: FC = () => {
                     발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {Number(totalSupply).toLocaleString()}
+                    {weiToEth(token.tokenInfo.total_supply).toLocaleString()}
                   </Text>
                 </Flex>
                 <Flex
@@ -451,7 +405,7 @@ const TokenDetail: FC = () => {
                   <Text fontSize="28px" fontWeight="bold">
                     미진행
                   </Text>
-                  {owner == signer?.address && (
+                  {isOwner && (
                     <Button
                       bgColor="teal"
                       _hover={{ bgColor: "teal.400" }}
@@ -487,7 +441,7 @@ const TokenDetail: FC = () => {
                 <Text fontSize="24px" fontWeight="bold">
                   토큰 권한
                 </Text>
-                {owner == signer?.address && (
+                {isOwner && (
                   <ExternalRightArrowButton
                     href={`${window.location.origin}/permissions`}
                     size="md"
@@ -538,25 +492,11 @@ const TokenDetail: FC = () => {
         isOpen={isLaunchpadModalOpen}
         onClose={onLaunchpadModalClose}
         token={token}
-        onLaunchpadCreated={updateLaunchpadList}
-        signer={signer}
       />
       <SocialLinkEditModal
-        tokenAddress={token.tokenInfo.token_address}
         isOpen={isSocialLinkModalOpen}
         onClose={onSocialLinkModalClose}
-        github={github}
-        setGithub={setGithub}
-        x={x}
-        setX={setX}
-        telegram={telegram}
-        setTelegram={setTelegram}
-        discord={discord}
-        setDiscord={setDiscord}
-        whitepaper={whitepaper}
-        setWhitepaper={setWhitepaper}
-        website={website}
-        setWebsite={setWebsite}
+        links={socialLinks}
       />
     </>
   );
