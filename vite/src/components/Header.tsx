@@ -17,24 +17,29 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
 
   return (
     <Flex
-      position="fixed"
+      as="header"
+      position={{ lg: "sticky" }}
       top={0}
-      left={0}
       w="full"
-      h="6vh"
+      minH="64px"
+      flexWrap={{ base: "wrap", lg: "nowrap" }}
       justifyContent="space-between"
       alignItems="center"
       fontWeight="bold"
       bgColor="gray.800"
       borderBottomColor="white"
       borderBottomWidth="2px"
-      px={4}
+      px={{ base: 3, lg: 4 }}
+      py={{ base: 3, lg: 0 }}
+      gap={3}
       zIndex={2}
     >
-      <Flex gap={2} position="relative">
+      <Flex gap={2} flex={1} minW={{ base: "full", md: 0 }}>
         <Button
           bgColor="backgroundColor"
-          w={220}
+          w={{ base: "auto", lg: "160px", xl: "192px", "2xl": "220px" }}
+          px={{ base: 2, lg: 4 }}
+          flexShrink={0}
           fontSize="20px"
           textAlign="center"
           alignSelf="center"
@@ -47,10 +52,15 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
         </Button>
         <SearchNav />
       </Flex>
-      <Flex alignItems="center" gap={4}>
+      <Flex
+        alignItems="center"
+        justifyContent={{ base: "space-between", md: "flex-end" }}
+        gap={{ base: 2, xl: 4 }}
+        w={{ base: "full", md: "auto" }}
+      >
         <Text
           color="teal.200"
-          fontSize="14px"
+          fontSize={{ base: "12px", md: "14px" }}
           border="1px solid"
           borderColor="teal"
           borderRadius="md"
@@ -61,18 +71,23 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
           샘플 데이터 데모
         </Text>
         {wallet ? (
-          <Flex alignItems="center" gap={4}>
+          <Flex alignItems="center" gap={{ base: 2, xl: 4 }}>
             {wallet.kind === "sample" && (
               <Text
                 color="#ffd700"
                 fontWeight="bold"
-                fontSize="18px"
+                fontSize={{ base: "14px", xl: "18px" }}
                 whiteSpace="nowrap"
               >
                 {SAMPLE_WALLET_POINTS.toLocaleString()} 포인트
               </Text>
             )}
-            <Text color="white" fontSize="14px" whiteSpace="nowrap">
+            <Text
+              display={{ base: "none", md: "block" }}
+              color="white"
+              fontSize="14px"
+              whiteSpace="nowrap"
+            >
               {wallet.kind === "sample" ? "샘플 지갑" : "본인 지갑"}
             </Text>
             <HeaderMenu
@@ -85,7 +100,7 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
           <Button
             p={0}
             bgColor="teal"
-            w="170px"
+            w={{ base: "120px", xl: "170px" }}
             _hover={{ bgColor: "teal.400" }}
             onClick={openWalletModal}
           >

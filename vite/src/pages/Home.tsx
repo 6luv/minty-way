@@ -12,9 +12,15 @@ const Home: FC = () => {
   const navigator = useNavigate();
 
   return (
-    <Flex w="100%" h="94vh" flexDir="column" bgColor="backgroundColor">
+    <Flex
+      w="100%"
+      minH="calc(100vh - 64px)"
+      flexDir="column"
+      bgColor="backgroundColor"
+    >
       <Flex
-        flexGrow={0.8}
+        flex={1}
+        flexDir={{ base: "column", lg: "row" }}
         borderBottomColor="dark-gray"
         borderBottomWidth="2px"
       >
@@ -22,29 +28,30 @@ const Home: FC = () => {
           flexDir="column"
           justifyContent="center"
           alignItems="center"
-          flexGrow={0.75}
+          flex={1}
+          minW={0}
           p={4}
         >
           <Text
             as="div"
             w="100%"
             alignSelf="center"
-            width="800px"
-            mb={12}
+            maxW="800px"
+            mb={{ base: 6, "2xl": 12 }}
             color="white"
             fontWeight="bold"
             fontSize="20px"
           >
             <Text
               textAlign="center"
-              fontSize="96px"
+              fontSize={{ base: "44px", md: "64px", xl: "72px", "2xl": "96px" }}
               fontWeight="bold"
-              mb={8}
+              mb={{ base: 4, "2xl": 8 }}
               color="white"
             >
               Minty Way
             </Text>
-            <Flex flexDir="column" ml={24}>
+            <Flex flexDir="column" ml={{ base: 0, xl: 10, "2xl": 24 }}>
               <Text as="div" fontWeight="bold" fontSize="24px" textAlign="left">
                 <Box
                   as="span"
@@ -53,19 +60,31 @@ const Home: FC = () => {
                   fontWeight="bold"
                 >
                   클릭 한번으로 토큰 생성
-                  <Divider my={2} w="32%" />
+                  <Divider my={2} w="32%" minW="200px" />
                 </Box>
               </Text>
 
-              <Text fontWeight="bold" fontSize="18px">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "16px", "2xl": "18px" }}
+              >
                 손쉽게 ERC20 토큰을 생성하세요!
               </Text>
-              <Text fontWeight="bold" fontSize="18px">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "16px", "2xl": "18px" }}
+              >
                 스마트 계약을 통해 맞춤형 코인을 생성하고 블록체인 네트워크에
                 배포할 수 있습니다
               </Text>
 
-              <Text as="div" mt={2} fontWeight="bold" fontSize="28px" textAlign="left">
+              <Text
+                as="div"
+                mt={2}
+                fontWeight="bold"
+                fontSize="28px"
+                textAlign="left"
+              >
                 <Box
                   as="span"
                   color="teal.400"
@@ -73,19 +92,31 @@ const Home: FC = () => {
                   fontWeight="bold"
                 >
                   프리미엄 토큰 권한 관리
-                  <Divider my={2} w="32%" />
+                  <Divider my={2} w="32%" minW="200px" />
                 </Box>
               </Text>
 
-              <Text fontWeight="bold" fontSize="18px">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "16px", "2xl": "18px" }}
+              >
                 MintyWay에서만 누릴 수 있는 특별한 권한 기능을 사용해 보세요!
               </Text>
-              <Text fontWeight="bold" fontSize="18px">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "16px", "2xl": "18px" }}
+              >
                 토큰 추가발행, 소각, 동결, 블랙리스트 기능을 통해 프로젝트를
                 관리할 수 있습니다
               </Text>
 
-              <Text as="div" mt={2} fontWeight="bold" fontSize="28px" textAlign="left">
+              <Text
+                as="div"
+                mt={2}
+                fontWeight="bold"
+                fontSize="28px"
+                textAlign="left"
+              >
                 <Box
                   as="span"
                   color="teal.400"
@@ -93,14 +124,20 @@ const Home: FC = () => {
                   fontWeight="bold"
                 >
                   스마트한 런치패드
-                  <Divider my={2} w="24%" />
+                  <Divider my={2} w="24%" minW="160px" />
                 </Box>
               </Text>
 
-              <Text fontWeight="bold" fontSize="18px">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "16px", "2xl": "18px" }}
+              >
                 토큰 프로젝트를 MintyWay 플랫폼에서 선보이세요!
               </Text>
-              <Text fontWeight="bold" fontSize="18px">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "16px", "2xl": "18px" }}
+              >
                 프로젝트를 초기 투자자들에게 성공적으로 소개하고 빠르게 토큰
                 세일을 시작할 수 있습니다
               </Text>
@@ -132,19 +169,27 @@ const Home: FC = () => {
             </Text>
           </Button>
         </Flex>
-        <Flex flexGrow={0.3} justifyContent="center" alignItems="center">
+        <Flex
+          justifyContent="center"
+          alignItems="center"
+          px={{ base: 4, xl: 12 }}
+          py={8}
+        >
           <Image
             src="/mintyWay/MintyWay_logo_1024x1024.webp"
             alt="coin"
-            width="450px"
-            height="450px"
-            mr={12}
+            boxSize={{
+              base: "200px",
+              lg: "240px",
+              xl: "320px",
+              "2xl": "450px",
+            }}
             className="animated-image"
           />
         </Flex>
       </Flex>
       <Flex
-        flexGrow={0.2}
+        minH="150px"
         justifyContent="center"
         alignItems="center"
         gap={4}

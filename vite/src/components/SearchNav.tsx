@@ -39,8 +39,8 @@ const SearchNav: FC = () => {
     (data?.items.length === 0 ? "검색 결과가 없습니다." : undefined);
 
   return (
-    <Box position="relative">
-      <InputGroup w="400px">
+    <Box position="relative" flex={1} maxW="400px">
+      <InputGroup>
         <Input
           placeholder="토큰 이름, 심볼, 주소 검색"
           aria-label="토큰 검색"
@@ -60,11 +60,19 @@ const SearchNav: FC = () => {
         </InputRightElement>
       </InputGroup>
       {query && (data || error) && (
-        <Flex position="absolute" top="48px" left={0} flexDir="column" gap={1}>
+        <Flex
+          position="absolute"
+          top="48px"
+          left={{ base: "auto", md: 0 }}
+          right={{ base: 0, md: "auto" }}
+          w={{ base: "calc(100vw - 24px)", md: "560px", xl: "640px" }}
+          flexDir="column"
+          gap={1}
+          zIndex={3}
+        >
           {message && (
             <Text
               role="status"
-              w="640px"
               p={4}
               rounded="md"
               border="2px solid teal"
@@ -83,8 +91,8 @@ const SearchNav: FC = () => {
               rounded="md"
               border="2px solid teal"
               _hover={{ bg: "hoverColor" }}
-              w="640px"
-              h="70px"
+              minH="70px"
+              py={2}
               bgColor="gray.900"
               onClick={() => {
                 navigate(`/token/${token.address}`);
@@ -97,9 +105,14 @@ const SearchNav: FC = () => {
                 w="26px"
                 h="26px"
                 m={4}
+                flexShrink={0}
                 borderRadius="full"
               />
-              <Box color="white" fontSize="20px">
+              <Box
+                color="white"
+                fontSize={{ base: "14px", xl: "20px" }}
+                wordBreak="break-all"
+              >
                 <Text>
                   {token.name} ({token.symbol})
                 </Text>

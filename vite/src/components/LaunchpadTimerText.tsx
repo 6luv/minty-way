@@ -18,33 +18,22 @@ const LaunchpadTimerText: FC<LaunchpadTimerTextProps> = ({ schedule }) => {
 
   return (
     <Flex
-      flexDir="column"
-      h="100%"
-      gap={8}
-      justifyContent="center"
-      alignItems="center"
+      w="full"
+      mt={4}
+      gap={2}
+      justifyContent={totalSeconds > 0 ? "space-between" : "center"}
+      flexWrap="wrap"
+      fontSize={{ base: "16px", "2xl": "20px" }}
+      fontWeight="bold"
+      whiteSpace="nowrap"
     >
-      <Flex alignItems="center" gap={16}>
-        <Text fontSize="20px" fontWeight="bold" mt={4}>
-          {phaseText}
+      <Text>{phaseText}</Text>
+      {totalSeconds > 0 && (
+        <Text>
+          {timeLeft.days}일 {timeLeft.hours}시간 {timeLeft.minutes}분{" "}
+          {timeLeft.seconds}초
         </Text>
-        {totalSeconds > 0 && (
-          <Flex justifyContent="center" mt={4} gap={2}>
-            <Text fontWeight="bold" fontSize="20px" textAlign="center">
-              {timeLeft.days}일
-            </Text>
-            <Text fontWeight="bold" fontSize="20px" textAlign="center">
-              {timeLeft.hours}시간
-            </Text>
-            <Text fontWeight="bold" fontSize="20px" textAlign="center">
-              {timeLeft.minutes}분
-            </Text>
-            <Text fontWeight="bold" fontSize="20px" textAlign="center">
-              {timeLeft.seconds}초
-            </Text>
-          </Flex>
-        )}
-      </Flex>
+      )}
     </Flex>
   );
 };

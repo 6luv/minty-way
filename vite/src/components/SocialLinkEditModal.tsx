@@ -56,6 +56,7 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
     <Modal isOpen={isOpen} onClose={onClose} size="5xl" isCentered>
       <ModalOverlay />
       <ModalContent
+        mx={3}
         bgColor="boxColor"
         border="3px solid"
         borderColor="teal"
@@ -97,7 +98,7 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
             </Flex>
             <Flex flexDir="column" color="white" p={4} w="100%">
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -123,7 +124,7 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
             </Flex>
             <Flex flexDir="column" color="white" p={4} w="100%">
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -138,7 +139,9 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 fontWeight="bold"
                 placeholder="텔레그램 주소"
                 value={draft.telegram}
-                onChange={(e) => setDraft({ ...draft, telegram: e.target.value })}
+                onChange={(e) =>
+                  setDraft({ ...draft, telegram: e.target.value })
+                }
                 h="50px"
                 _focus={{
                   bgColor: "gray.700",
@@ -149,7 +152,7 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
             </Flex>
             <Flex flexDir="column" color="white" p={4} w="100%">
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -165,7 +168,9 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 placeholder="디스코드 주소"
                 h="50px"
                 value={draft.discord}
-                onChange={(e) => setDraft({ ...draft, discord: e.target.value })}
+                onChange={(e) =>
+                  setDraft({ ...draft, discord: e.target.value })
+                }
                 _focus={{
                   bgColor: "gray.700",
                   borderColor: "teal",
@@ -175,7 +180,7 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
             </Flex>
             <Flex flexDir="column" color="white" p={4} w="100%">
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -191,7 +196,9 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 placeholder="백서 주소"
                 h="50px"
                 value={draft.whitepaper}
-                onChange={(e) => setDraft({ ...draft, whitepaper: e.target.value })}
+                onChange={(e) =>
+                  setDraft({ ...draft, whitepaper: e.target.value })
+                }
                 _focus={{
                   bgColor: "gray.700",
                   borderColor: "teal",
@@ -201,7 +208,7 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
             </Flex>
             <Flex flexDir="column" color="white" p={4} w="100%">
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -217,7 +224,9 @@ const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
                 placeholder="웹 사이트 주소"
                 h="50px"
                 value={draft.website}
-                onChange={(e) => setDraft({ ...draft, website: e.target.value })}
+                onChange={(e) =>
+                  setDraft({ ...draft, website: e.target.value })
+                }
                 _focus={{
                   bgColor: "gray.700",
                   borderColor: "teal",

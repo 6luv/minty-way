@@ -139,18 +139,18 @@ const Multi: FC = () => {
     <Flex
       flexDir="column"
       w="100%"
-      minH="85vh"
+      px={{ base: 3, lg: 6 }}
+      py={{ base: 4, lg: 8 }}
       alignItems="center"
       bgColor="gray.800"
-      p={4}
     >
       <Flex
         flexDir="column"
         borderWidth="3px"
         borderColor="teal"
-        minW="4xl"
+        w="full"
+        maxW="4xl"
         minH="xs"
-        mt={12}
         mx="auto"
         p="5"
         borderRadius="lg"

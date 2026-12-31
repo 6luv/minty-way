@@ -30,7 +30,10 @@ const HeaderMenu: FC<HeaderMenuProps> = ({ text, menuItem, onLogout }) => {
         rightIcon={<ChevronDownIcon />}
         bgColor="teal"
         variant="filled"
-        w="170px"
+        w={{ base: "130px", md: "140px", xl: "170px" }}
+        px={2}
+        fontSize={{ base: "14px", md: "16px" }}
+        iconSpacing={1}
         _hover={{ bgColor: "teal.400" }}
       >
         <Text className="styled-text" color="white" fontWeight="bold">

@@ -107,7 +107,7 @@ erDiagram
 | 운영 지갑 개인키를 화면의 환경 변수(`VITE_`)로 받아, 빌드하면 브라우저 파일에 들어가는 구조 | 개인키를 쓰는 코드를 화면에서 삭제 |
 | 다중 전송이 방문자의 메인넷(Arbitrum One) 자산을 실제로 보낼 수 있었음 | 거래 코드를 삭제하고 데모 안내로 변경 |
 | 금액을 `Number`로 계산해 약 0.009 ETH를 넘으면 실패 | DB는 `numeric(78)`, 계산은 `BigInt`, 응답은 문자열 |
-| 화면 JS 번들 3,127kB | 1,624kB |
+| 화면 JS 번들 3,127kB | 1,628kB |
 
 ## 기술 결정
 
@@ -153,7 +153,7 @@ npm --prefix vite run build
 
 - **거래와 추첨은 동작하지 않습니다.** 토큰 생성, 전송, 런치패드 참여 화면은 입력까지 해볼 수 있고, 실행하면 데모 안내가 나옵니다. 종료된 런치패드는 종료로만 표시합니다.
 - **스마트 컨트랙트를 그대로 배포하면 안 됩니다.** `vite/contracts`는 2024년 코드 그대로입니다. [Launchpad.sol](vite/contracts/launchpad/Launchpad.sol)의 추첨 결과 입력(`setLotteryResult`)과 판매금 분배(`redemption`)에는 호출자 제한이 없어 누구나 호출할 수 있고, 티켓 가격(`buyTicket`)도 호출자가 넘긴 값을 그대로 씁니다. 다시 쓰려면 권한 검사와 금액 검증부터 고쳐야 합니다.
-- **화면은 데스크톱 기준입니다.** 모바일 전용 디자인은 없습니다.
+- **모바일은 볼 수 있는 수준입니다.** 화면 폭에 맞춰 배치가 바뀌지만, 토큰 관리 표는 휴대폰에서 옆으로 밀어서 봅니다.
 - **다음 단계**는 Neon, Workers, Vercel 배포와 배포 후 확인입니다.
 
 문서는 Spec Kit으로 작성했습니다: [명세](specs/001-public-demo/spec.md), [설계](specs/001-public-demo/plan.md), [작업 목록](specs/001-public-demo/tasks.md), [확인 방법](specs/001-public-demo/quickstart.md)

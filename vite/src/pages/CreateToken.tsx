@@ -3,11 +3,10 @@ import {
   Button,
   Divider,
   Flex,
-  Grid,
-  GridItem,
   Text,
   useDisclosure,
 } from "@chakra-ui/react";
+import PageBox from "../components/PageBox";
 import { FC, useState } from "react";
 import CreateTokenModal from "../components/CreateTokenModal";
 import templateData from "../data/templateData.json";
@@ -32,130 +31,124 @@ const CreateToken: FC = () => {
 
   return (
     <>
-      <Flex
-        w="100%"
-        h="85vh"
-        p={4}
-        my={8}
-        mt={12}
-        maxH="100vh"
-        flexDir="column"
-        justifyContent="flex-start"
-        alignItems="center"
-        bgColor="backgroundColor"
-        color="white"
-      >
-        <Box
-          w="80%"
-          h="85vh"
-          p={6}
-          borderRadius="lg"
-          bgColor="boxColor"
-          boxShadow="lg"
-          border="3px solid"
-          borderColor="teal"
-        >
-          <Flex justifyContent="space-between" alignItems="center" mb={6}>
-            <Text fontSize="2xl" fontWeight="bold">
-              토큰 생성
-            </Text>
-            <Button
-              bgColor="teal"
-              w="170px"
-              _hover={{ bgColor: "teal.400" }}
-              onClick={handleCreateToken}
+      <PageBox>
+        <Flex justifyContent="space-between" alignItems="center" mb={6}>
+          <Text fontSize="2xl" fontWeight="bold">
+            토큰 생성
+          </Text>
+          <Button
+            bgColor="teal"
+            w={{ base: "100px", md: "170px" }}
+            _hover={{ bgColor: "teal.400" }}
+            onClick={handleCreateToken}
+          >
+            <Text
+              color="white"
+              fontWeight="bold"
+              fontSize={{ base: "16px", "2xl": "20px" }}
             >
-              <Text color="white" fontWeight="bold" fontSize="20px">
-                생성
-              </Text>
-            </Button>
-          </Flex>
-          <Divider mb={4} borderColor="gray.600" />
-          <Grid templateColumns="repeat(12, 1fr)" mb={4}>
-            <GridItem colSpan={2}>
-              <Text fontSize="lg" fontWeight="bold" color="gray.400">
-                토큰 이름
-              </Text>
-            </GridItem>
-            <GridItem colSpan={2} ml={4}>
-              <Text fontSize="lg" fontWeight="bold" color="gray.400">
-                토큰 설명
-              </Text>
-            </GridItem>
-          </Grid>
-          <Divider mb={8} borderColor="white" />
-          <Flex flexDir="column" gap={8}>
-            {templateData.map((v, i) => (
-              <Box
-                key={i}
+              생성
+            </Text>
+          </Button>
+        </Flex>
+        <Divider mb={4} borderColor="gray.600" />
+        <Flex display={{ base: "none", md: "flex" }} px={4} mb={4}>
+          <Box w={{ base: "150px", xl: "200px" }}>
+            <Text fontSize="lg" fontWeight="bold" color="gray.400">
+              토큰 이름
+            </Text>
+          </Box>
+          <Box>
+            <Text fontSize="lg" fontWeight="bold" color="gray.400">
+              토큰 설명
+            </Text>
+          </Box>
+        </Flex>
+        <Divider mb={8} borderColor="white" />
+        <Flex flexDir="column" gap={{ base: 4, "2xl": 8 }}>
+          {templateData.map((v, i) => (
+            <Box
+              key={i}
+              w="full"
+              minH={{ base: "160px", "2xl": "200px" }}
+              display="flex"
+              p="4"
+              borderRadius="md"
+              boxShadow="lg"
+              border={`1px solid ${
+                selectedTemplateIndex === i ? "teal" : "white"
+              }`}
+              bgColor={selectedTemplateIndex === i ? "teal.800" : "boxColor"}
+              cursor="pointer"
+              onClick={() => handleBoxClick(i)}
+              transition="background-color 0.3s ease"
+            >
+              <Flex
                 w="full"
-                h="200px"
-                p="4"
-                borderRadius="md"
-                boxShadow="lg"
-                border={`1px solid ${
-                  selectedTemplateIndex === i ? "teal" : "white"
-                }`}
-                bgColor={selectedTemplateIndex === i ? "teal.800" : "boxColor"}
-                cursor="pointer"
-                onClick={() => handleBoxClick(i)}
-                transition="background-color 0.3s ease"
+                flexDir={{ base: "column", md: "row" }}
+                gap={{ base: 3, md: 0 }}
               >
-                <Flex h="full">
+                <Flex
+                  w={{ base: "full", md: "150px", xl: "200px" }}
+                  flexShrink={0}
+                  justifyContent="center"
+                  alignItems="center"
+                  flexDir="column"
+                >
+                  <Text fontSize="24px" fontWeight="bold">
+                    {v.template}
+                  </Text>
+                  <Text
+                    fontSize={{ base: "16px", "2xl": "20px" }}
+                    fontWeight="bold"
+                  >
+                    {v.price}
+                  </Text>
+                </Flex>
+                <Flex flexDir="column" flex={1} minW={0}>
                   <Flex
-                    w="20%"
+                    justifyContent="space-between"
+                    alignItems="center"
+                    flexWrap="wrap"
+                    columnGap={4}
+                  >
+                    {v.properties.map((v, i) => (
+                      <Text
+                        key={i}
+                        fontWeight="bold"
+                        fontSize={{ base: "16px", "2xl": "20px" }}
+                        borderBottom="2px"
+                        borderColor="teal"
+                        _focus={{ borderColor: "white" }}
+                        p={2}
+                      >
+                        {v.key}
+                      </Text>
+                    ))}
+                  </Flex>
+                  <Flex
+                    flex={1}
+                    border="2px"
+                    borderColor="teal"
+                    mt={4}
+                    p={2}
+                    rounded="md"
                     justifyContent="center"
                     alignItems="center"
-                    flexDir="column"
                   >
-                    <Text fontSize="24px" fontWeight="bold">
-                      {v.template}
-                    </Text>
-                    <Text fontSize="20px" fontWeight="bold">
-                      {v.price}
-                    </Text>
-                  </Flex>
-                  <Flex flexDir="column" w="full">
-                    <Flex
-                      h="40%"
-                      justifyContent="space-between"
-                      alignItems="center"
+                    <Text
+                      fontWeight="bold"
+                      fontSize={{ base: "16px", "2xl": "20px" }}
                     >
-                      {v.properties.map((v, i) => (
-                        <Text
-                          key={i}
-                          fontWeight="bold"
-                          fontSize="20px"
-                          borderBottom="2px"
-                          borderColor="teal"
-                          _focus={{ borderColor: "white" }}
-                          p={2}
-                        >
-                          {v.key}
-                        </Text>
-                      ))}
-                    </Flex>
-                    <Flex
-                      h="full"
-                      border="2px"
-                      borderColor="teal"
-                      mt={4}
-                      p={2}
-                      rounded="md"
-                      justifyContent="center"
-                      alignItems="center"
-                    >
-                      <Text fontWeight="bold" fontSize="20px">
-                        {v.description}
-                      </Text>
-                    </Flex>
+                      {v.description}
+                    </Text>
                   </Flex>
                 </Flex>
-              </Box>
-            ))}
-          </Flex>
-        </Box>
-      </Flex>
+              </Flex>
+            </Box>
+          ))}
+        </Flex>
+      </PageBox>
       <CreateTokenModal
         isOpen={isOpen}
         onClose={onClose}

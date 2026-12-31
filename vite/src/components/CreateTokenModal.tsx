@@ -33,9 +33,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
   const [symbol, setSymbol] = useState<string>("");
   const [initialSupply, setInitialSupply] = useState<number>(0);
   const { wallet } = useOutletContext<OutletContext>();
-  const [tokenOwner, setTokenOwner] = useState<string>(
-    wallet?.address ?? ""
-  );
+  const [tokenOwner, setTokenOwner] = useState<string>(wallet?.address ?? "");
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [selectedFileName, setSelectedFileName] = useState<string>("");
   const { showToast } = useToastNotification();
@@ -90,6 +88,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
     <Modal isOpen={isOpen} onClose={handleClose} size="6xl" isCentered>
       <ModalOverlay />
       <ModalContent
+        mx={3}
         bgColor="boxColor"
         border="3px solid"
         borderColor="teal"
@@ -104,8 +103,17 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
         <Divider mb={4} borderColor="gray.600" />
         <ModalBody>
           <Flex flexDir="column" gap={4}>
-            <Flex justifyContent="center" gap={2}>
-              <Flex flexDir="column" color="white" p={4} w="25%">
+            <Flex
+              flexDir={{ base: "column", lg: "row" }}
+              justifyContent="center"
+              gap={2}
+            >
+              <Flex
+                flexDir="column"
+                color="white"
+                p={4}
+                w={{ base: "full", lg: "25%" }}
+              >
                 <Flex h="40px" justifyContent="start" alignItems="center">
                   <Text fontWeight="bold" fontSize="20px">
                     토큰 이름
@@ -125,9 +133,14 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   }}
                 />
               </Flex>
-              <Flex flexDir="column" color="white" p={4} w="25%">
+              <Flex
+                flexDir="column"
+                color="white"
+                p={4}
+                w={{ base: "full", lg: "25%" }}
+              >
                 <Flex
-                  w="45%"
+                  w="full"
                   h="40px"
                   justifyContent="start"
                   alignItems="center"
@@ -151,9 +164,14 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
                   }}
                 />
               </Flex>
-              <Flex flexDir="column" color="white" p={4} w="34%">
+              <Flex
+                flexDir="column"
+                color="white"
+                p={4}
+                w={{ base: "full", lg: "34%" }}
+              >
                 <Flex
-                  w="45%"
+                  w="full"
                   h="40px"
                   justifyContent="start"
                   alignItems="center"
@@ -190,7 +208,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
               </Flex>
             </Flex>
             <Flex justifyContent="center" gap={8}>
-              <Flex flexDir="column" p={4} w="85%">
+              <Flex flexDir="column" p={4} w={{ base: "full", lg: "85%" }}>
                 <Flex flexDir="column" alignItems="start" mb={2} gap={1}>
                   <Text fontWeight="bold" fontSize="20px" color="white">
                     초기 토큰 발행량
@@ -217,7 +235,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
               </Flex>
             </Flex>
             <Flex justifyContent="center" gap={8}>
-              <Flex flexDir="column" p={4} w="85%">
+              <Flex flexDir="column" p={4} w={{ base: "full", lg: "85%" }}>
                 <Flex flexDir="column" alignItems="start" mb={2} gap={1}>
                   <Text fontWeight="bold" fontSize="20px" color="white">
                     최대 토큰 발행량
@@ -246,7 +264,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
               </Flex>
             </Flex>
             <Flex justifyContent="center" gap={8}>
-              <Flex flexDir="column" p={4} w="85%">
+              <Flex flexDir="column" p={4} w={{ base: "full", lg: "85%" }}>
                 <Flex flexDir="column" alignItems="start" mb={2} gap={1}>
                   <Text fontWeight="bold" fontSize="20px" color="white">
                     토큰 소유자
@@ -274,7 +292,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
             </Flex>
             {templateIndex !== 0 && (
               <Flex justifyContent="center" gap={8}>
-                <Flex p={4} w="85%">
+                <Flex p={4} w={{ base: "full", lg: "85%" }}>
                   <Flex
                     flexDir="column"
                     alignItems="start"
@@ -308,7 +326,7 @@ const CreateTokenModal: FC<CreateTokenModalProps> = ({
             )}
             {templateIndex === 2 && (
               <Flex justifyContent="center" gap={8}>
-                <Flex p={4} w="85%">
+                <Flex p={4} w={{ base: "full", lg: "85%" }}>
                   <Flex
                     flexDir="column"
                     alignItems="start"

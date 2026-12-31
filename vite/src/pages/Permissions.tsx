@@ -31,6 +31,7 @@ import {
   TabPanel,
   TabIndicator,
 } from "@chakra-ui/react";
+import PageBox from "../components/PageBox";
 import { TbCaretDownFilled } from "react-icons/tb";
 import { useApi, withQuery } from "../api/client";
 import { List, TokenSummary } from "../api/types";
@@ -71,7 +72,6 @@ const Permissions: React.FC = () => {
     withQuery("/api/tokens", query)
   );
   const tokenList = data?.items ?? [];
-
 
   const permissionTypeMap: { [key: string]: string } = {
     mintable: "발행권한",
@@ -115,378 +115,357 @@ const Permissions: React.FC = () => {
   return (
     <>
       <Tabs position="relative" variant="unstyled">
-        <Flex
-          w="100%"
-          h="85vh"
-          p={4}
-          my={8}
-          mt={12}
-          maxH="85vh"
-          flexDir="column"
-          justifyContent="flex-start"
-          alignItems="center"
-          bgColor="backgroundColor"
-          color="white"
-        >
-          <Box
-            w="80%"
-            h="85vh"
-            p={6}
-            borderRadius="lg"
-            bg="boxColor"
-            boxShadow="lg"
-            border="3px solid"
-            borderColor="teal"
+        <PageBox>
+          <Flex
+            justifyContent="space-between"
+            alignItems="center"
+            flexWrap="wrap"
+            gap={4}
+            mb={6}
           >
-            <Flex justifyContent="space-between" alignItems="center" mb={6}>
-              <TabList>
-                <Tab>
-                  <Text fontSize="2xl" fontWeight="bold">
-                    토큰 관리
-                  </Text>
-                </Tab>
-                <Tab>
-                  <Text fontSize="2xl" fontWeight="bold">
-                    권한 관리
-                  </Text>
-                </Tab>
-              </TabList>
+            <TabList>
+              <Tab>
+                <Text fontSize={{ base: "lg", lg: "2xl" }} fontWeight="bold">
+                  토큰 관리
+                </Text>
+              </Tab>
+              <Tab>
+                <Text fontSize={{ base: "lg", lg: "2xl" }} fontWeight="bold">
+                  권한 관리
+                </Text>
+              </Tab>
+            </TabList>
 
-              <SearchInput
-                onSearch={setQuery}
-                width="300px"
-                placeholder="토큰 검색"
-              />
-            </Flex>
-            <TabIndicator
-              mt="-1.5px"
-              height="4px"
-              bg="teal"
-              borderRadius="1px"
+            <SearchInput
+              onSearch={setQuery}
+              width={{ base: "full", md: "300px" }}
+              placeholder="토큰 검색"
             />
-            <Divider mb={4} borderColor="gray.600" />
+          </Flex>
+          <TabIndicator mt="-1.5px" height="4px" bg="teal" borderRadius="1px" />
+          <Divider mb={4} borderColor="gray.600" />
 
-            <Box className="styled-scrollbar">
-              <TabPanels>
-                <TabPanel>
-                  <Table variant="simple">
-                    <Thead>
-                      <Tr>
-                        <Th
-                          w="13%"
-                          fontSize="md"
-                          fontWeight="bold"
-                          color="gray.400"
-                        >
-                          토큰 이름
-                        </Th>
-                        <Th
-                          w="20%"
-                          fontSize="md"
-                          fontWeight="bold"
-                          color="gray.400"
-                        >
-                          컨트랙트 주소
-                        </Th>
-                        <Th
-                          w="45%"
-                          textAlign="left"
-                          fontSize="md"
-                          fontWeight="bold"
-                          color="gray.400"
-                        >
-                          토큰 및 사용자 관리
-                        </Th>
-                      </Tr>
-                    </Thead>
-                    <Tbody>
-                      {tokenList.map((data) => (
-                        <Tr key={data.address} _hover={{ bg: "hoverColor" }}>
-                          <Td>
-                            <Flex alignItems="center">
-                              <TokenImage
-                                src={data.imageUrl}
-                                alt={`${data.name} 이미지`}
-                                borderRadius="full"
-                                boxSize="40px"
-                                mr={3}
-                                _hover={{
-                                  transform: "scale(1.05)",
-                                  transition: "transform 0.2s ease-in-out",
-                                }}
-                              />
-                              <Text fontWeight="bold" color="white">
-                                {data.name}
-                              </Text>
-                            </Flex>
-                          </Td>
-                          <Td>
-                            <Flex alignItems="center" gap={1}>
-                              <Text
-                                mr={2}
-                                wordBreak="break-all"
-                                color="teal.300"
-                                fontWeight="bold"
-                                w="40%"
-                              >
-                                {truncateAddress(data.address)}
-                              </Text>
-                              <CopyAddressButton
-                                address={data.address}
-                                size="sm"
-                                onCopy={handleCopyAddress}
-                              />
-                              <ExternalLinkButton size="sm" />
-                            </Flex>
-                          </Td>
-                          <Td textAlign="left">
-                            {/* 토큰 관리 그룹 */}
-                            <Menu>
-                              <MenuButton
-                                as={Button}
-                                size="sm"
-                                colorScheme="teal"
-                                variant="solid"
-                                rightIcon={<TbCaretDownFilled />}
-                                mr={2}
-                                _hover={{ bg: "teal.600" }}
-                                isDisabled={
-                                  data.kind === "meme"
-                                }
-                              >
-                                토큰 관리
-                              </MenuButton>
-                              <MenuList bgColor={"gray.700"} color="white">
-                                {/* 토큰 관리 메뉴 */}
-                                {[
-                                  ["추가발행", "소각"], // 첫 번째 그룹: Mint와 Burn
-                                  ["복구"], // 두 번째 그룹: Recover
-                                ]
-                                  .filter((_, groupIndex) => {
-                                    if (data.kind === "basic") {
-                                      return groupIndex === 0;
-                                    } else if (data.kind === "pro") {
-                                      return true;
-                                    }
-                                    return false;
-                                  })
-                                  .map((group, groupIndex) => (
-                                    <React.Fragment key={groupIndex}>
-                                      {group.map((actionType) => (
-                                        <MenuItem
-                                          key={actionType}
-                                          bgColor={"gray.700"}
-                                          _hover={{ bg: "teal.600" }}
-                                          onClick={() => {
-                                            handleOpenActionModal(
-                                              data.name,
-                                              actionType
-                                            );
-                                          }}
-                                        >
-                                          <Text fontWeight="bold">
-                                            {actionType}
-                                          </Text>
-                                          {/* 실행 */}
-                                        </MenuItem>
-                                      ))}
-                                      {data.kind === "pro" &&
-                                        groupIndex === 0 && <Divider my={1} />}
-                                      {/* 첫 번째 그룹 뒤에 구분선 추가 */}
-                                    </React.Fragment>
-                                  ))}
-                              </MenuList>
-                            </Menu>
-
-                            {/* 사용자 관리 그룹 */}
-                            <Menu>
-                              <MenuButton
-                                as={Button}
-                                size="sm"
-                                colorScheme="teal"
-                                variant="solid"
-                                rightIcon={<TbCaretDownFilled />}
-                                mr={2}
-                                _hover={{ bg: "teal.600" }}
-                                isDisabled={
-                                  data.kind !== "pro"
-                                }
-                              >
-                                사용자 관리
-                              </MenuButton>
-                              <MenuList bgColor={"gray.700"} color="white">
-                                {[
-                                  ["주소 동결", "주소 동결 해제"],
-                                  ["블랙리스트 등록", "블랙리스트 해제"],
-                                ].map((group, groupIndex) => (
+          <Box overflowX={{ base: "auto", lg: "visible" }}>
+            <TabPanels>
+              <TabPanel px={{ base: 0, xl: 4 }}>
+                <Table
+                  variant="simple"
+                  minW={{ base: "720px", lg: 0 }}
+                  sx={{ "th, td": { px: { base: 2, xl: 6 } } }}
+                >
+                  <Thead>
+                    <Tr>
+                      <Th
+                        w="13%"
+                        fontSize="md"
+                        fontWeight="bold"
+                        color="gray.400"
+                      >
+                        토큰 이름
+                      </Th>
+                      <Th
+                        w="20%"
+                        fontSize="md"
+                        fontWeight="bold"
+                        color="gray.400"
+                      >
+                        컨트랙트 주소
+                      </Th>
+                      <Th
+                        w="45%"
+                        textAlign="left"
+                        fontSize="md"
+                        fontWeight="bold"
+                        color="gray.400"
+                      >
+                        토큰 및 사용자 관리
+                      </Th>
+                    </Tr>
+                  </Thead>
+                  <Tbody>
+                    {tokenList.map((data) => (
+                      <Tr key={data.address} _hover={{ bg: "hoverColor" }}>
+                        <Td>
+                          <Flex alignItems="center">
+                            <TokenImage
+                              src={data.imageUrl}
+                              alt={`${data.name} 이미지`}
+                              borderRadius="full"
+                              boxSize="40px"
+                              mr={3}
+                              _hover={{
+                                transform: "scale(1.05)",
+                                transition: "transform 0.2s ease-in-out",
+                              }}
+                            />
+                            <Text fontWeight="bold" color="white">
+                              {data.name}
+                            </Text>
+                          </Flex>
+                        </Td>
+                        <Td>
+                          <Flex alignItems="center" gap={1}>
+                            <Text
+                              mr={2}
+                              whiteSpace="nowrap"
+                              color="teal.300"
+                              fontWeight="bold"
+                            >
+                              {truncateAddress(data.address)}
+                            </Text>
+                            <CopyAddressButton
+                              address={data.address}
+                              size="sm"
+                              onCopy={handleCopyAddress}
+                            />
+                            <ExternalLinkButton size="sm" />
+                          </Flex>
+                        </Td>
+                        <Td textAlign="left">
+                          {/* 토큰 관리 그룹 */}
+                          <Menu>
+                            <MenuButton
+                              as={Button}
+                              size="sm"
+                              colorScheme="teal"
+                              variant="solid"
+                              rightIcon={<TbCaretDownFilled />}
+                              mr={2}
+                              my={1}
+                              _hover={{ bg: "teal.600" }}
+                              isDisabled={data.kind === "meme"}
+                            >
+                              토큰 관리
+                            </MenuButton>
+                            <MenuList bgColor={"gray.700"} color="white">
+                              {/* 토큰 관리 메뉴 */}
+                              {[
+                                ["추가발행", "소각"], // 첫 번째 그룹: Mint와 Burn
+                                ["복구"], // 두 번째 그룹: Recover
+                              ]
+                                .filter((_, groupIndex) => {
+                                  if (data.kind === "basic") {
+                                    return groupIndex === 0;
+                                  } else if (data.kind === "pro") {
+                                    return true;
+                                  }
+                                  return false;
+                                })
+                                .map((group, groupIndex) => (
                                   <React.Fragment key={groupIndex}>
                                     {group.map((actionType) => (
                                       <MenuItem
                                         key={actionType}
                                         bgColor={"gray.700"}
                                         _hover={{ bg: "teal.600" }}
-                                        onClick={() =>
+                                        onClick={() => {
                                           handleOpenActionModal(
                                             data.name,
                                             actionType
-                                          )
-                                        }
+                                          );
+                                        }}
                                       >
-                                        {actionType}
+                                        <Text fontWeight="bold">
+                                          {actionType}
+                                        </Text>
                                         {/* 실행 */}
                                       </MenuItem>
                                     ))}
-                                    {groupIndex < 1 && <Divider my={1} />}
+                                    {data.kind === "pro" &&
+                                      groupIndex === 0 && <Divider my={1} />}
+                                    {/* 첫 번째 그룹 뒤에 구분선 추가 */}
                                   </React.Fragment>
                                 ))}
-                              </MenuList>
-                            </Menu>
-                          </Td>
-                        </Tr>
-                      ))}
-                    </Tbody>
-                  </Table>
-                </TabPanel>
+                            </MenuList>
+                          </Menu>
 
-                <TabPanel>
-                  <Table variant="simple">
-                    <Thead>
-                      <Tr>
-                        <Th
-                          w="13%"
-                          fontSize="md"
-                          fontWeight="bold"
-                          color="gray.400"
-                        >
-                          토큰 이름
-                        </Th>
-                        <Th
-                          w="20%"
-                          fontSize="md"
-                          fontWeight="bold"
-                          color="gray.400"
-                        >
-                          컨트랙트 주소
-                        </Th>
-                        <Th
-                          w="45%"
-                          textAlign="left"
-                          fontSize="md"
-                          fontWeight="bold"
-                          color="gray.400"
-                        >
-                          권한 및 기능 관리
-                        </Th>
+                          {/* 사용자 관리 그룹 */}
+                          <Menu>
+                            <MenuButton
+                              as={Button}
+                              size="sm"
+                              colorScheme="teal"
+                              variant="solid"
+                              rightIcon={<TbCaretDownFilled />}
+                              mr={2}
+                              my={1}
+                              _hover={{ bg: "teal.600" }}
+                              isDisabled={data.kind !== "pro"}
+                            >
+                              사용자 관리
+                            </MenuButton>
+                            <MenuList bgColor={"gray.700"} color="white">
+                              {[
+                                ["주소 동결", "주소 동결 해제"],
+                                ["블랙리스트 등록", "블랙리스트 해제"],
+                              ].map((group, groupIndex) => (
+                                <React.Fragment key={groupIndex}>
+                                  {group.map((actionType) => (
+                                    <MenuItem
+                                      key={actionType}
+                                      bgColor={"gray.700"}
+                                      _hover={{ bg: "teal.600" }}
+                                      onClick={() =>
+                                        handleOpenActionModal(
+                                          data.name,
+                                          actionType
+                                        )
+                                      }
+                                    >
+                                      {actionType}
+                                      {/* 실행 */}
+                                    </MenuItem>
+                                  ))}
+                                  {groupIndex < 1 && <Divider my={1} />}
+                                </React.Fragment>
+                              ))}
+                            </MenuList>
+                          </Menu>
+                        </Td>
                       </Tr>
-                    </Thead>
-                    <Tbody>
-                      {tokenList.map((data) => (
-                        <Tr key={data.address} _hover={{ bg: "hoverColor" }}>
-                          <Td>
-                            <Flex alignItems="center">
-                              <TokenImage
-                                src={data.imageUrl}
-                                alt={`${data.name} 이미지`}
-                                borderRadius="full"
-                                boxSize="40px"
-                                mr={3}
-                                _hover={{
-                                  transform: "scale(1.05)",
-                                  transition: "transform 0.2s ease-in-out",
-                                }}
-                              />
-                              <Text fontWeight="bold" color="white">
-                                {data.name}
-                              </Text>
-                            </Flex>
-                          </Td>
-                          <Td>
-                            <Flex alignItems="center" gap={1}>
-                              <Text
-                                mr={2}
-                                wordBreak="break-all"
-                                color="teal.300"
-                                fontWeight="bold"
-                                w="40%"
-                              >
-                                {truncateAddress(data.address)}
-                              </Text>
-                              <CopyAddressButton
-                                address={data.address}
-                                size="sm"
-                                onCopy={handleCopyAddress}
-                              />
-                              <ExternalLinkButton size="sm" />
-                            </Flex>
-                          </Td>
-                          <Td textAlign="left">
-                            {Object.entries(data.permissions).map(
-                              ([roleType, value]) => (
-                                <Menu key={roleType}>
-                                  <MenuButton
-                                    as={Button}
-                                    size="sm"
-                                    colorScheme="teal"
-                                    variant="solid"
-                                    rightIcon={<TbCaretDownFilled />}
-                                    mr={2}
-                                    isDisabled={value ? false : true}
+                    ))}
+                  </Tbody>
+                </Table>
+              </TabPanel>
+
+              <TabPanel px={{ base: 0, xl: 4 }}>
+                <Table
+                  variant="simple"
+                  minW={{ base: "720px", lg: 0 }}
+                  sx={{ "th, td": { px: { base: 2, xl: 6 } } }}
+                >
+                  <Thead>
+                    <Tr>
+                      <Th
+                        w="13%"
+                        fontSize="md"
+                        fontWeight="bold"
+                        color="gray.400"
+                      >
+                        토큰 이름
+                      </Th>
+                      <Th
+                        w="20%"
+                        fontSize="md"
+                        fontWeight="bold"
+                        color="gray.400"
+                      >
+                        컨트랙트 주소
+                      </Th>
+                      <Th
+                        w="45%"
+                        textAlign="left"
+                        fontSize="md"
+                        fontWeight="bold"
+                        color="gray.400"
+                      >
+                        권한 및 기능 관리
+                      </Th>
+                    </Tr>
+                  </Thead>
+                  <Tbody>
+                    {tokenList.map((data) => (
+                      <Tr key={data.address} _hover={{ bg: "hoverColor" }}>
+                        <Td>
+                          <Flex alignItems="center">
+                            <TokenImage
+                              src={data.imageUrl}
+                              alt={`${data.name} 이미지`}
+                              borderRadius="full"
+                              boxSize="40px"
+                              mr={3}
+                              _hover={{
+                                transform: "scale(1.05)",
+                                transition: "transform 0.2s ease-in-out",
+                              }}
+                            />
+                            <Text fontWeight="bold" color="white">
+                              {data.name}
+                            </Text>
+                          </Flex>
+                        </Td>
+                        <Td>
+                          <Flex alignItems="center" gap={1}>
+                            <Text
+                              mr={2}
+                              whiteSpace="nowrap"
+                              color="teal.300"
+                              fontWeight="bold"
+                            >
+                              {truncateAddress(data.address)}
+                            </Text>
+                            <CopyAddressButton
+                              address={data.address}
+                              size="sm"
+                              onCopy={handleCopyAddress}
+                            />
+                            <ExternalLinkButton size="sm" />
+                          </Flex>
+                        </Td>
+                        <Td textAlign="left">
+                          {Object.entries(data.permissions).map(
+                            ([roleType, value]) => (
+                              <Menu key={roleType}>
+                                <MenuButton
+                                  as={Button}
+                                  size="sm"
+                                  colorScheme="teal"
+                                  variant="solid"
+                                  rightIcon={<TbCaretDownFilled />}
+                                  mr={2}
+                                  my={1}
+                                  isDisabled={value ? false : true}
+                                  _hover={{ bg: "teal.600" }}
+                                >
+                                  {permissionTypeMap[roleType]}
+                                </MenuButton>
+                                <MenuList bgColor={"gray.700"} color="white">
+                                  <MenuItem
+                                    bgColor={"gray.700"}
                                     _hover={{ bg: "teal.600" }}
+                                    onClick={() => {
+                                      setSelectedTokenName(data.name);
+                                      setSelectedRoleType(
+                                        permissionTypeMap[roleType]
+                                      );
+                                      onOpen();
+                                    }}
                                   >
-                                    {permissionTypeMap[roleType]}
-                                  </MenuButton>
-                                  <MenuList bgColor={"gray.700"} color="white">
-                                    <MenuItem
-                                      bgColor={"gray.700"}
-                                      _hover={{ bg: "teal.600" }}
-                                      onClick={() => {
-                                        setSelectedTokenName(
-                                          data.name
-                                        );
-                                        setSelectedRoleType(
-                                          permissionTypeMap[roleType]
-                                        );
-                                        onOpen();
-                                      }}
-                                    >
-                                      {permissionTypeMap[roleType]} 관리하기
-                                    </MenuItem>
-                                    <MenuItem
-                                      bgColor={"gray.700"}
-                                      _hover={{ bg: "teal.600" }}
-                                      onClick={() => {
-                                        setSelectedTokenName(
-                                          data.name
-                                        );
-                                        setSelectedRoleType(
-                                          permissionTypeMap[roleType]
-                                        );
-                                        onRevokeModalOpen();
-                                      }}
-                                    >
-                                      권한 및 기능 없애기
-                                    </MenuItem>
-                                  </MenuList>
-                                </Menu>
-                              )
-                            )}
-                          </Td>
-                        </Tr>
-                      ))}
-                    </Tbody>
-                  </Table>
-                </TabPanel>
-              </TabPanels>
-              {tokenList.length === 0 && (
-                <StatusMessage
-                  error={error}
-                  onRetry={retry}
-                  emptyText={data && "검색 결과가 없습니다."}
-                />
-              )}
-            </Box>
+                                    {permissionTypeMap[roleType]} 관리하기
+                                  </MenuItem>
+                                  <MenuItem
+                                    bgColor={"gray.700"}
+                                    _hover={{ bg: "teal.600" }}
+                                    onClick={() => {
+                                      setSelectedTokenName(data.name);
+                                      setSelectedRoleType(
+                                        permissionTypeMap[roleType]
+                                      );
+                                      onRevokeModalOpen();
+                                    }}
+                                  >
+                                    권한 및 기능 없애기
+                                  </MenuItem>
+                                </MenuList>
+                              </Menu>
+                            )
+                          )}
+                        </Td>
+                      </Tr>
+                    ))}
+                  </Tbody>
+                </Table>
+              </TabPanel>
+            </TabPanels>
+            {tokenList.length === 0 && (
+              <StatusMessage
+                error={error}
+                onRetry={retry}
+                emptyText={data && "검색 결과가 없습니다."}
+              />
+            )}
           </Box>
-        </Flex>
+        </PageBox>
       </Tabs>
       {/* 권한 관리 모달 */}
       <Modal isOpen={isOpen} onClose={onClose}>
@@ -517,20 +496,14 @@ const Permissions: React.FC = () => {
             />
           </ModalBody>
           <ModalFooter>
-            <Button
-              colorScheme="blue"
-              mr={3}
-              onClick={handleRoleAction}
-            >
+            <Button colorScheme="blue" mr={3} onClick={handleRoleAction}>
               <Text fontWeight="bold">권한 부여</Text>
             </Button>
             <Button
               colorScheme="red"
               mr={3}
               onClick={handleRoleAction}
-              isDisabled={
-                selectedRoleType === "소유권변경"
-              }
+              isDisabled={selectedRoleType === "소유권변경"}
             >
               <Text fontWeight="bold">권한 회수</Text>
             </Button>
@@ -566,11 +539,7 @@ const Permissions: React.FC = () => {
             </Text>
           </ModalBody>
           <ModalFooter>
-            <Button
-              colorScheme="red"
-              mr={3}
-              onClick={handleRevokeRole}
-            >
+            <Button colorScheme="red" mr={3} onClick={handleRevokeRole}>
               권한 없애기
             </Button>
             <Button
@@ -663,11 +632,7 @@ const Permissions: React.FC = () => {
             )}
           </ModalBody>
           <ModalFooter>
-            <Button
-              colorScheme="blue"
-              mr={3}
-              onClick={handleExecuteAction}
-            >
+            <Button colorScheme="blue" mr={3} onClick={handleExecuteAction}>
               <Text fontWeight="bold">실행</Text>
             </Button>
             <Button

@@ -6,14 +6,12 @@ import {
   Grid,
   GridItem,
   Input,
-  InputGroup,
   Step,
   StepDescription,
   StepIcon,
   StepIndicator,
   StepNumber,
   Stepper,
-  StepSeparator,
   StepStatus,
   StepTitle,
   Text,
@@ -43,7 +41,7 @@ const LaunchpadDetail: FC = () => {
 
   if (!data) {
     return (
-      <Flex w="100%" h="85vh">
+      <Flex w="100%" h="70vh">
         <StatusMessage
           error={error}
           onRetry={retry}
@@ -109,20 +107,19 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
 
   return (
     <Flex
-      w="100%"
-      h="85vh"
-      p={4}
+      flexDir={{ base: "column", lg: "row" }}
       justifyContent="center"
-      alignItems="center"
-      my={8}
-      mt={12}
-      maxH="100vh"
+      alignItems={{ base: "stretch", lg: "flex-start" }}
+      maxW="1500px"
+      mx="auto"
+      px={{ base: 3, lg: 6 }}
+      py={{ base: 4, lg: 8 }}
       color="white"
-      gap={8}
+      gap={{ base: 4, "2xl": 8 }}
     >
       <Flex
-        w="60%"
-        h="82vh"
+        flex={1}
+        minW={0}
         borderRadius="lg"
         bgColor="boxColor"
         boxShadow="lg"
@@ -137,7 +134,16 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
           justifyContent="center"
           alignItems="center"
         >
-          <Stepper size="lg" colorScheme="teal" index={step} w="full" p={4}>
+          <Stepper
+            size={{ base: "md", "2xl": "lg" }}
+            colorScheme="teal"
+            index={step}
+            w="full"
+            p={4}
+            display="grid"
+            gridTemplateColumns={{ base: "1fr", sm: "repeat(2, 1fr)" }}
+            gap={3}
+          >
             {steps.map((step, index) => (
               <Step key={index}>
                 <StepIndicator>
@@ -162,32 +168,25 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
                     </Text>
                   </StepDescription>
                 </Box>
-                <StepSeparator />
               </Step>
             ))}
           </Stepper>
-          <Divider mb={4} borderColor="gray.600" />
+          <Divider borderColor="gray.600" />
         </Flex>
         <Flex
           flexDir="column"
-          h="100%"
           alignItems="center"
-          justifyContent="center"
           gap={4}
-          p={8}
-          className="styled-scrollbar"
+          p={{ base: 4, "2xl": 8 }}
         >
-          <Flex flexDir="column" gap={4} mt={32}>
-            <TokenImage
-              src={launchpad.imageUrl}
-              alt={launchpad.name}
-              w="600px"
-              h="auto"
-              objectFit="contain"
-              rounded="lg"
-              mt={20}
-            />
-          </Flex>
+          <TokenImage
+            src={launchpad.imageUrl}
+            alt={launchpad.name}
+            w="full"
+            h={{ base: "240px", md: "320px", "2xl": "420px" }}
+            objectFit="cover"
+            rounded="lg"
+          />
           <Flex
             flexDir="column"
             justifyContent="space-between"
@@ -220,8 +219,12 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
               <Text fontWeight="bold" fontSize="20px" mb={2}>
                 토큰 주소
               </Text>
-              <Flex alignItems="center" justifyContent="space-between">
-                <Text fontWeight="bold" fontSize="24px">
+              <Flex alignItems="center" justifyContent="space-between" gap={2}>
+                <Text
+                  fontWeight="bold"
+                  fontSize={{ base: "16px", xl: "18px", "2xl": "24px" }}
+                  wordBreak="break-all"
+                >
                   {launchpad.tokenAddress}
                 </Text>
                 <CopyAddressButton
@@ -243,8 +246,12 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
               <Text fontWeight="bold" fontSize="20px" mb={2}>
                 Owner 주소
               </Text>
-              <Flex alignItems="center" justifyContent="space-between">
-                <Text fontWeight="bold" fontSize="24px">
+              <Flex alignItems="center" justifyContent="space-between" gap={2}>
+                <Text
+                  fontWeight="bold"
+                  fontSize={{ base: "16px", xl: "18px", "2xl": "24px" }}
+                  wordBreak="break-all"
+                >
                   {launchpad.ownerAddress}
                 </Text>
                 <CopyAddressButton
@@ -255,17 +262,8 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
               </Flex>
             </Box>
           </Flex>
-          <Grid
-            w="full"
-            templateColumns="repeat(2, 1fr)"
-            gap={4}
-            justifyContent="center"
-            alignItems="center"
-            h="40vh"
-            mt={4}
-          >
+          <Grid w="full" templateColumns="repeat(2, 1fr)" gap={4} mt={4}>
             <GridItem
-              h="full"
               border="3px solid"
               borderColor="gray.600"
               borderRadius="lg"
@@ -279,7 +277,6 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
               </Text>
             </GridItem>
             <GridItem
-              h="full"
               border="3px solid"
               borderColor="gray.600"
               borderRadius="lg"
@@ -300,9 +297,14 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
           </Grid>
         </Flex>
       </Flex>
-      <Flex flexDir="column" w="25%" gap={6}>
+      <Flex
+        flexDir="column"
+        flexShrink={0}
+        w={{ base: "full", lg: "290px", xl: "330px", "2xl": "420px" }}
+        gap={{ base: 4, "2xl": 6 }}
+      >
         <Flex
-          h="40vh"
+          minH={{ base: "240px", "2xl": "330px" }}
           p={4}
           borderRadius="lg"
           bgColor="boxColor"
@@ -319,113 +321,111 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
           <Divider borderColor="gray.600" />
           <Flex
             flexDir="column"
-            h="100%"
+            flex={1}
             gap={4}
             justifyContent="center"
             alignItems="center"
           >
             <LaunchpadTimer schedule={schedule} />
             {phase === "subscription" && (
-                <Flex flexDir="column" gap={1}>
-                  <Text color="#ffd700" fontWeight="bold" fontSize="20px">
-                    -1,000 포인트
-                  </Text>
-                  <Button
-                    bgColor="teal"
-                    _hover={{ bgColor: "teal.400" }}
-                    onClick={showDemoNotice}
-                  >
-                    <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
-                      구독
-                    </Text>
-                  </Button>
-                </Flex>
-              )}
-            {phase === "ticket" && (
-                <Flex
-                  flexDir="column"
-                  justifyContent="center"
-                  alignItems="center"
-                  gap={4}
+              <Flex flexDir="column" gap={1}>
+                <Text color="#ffd700" fontWeight="bold" fontSize="20px">
+                  -1,000 포인트
+                </Text>
+                <Button
+                  bgColor="teal"
+                  _hover={{ bgColor: "teal.400" }}
+                  onClick={showDemoNotice}
                 >
-                      <Text
-                        fontWeight="bold"
-                        fontSize="20px"
-                      >0장 보유</Text>
-                      <InputGroup w="90%" mx={12}>
-                        <Input
-                          placeholder="티켓 수"
-                          variant="filled"
-                          bgColor="gray.700"
-                          _hover={{ bgColor: "gray.600" }}
-                          _placeholder={{ color: "gray.400" }}
-                          _focus={{ bgColor: "gray.600", borderColor: "teal" }}
-                          color="white"
-                          value={ticketAmount}
-                          onChange={(e) =>
-                            setTicketAmount(Number(e.target.value))
-                          }
-                        />
-                        <Button
-                          bgColor="teal"
-                          _hover={{ bgColor: "teal.400" }}
-                          onClick={onClickMax}
-                        >
-                          <Text color="white" fontWeight="bold">
-                            MAX
-                          </Text>
-                        </Button>
-                        <Button
-                          bgColor="teal"
-                          _hover={{ bgColor: "teal.400" }}
-                          mb={8}
-                          ml={4}
-                          w={20}
-                          onClick={onClickBuyTicket}
-                        >
-                          <Text color="white" fontWeight="bold">
-                            구매
-                          </Text>
-                        </Button>
-                      </InputGroup>
+                  <Text color="white" fontWeight="bold" fontSize="24px" p={2}>
+                    구독
+                  </Text>
+                </Button>
+              </Flex>
+            )}
+            {phase === "ticket" && (
+              <Flex flexDir="column" alignItems="center" gap={4} w="full">
+                <Text fontWeight="bold" fontSize="20px">
+                  0장 보유
+                </Text>
+                <Flex w="full" gap={2}>
+                  <Input
+                    placeholder="티켓 수"
+                    aria-label="티켓 수"
+                    variant="filled"
+                    bgColor="gray.700"
+                    _hover={{ bgColor: "gray.600" }}
+                    _placeholder={{ color: "gray.400" }}
+                    _focus={{ bgColor: "gray.600", borderColor: "teal" }}
+                    color="white"
+                    value={ticketAmount}
+                    onChange={(e) => setTicketAmount(Number(e.target.value))}
+                  />
+                  {[
+                    { label: "MAX", onClick: onClickMax },
+                    { label: "구매", onClick: onClickBuyTicket },
+                  ].map(({ label, onClick }) => (
+                    <Button
+                      key={label}
+                      flexShrink={0}
+                      bgColor="teal"
+                      color="white"
+                      _hover={{ bgColor: "teal.400" }}
+                      onClick={onClick}
+                    >
+                      {label}
+                    </Button>
+                  ))}
                 </Flex>
-              )}
+              </Flex>
+            )}
           </Flex>
         </Flex>
-        <Grid
-          templateColumns="repeat(2, 1fr)"
-          gap={8}
-          justifyContent="center"
-          alignItems="center"
-          h="40vh"
-        >
+        <Grid templateColumns="repeat(2, 1fr)" gap={{ base: 3, "2xl": 6 }}>
           <GridItem
-            h="full"
+            pb={4}
             border="3px solid"
             borderColor="teal"
             borderRadius="lg"
           >
             <Flex justifyContent="space-between" alignItems="center">
-              <Text fontWeight="bold" fontSize="18px" p={2}>
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "14px", "2xl": "18px" }}
+                p={2}
+              >
                 토큰 당 가격
               </Text>
-              <Text fontWeight="bold" fontSize="18px" p={2} color="gray.500">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "14px", "2xl": "18px" }}
+                p={2}
+                color="gray.500"
+              >
                 ETH
               </Text>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
-            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "20px", "2xl": "24px" }}
+              textAlign="center"
+            >
               {formatAmount(launchpad.tokenPriceWei)}
             </Text>
           </GridItem>
           <GridItem
-            h="full"
+            pb={4}
             border="3px solid"
             borderColor="teal"
             borderRadius="lg"
           >
             <Flex justifyContent="space-between">
-              <Text fontWeight="bold" fontSize="18px" p={2}>
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "14px", "2xl": "18px" }}
+                p={2}
+              >
                 토큰 풀
               </Text>
               <Flex alignSelf="center" p={2} color="gray.400">
@@ -444,73 +444,119 @@ const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
               </Flex>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
-            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "20px", "2xl": "24px" }}
+              textAlign="center"
+            >
               {formatAmount(launchpad.tokenPool, launchpad.decimals)}
             </Text>
           </GridItem>
           <GridItem
-            h="full"
+            pb={4}
             border="3px solid"
             borderColor="teal"
             borderRadius="lg"
           >
             <Flex justifyContent="space-between" alignItems="center">
-              <Text fontWeight="bold" fontSize="18px" p={2}>
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "14px", "2xl": "18px" }}
+                p={2}
+              >
                 티켓 당 가격
               </Text>
-              <Text fontWeight="bold" fontSize="18px" p={2} color="gray.500">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "14px", "2xl": "18px" }}
+                p={2}
+                color="gray.500"
+              >
                 ETH
               </Text>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
-            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "20px", "2xl": "24px" }}
+              textAlign="center"
+            >
               {formatAmount(launchpad.ticketPriceWei)}
             </Text>
           </GridItem>
           <GridItem
-            h="full"
+            pb={4}
             border="3px solid"
             borderColor="teal"
             borderRadius="lg"
           >
-            <Text fontWeight="bold" fontSize="18px" p={2}>
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "14px", "2xl": "18px" }}
+              p={2}
+            >
               당첨 티켓
             </Text>
             <Divider mb={4} borderColor="gray.600" />
-            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "20px", "2xl": "24px" }}
+              textAlign="center"
+            >
               {launchpad.winningTickets.toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
-            h="full"
+            pb={4}
             border="3px solid"
             borderColor="teal"
             borderRadius="lg"
           >
             <Flex justifyContent="space-between" alignItems="center">
-              <Text fontWeight="bold" fontSize="18px" p={2}>
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "14px", "2xl": "18px" }}
+                p={2}
+              >
                 목표 모금액
               </Text>
-              <Text fontWeight="bold" fontSize="18px" p={2} color="gray.500">
+              <Text
+                fontWeight="bold"
+                fontSize={{ base: "14px", "2xl": "18px" }}
+                p={2}
+                color="gray.500"
+              >
                 ETH
               </Text>
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
-            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "20px", "2xl": "24px" }}
+              textAlign="center"
+            >
               {formatAmount(launchpad.targetAmountWei)}
             </Text>
           </GridItem>
           <GridItem
-            h="full"
+            pb={4}
             border="3px solid"
             borderColor="teal"
             borderRadius="lg"
           >
-            <Text fontWeight="bold" fontSize="18px" p={2}>
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "14px", "2xl": "18px" }}
+              p={2}
+            >
               참여자
             </Text>
             <Divider mb={4} borderColor="gray.600" />
-            <Text fontWeight="bold" fontSize="24px" textAlign="center">
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "20px", "2xl": "24px" }}
+              textAlign="center"
+            >
               {launchpad.subscriberCount.toLocaleString()}
             </Text>
           </GridItem>

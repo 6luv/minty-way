@@ -9,7 +9,7 @@ const NotFound: FC = () => (
     alignItems="center"
     gap={6}
     w="100%"
-    h="85vh"
+    h="70vh"
   >
     <Text color="white" fontWeight="bold" fontSize="24px">
       페이지를 찾을 수 없습니다.

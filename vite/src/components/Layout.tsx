@@ -49,14 +49,14 @@ const Layout: FC = () => {
 
   return (
     <Flex minH="100vh" flexDir="column" bgColor="backgroundColor">
-      <Sidebar />
-      <Flex flexDir="column" flex={1} ml={{ base: 0, md: 240 }}>
-        <Header
-          wallet={wallet}
-          setWallet={setWallet}
-          openWalletModal={openWalletModal}
-        />
-        <Box flex={1} mt={16}>
+      <Header
+        wallet={wallet}
+        setWallet={setWallet}
+        openWalletModal={openWalletModal}
+      />
+      <Flex flexDir={{ base: "column", lg: "row" }} flex={1}>
+        <Sidebar />
+        <Box flex={1} minW={0}>
           <Outlet
             context={
               {

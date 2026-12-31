@@ -1,4 +1,4 @@
-import { Button, Flex, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Text, useBreakpointValue } from "@chakra-ui/react";
 import { FC } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
@@ -10,8 +10,7 @@ import TokenImage from "./TokenImage";
 const sliderSettings = {
   dots: false,
   infinite: true,
-  slidesToShow: 7,
-  slidesToScroll: 3,
+  slidesToScroll: 1,
   autoplay: true,
   autoplaySpeed: 2000,
   pauseOnHover: true,
@@ -24,10 +23,14 @@ interface NewTokenCardProps {
 
 const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
   const navigate = useNavigate();
+  const slidesToShow = useBreakpointValue(
+    { base: 2, md: 4, xl: 5, "2xl": 7 },
+    { ssr: false }
+  );
 
   return (
-    <Flex w="70%" flexDir="column" justifyContent="center">
-      <Slider {...sliderSettings}>
+    <Box w={{ base: "80%", xl: "75%", "2xl": "70%" }} minW={0}>
+      <Slider {...sliderSettings} slidesToShow={slidesToShow}>
         {newTokenList.map((v) => (
           <Button
             key={v.address}
@@ -39,7 +42,9 @@ const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
             bgColor="gray.700"
             _hover={{ borderColor: "teal" }}
             h="115px"
+            w="full"
             maxW="155px"
+            mx="auto"
             onClick={() => navigate(`/token/${v.address}`)}
           >
             <Flex flexDir="column" alignItems="center">
@@ -61,7 +66,7 @@ const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
           </Button>
         ))}
       </Slider>
-    </Flex>
+    </Box>
   );
 };
 

@@ -63,20 +63,6 @@
   color: white;
 }
 
-.styled-scrollbar {
-  max-height: 750px;
-  overflow-y: auto;
-}
-
-.styled-scrollbar::-webkit-scrollbar {
-  width: 8px;
-}
-
-.styled-scrollbar::-webkit-scrollbar-thumb {
-  background-color: teal;
-  border-radius: 9999px;
-}
-
 .slick-slide {
   text-align: center;
 }

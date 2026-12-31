@@ -41,7 +41,7 @@ const TokenDetail: FC = () => {
 
   if (!data) {
     return (
-      <Flex w="100%" h="85vh">
+      <Flex w="100%" h="70vh">
         <StatusMessage
           error={error}
           onRetry={retry}
@@ -97,20 +97,19 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
   return (
     <>
       <Flex
-        w="100%"
-        h="85vh"
-        p={4}
+        flexDir={{ base: "column", lg: "row" }}
         justifyContent="center"
-        alignItems="center"
-        my={8}
-        mt={12}
-        maxH="100vh"
+        alignItems={{ base: "stretch", lg: "flex-start" }}
+        maxW="1500px"
+        mx="auto"
+        px={{ base: 3, lg: 6 }}
+        py={{ base: 4, lg: 8 }}
         color="white"
-        gap={8}
+        gap={{ base: 4, "2xl": 8 }}
       >
         <Flex
-          w="50%"
-          h="82vh"
+          flex={1}
+          minW={0}
           borderRadius="lg"
           bgColor="boxColor"
           boxShadow="lg"
@@ -118,6 +117,7 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
           borderColor="teal"
           flexDir="column"
           position="relative"
+          mt={12}
         >
           <Flex
             flexDir="column"
@@ -146,7 +146,7 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
               {token.symbol}
             </Text>
           </Flex>
-          <Flex position="absolute" top={4} right={8} gap={2}>
+          <Flex position="absolute" top={4} right={{ base: 3, xl: 8 }} gap={2}>
             <IconButton
               aria-label="Open Edit"
               icon={<TbEdit size="20px" />}
@@ -161,23 +161,16 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
           </Flex>
           <Flex
             gap={2}
-            justifyContent="end"
-            mr={8}
-            position="absolute"
+            justifyContent="center"
+            mt={{ base: 3, md: 0 }}
+            position={{ base: "static", md: "absolute" }}
             top={4}
-            left={8}
+            left={{ base: 3, xl: 8 }}
           >
             <SocialLinks links={token.socialLinks} size="md" />
           </Flex>
           <Divider mt={4} borderColor="gray.600" />
-          <Flex
-            flexDir="column"
-            h="100%"
-            alignItems="center"
-            justifyContent="center"
-            gap={4}
-            p={8}
-          >
+          <Flex flexDir="column" gap={4} p={{ base: 4, "2xl": 8 }}>
             <Box
               w="100%"
               bgColor="gray.800"
@@ -190,8 +183,12 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
               <Text fontWeight="bold" fontSize="20px" mb={2}>
                 토큰 주소
               </Text>
-              <Flex alignItems="center" justifyContent="space-between">
-                <Text fontWeight="bold" fontSize="24px">
+              <Flex alignItems="center" justifyContent="space-between" gap={2}>
+                <Text
+                  fontWeight="bold"
+                  fontSize={{ base: "16px", xl: "18px", "2xl": "24px" }}
+                  wordBreak="break-all"
+                >
                   {token.address}
                 </Text>
                 <CopyAddressButton
@@ -213,8 +210,12 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
               <Text fontWeight="bold" fontSize="20px" mb={2}>
                 Owner 주소
               </Text>
-              <Flex alignItems="center" justifyContent="space-between">
-                <Text fontWeight="bold" fontSize="24px">
+              <Flex alignItems="center" justifyContent="space-between" gap={2}>
+                <Text
+                  fontWeight="bold"
+                  fontSize={{ base: "16px", xl: "18px", "2xl": "24px" }}
+                  wordBreak="break-all"
+                >
                   {token.ownerAddress}
                 </Text>
                 <CopyAddressButton
@@ -224,19 +225,31 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                 />
               </Flex>
             </Box>
-            <Flex gap={6} alignItems="center">
-              <Flex flexDir="column" gap={1}>
+            <Grid
+              templateColumns={{
+                base: "1fr",
+                md: "repeat(2, 1fr)",
+                "2xl": "repeat(3, 1fr)",
+              }}
+              gap={4}
+              mt={4}
+            >
+              <GridItem
+                colSpan={{ base: 1, md: 2, "2xl": 1 }}
+                display="flex"
+                flexDir={{ base: "row", "2xl": "column" }}
+                gap={4}
+              >
                 <Flex
                   flexDir="column"
                   justifyContent="center"
-                  w="270px"
-                  h="125px"
+                  flex={1}
+                  minW={0}
                   bgColor="gray.800"
                   p={4}
                   border="2px"
                   borderColor="teal"
                   borderRadius="md"
-                  mt={4}
                 >
                   <Text fontWeight="bold" fontSize="20px" mb={2}>
                     발행량
@@ -248,34 +261,29 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                 <Flex
                   flexDir="column"
                   justifyContent="center"
-                  w="270px"
-                  h="125px"
+                  flex={1}
+                  minW={0}
                   bgColor="gray.800"
                   p={4}
                   border="2px"
                   borderColor="teal"
                   borderRadius="md"
-                  mt={4}
                 >
                   <Text fontWeight="bold" fontSize="20px" mb={2}>
                     최대 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {token.kind === "meme"
-                      ? totalSupply
-                      : "제한 없음"}
+                    {token.kind === "meme" ? totalSupply : "제한 없음"}
                   </Text>
                 </Flex>
-              </Flex>
+              </GridItem>
               <Box
-                w="270px"
-                h="fit-content"
+                minW={0}
                 bgColor="gray.800"
                 p={4}
                 border="2px"
                 borderColor="teal"
                 borderRadius="md"
-                mt={4}
               >
                 <Text fontWeight="bold" fontSize="20px" mb={2}>
                   홀더 비율
@@ -286,14 +294,12 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                 />
               </Box>
               <Box
-                w="270px"
-                h="fit-content"
+                minW={0}
                 bgColor="gray.800"
                 p={4}
                 border="2px"
                 borderColor="teal"
                 borderRadius="md"
-                mt={4}
               >
                 <Text fontWeight="bold" fontSize="20px" mb={2}>
                   홀더 수 (예시)
@@ -302,12 +308,17 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                   <HolderAreaChart />
                 </Flex>
               </Box>
-            </Flex>
+            </Grid>
           </Flex>
         </Flex>
-        <Flex flexDir="column" w="25%" gap={6}>
+        <Flex
+          flexDir="column"
+          flexShrink={0}
+          w={{ base: "full", lg: "290px", xl: "330px", "2xl": "420px" }}
+          gap={{ base: 4, "2xl": 6 }}
+        >
           <Flex
-            h="40vh"
+            minH={{ base: "240px", "2xl": "330px" }}
             p={4}
             borderRadius="lg"
             bgColor="boxColor"
@@ -342,7 +353,7 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
             <Divider borderColor="gray.600" />
             <Flex
               flexDir="column"
-              h="100%"
+              flex={1}
               gap={8}
               justifyContent="center"
               alignItems="center"
@@ -380,7 +391,7 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
             </Flex>
           </Flex>
           <Flex
-            h="40vh"
+            minH={{ base: "240px", "2xl": "330px" }}
             p={4}
             borderRadius="lg"
             bgColor="boxColor"
@@ -407,8 +418,9 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
             <Grid
               templateColumns="repeat(2, 1fr)"
               borderRadius="md"
-              h="full"
-              gap={4}
+              flex={1}
+              mt={4}
+              gap={{ base: 2, "2xl": 4 }}
             >
               {Object.entries(token.permissions).map(([key, value]) => (
                 <GridItem
@@ -420,9 +432,14 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                   justifyContent="center"
                   alignItems="center"
                   flexDir="column"
+                  py={3}
                 >
                   <Flex alignItems="center" gap={2}>
-                    <Text fontSize="24px" fontWeight="bold" color="white">
+                    <Text
+                      fontSize={{ base: "16px", "2xl": "22px" }}
+                      fontWeight="bold"
+                      whiteSpace="nowrap"
+                    >
                       {permissionTypeMap[key]}
                     </Text>
                   </Flex>
@@ -432,7 +449,10 @@ const TokenContent: FC<{ token: Token }> = ({ token }) => {
                       color={value ? "red.400" : "green.400"}
                       boxSize="24px"
                     />
-                    <Text fontSize="20px" fontWeight="bold" color="white">
+                    <Text
+                      fontSize={{ base: "14px", "2xl": "20px" }}
+                      fontWeight="bold"
+                    >
                       {value ? "권한 있음" : "권한 없음"}
                     </Text>
                   </Flex>

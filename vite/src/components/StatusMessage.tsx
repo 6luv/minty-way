@@ -44,7 +44,12 @@ const StatusMessage: FC<StatusMessageProps> = ({
         <Spinner thickness="4px" color="teal" size="xl" label="불러오는 중" />
       )}
       {(error || emptyText) && (
-        <Text fontWeight="bold" fontSize="24px">
+        <Text
+          fontWeight="bold"
+          fontSize={{ base: "18px", lg: "24px" }}
+          textAlign="center"
+          px={4}
+        >
           {error ? error.message : emptyText}
         </Text>
       )}

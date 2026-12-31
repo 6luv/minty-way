@@ -1,12 +1,5 @@
-import {
-  Button,
-  Divider,
-  Flex,
-  Grid,
-  GridItem,
-  Text,
-  Box,
-} from "@chakra-ui/react";
+import { Button, Divider, Flex, Grid, GridItem, Text } from "@chakra-ui/react";
+import PageBox from "../components/PageBox";
 import { FC, useState } from "react";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
@@ -47,150 +40,139 @@ const MyPage: FC = () => {
   };
 
   return (
-    <Flex
-      w="100%"
-      h="85vh"
-      p={4}
-      justifyContent="center"
-      alignItems="center"
-      my={8}
-      mt={12}
-      maxH="100vh"
-      color="white"
-    >
-      <Box
-        w="80%"
-        h="82vh"
-        p={6}
-        borderRadius="lg"
-        bgColor="boxColor"
-        boxShadow="lg"
-        border="3px solid"
-        borderColor="teal"
-      >
-        {wallet?.kind !== "sample" ? (
-          <Flex
-            flexDir="column"
-            gap={6}
-            justifyContent="center"
-            alignItems="center"
-            w="full"
-            h="full"
+    <PageBox>
+      {wallet?.kind !== "sample" ? (
+        <Flex
+          flexDir="column"
+          gap={6}
+          justifyContent="center"
+          alignItems="center"
+          w="full"
+          minH="60vh"
+        >
+          <Text
+            color="white"
+            fontWeight="bold"
+            fontSize={{ base: "20px", lg: "28px" }}
+            textAlign="center"
           >
-            <Text color="white" fontWeight="bold" fontSize="28px">
-              {wallet
-                ? "보유한 샘플 토큰이 없습니다."
-                : "지갑을 연결하면 보유한 토큰을 볼 수 있습니다."}
+            {wallet
+              ? "보유한 샘플 토큰이 없습니다."
+              : "지갑을 연결하면 보유한 토큰을 볼 수 있습니다."}
+          </Text>
+          {wallet && (
+            <Text color="gray.400" fontSize="18px">
+              샘플 지갑으로 연결하면 샘플 토큰을 볼 수 있습니다.
             </Text>
-            {wallet && (
-              <Text color="gray.400" fontSize="18px">
-                샘플 지갑으로 연결하면 샘플 토큰을 볼 수 있습니다.
-              </Text>
-            )}
-            <Button
-              bgColor="teal"
-              _hover={{ bgColor: "teal.400" }}
-              onClick={openWalletModal}
-            >
-              <Text color="white" fontWeight="bold">
-                {wallet ? "다른 지갑 연결" : "지갑 연결"}
-              </Text>
-            </Button>
+          )}
+          <Button
+            bgColor="teal"
+            _hover={{ bgColor: "teal.400" }}
+            onClick={openWalletModal}
+          >
+            <Text color="white" fontWeight="bold">
+              {wallet ? "다른 지갑 연결" : "지갑 연결"}
+            </Text>
+          </Button>
+        </Flex>
+      ) : (
+        <>
+          <Flex
+            justifyContent="space-between"
+            alignItems="center"
+            flexWrap="wrap"
+            gap={4}
+            mb={6}
+          >
+            <Text color="white" fontSize="2xl" fontWeight="bold">
+              내 토큰
+            </Text>
+            <SearchInput
+              onSearch={setQuery}
+              width={{ base: "full", md: "300px" }}
+              placeholder="토큰 검색"
+            />
           </Flex>
-        ) : (
-          <>
-            <Flex justifyContent="space-between" alignItems="center" mb={6}>
-              <Text color="white" fontSize="2xl" fontWeight="bold">
-                내 토큰
-              </Text>
-              <SearchInput
-                onSearch={setQuery}
-                width="300px"
-                placeholder="토큰 검색"
-              />
-            </Flex>
-            <Divider mb={4} borderColor="gray.600" />
-            <Grid
-              templateColumns="repeat(2, 1fr)"
-              gap={0}
-              w="100%"
-              mt={4}
-              className="styled-scrollbar"
-            >
-              {tokens?.map((v) => (
-                <GridItem
-                  key={v.address}
-                  w="95%"
+          <Divider mb={4} borderColor="gray.600" />
+          <Grid
+            templateColumns={{ base: "1fr", xl: "repeat(2, 1fr)" }}
+            gap={4}
+            w="100%"
+            mt={4}
+          >
+            {tokens?.map((v) => (
+              <GridItem
+                key={v.address}
+                minW={0}
+                bg="backgroundColor"
+                display="flex"
+                alignItems="center"
+                borderRadius="md"
+                border="1px"
+                borderColor="white"
+              >
+                <Button
+                  w="100%"
+                  h="auto"
+                  flexWrap={{ base: "wrap", md: "nowrap" }}
                   bg="backgroundColor"
+                  border="none"
                   display="flex"
                   alignItems="center"
-                  borderRadius="md"
-                  border="1px"
-                  borderColor="white"
-                  m={2}
+                  justifyContent="flex-start"
+                  p={4}
+                  _hover={{ bgColor: "hoverColor" }}
+                  onClick={() => navigate(`/token/${v.address}`)}
                 >
-                  <Button
-                    w="100%"
-                    h="100%"
-                    bg="backgroundColor"
-                    border="none"
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="flex-start"
-                    p={4}
-                    _hover={{ bgColor: "hoverColor" }}
-                    onClick={() => navigate(`/token/${v.address}`)}
-                  >
-                    <TokenImage
-                      src={v.imageUrl}
-                      alt="coin"
-                      w="70px"
-                      h="70px"
-                      m={4}
-                      borderRadius="full"
-                      border="3px solid"
-                      borderColor="teal"
-                      objectFit="cover"
-                    />
-                    <Flex flexDir="column">
-                      <Flex>
-                        <Text color="white" fontWeight="bold" fontSize="24px">
-                          {v.name}
-                        </Text>
-                      </Flex>
-                      <Flex alignItems="center" gap={2} mt={2}>
-                        <Text color="teal" fontWeight="bold" fontSize="20px">
-                          {truncateAddress(v.address)}
-                        </Text>
-                        <CopyAddressButton
-                          address={v.address}
-                          size="sm"
-                          onCopy={handleCopyAddress}
-                        />
-                        <ExternalLinkButton size="sm" />
-                      </Flex>
-                    </Flex>
-                    <Flex w="full" justifyContent="end" alignSelf="flex-end">
-                      <Text color="white" textAlign="end" mb={1}>
-                        {formatAmount(v.balance, v.decimals)}{" "}
-                        {v.symbol}
+                  <TokenImage
+                    src={v.imageUrl}
+                    alt="coin"
+                    w="70px"
+                    h="70px"
+                    m={{ base: 2, "2xl": 4 }}
+                    flexShrink={0}
+                    borderRadius="full"
+                    border="3px solid"
+                    borderColor="teal"
+                    objectFit="cover"
+                  />
+                  <Flex flexDir="column">
+                    <Flex>
+                      <Text color="white" fontWeight="bold" fontSize="24px">
+                        {v.name}
                       </Text>
                     </Flex>
-                  </Button>
-                </GridItem>
-              ))}
-            </Grid>
-            {!tokens?.length && (
-              <StatusMessage
-                error={error}
-                onRetry={retry}
-                emptyText={data && "검색 결과가 없습니다."}
-              />
-            )}
-          </>
-        )}
-      </Box>
-    </Flex>
+                    <Flex alignItems="center" gap={2} mt={2}>
+                      <Text color="teal" fontWeight="bold" fontSize="20px">
+                        {truncateAddress(v.address)}
+                      </Text>
+                      <CopyAddressButton
+                        address={v.address}
+                        size="sm"
+                        onCopy={handleCopyAddress}
+                      />
+                      <ExternalLinkButton size="sm" />
+                    </Flex>
+                  </Flex>
+                  <Flex flex={1} justifyContent="end" alignSelf="flex-end">
+                    <Text color="white" textAlign="end" mb={1}>
+                      {formatAmount(v.balance, v.decimals)} {v.symbol}
+                    </Text>
+                  </Flex>
+                </Button>
+              </GridItem>
+            ))}
+          </Grid>
+          {!tokens?.length && (
+            <StatusMessage
+              error={error}
+              onRetry={retry}
+              emptyText={data && "검색 결과가 없습니다."}
+            />
+          )}
+        </>
+      )}
+    </PageBox>
   );
 };
 

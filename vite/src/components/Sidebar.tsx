@@ -1,44 +1,53 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Flex, Text } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
 
-const Sidebar = () => {
-  const linkItems = [
-    { name: "토큰 생성", path: "/createToken" },
-    { name: "토큰 관리", path: "/permissions" },
-    { name: "다중 전송", path: "/multi" },
-    { name: "런치패드", path: "/launchpad" },
-  ];
+const linkItems = [
+  { name: "토큰 생성", path: "/createToken" },
+  { name: "토큰 관리", path: "/permissions" },
+  { name: "다중 전송", path: "/multi" },
+  { name: "런치패드", path: "/launchpad" },
+];
 
-  return (
-    <Box
-      w="60"
-      pos="fixed"
-      h="full"
-      bgColor="backgroundColor"
-      color="white"
-      p={4}
-      borderRightColor="white"
-      borderRight="2px"
-      mt={16}
-    >
-      {linkItems.map((link) => (
-        <Flex
-          as={Link}
-          to={link.path}
-          p={4}
-          mb={2}
-          borderRadius="md"
-          _hover={{ bg: "hoverColor" }}
-          key={link.name}
-          justify="center"
+/** 넓은 화면에서는 왼쪽 메뉴, 좁은 화면에서는 상단 아래의 가로 메뉴 */
+const Sidebar = () => (
+  <Flex
+    as="nav"
+    flexDir={{ base: "row", lg: "column" }}
+    justifyContent={{ base: "space-around", lg: "flex-start" }}
+    flexShrink={0}
+    w={{ base: "full", lg: "176px", xl: "208px", "2xl": "240px" }}
+    h={{ lg: "calc(100vh - 64px)" }}
+    position={{ lg: "sticky" }}
+    top={{ lg: "64px" }}
+    p={{ base: 1, lg: 4 }}
+    bgColor="backgroundColor"
+    color="white"
+    borderColor="white"
+    borderRightWidth={{ base: 0, lg: "2px" }}
+    borderBottomWidth={{ base: "1px", lg: 0 }}
+  >
+    {linkItems.map((link) => (
+      <Flex
+        as={Link}
+        to={link.path}
+        px={{ base: 2, lg: 4 }}
+        py={{ base: 3, lg: 4 }}
+        mb={{ lg: 2 }}
+        borderRadius="md"
+        _hover={{ bg: "hoverColor" }}
+        key={link.name}
+        justify="center"
+      >
+        <Text
+          fontWeight="bold"
+          fontSize={{ base: "16px", lg: "20px" }}
+          whiteSpace="nowrap"
         >
-          <Text fontWeight="bold" fontSize="20px" textAlign="center">
-            {link.name}
-          </Text>
-        </Flex>
-      ))}
-    </Box>
-  );
-};
+          {link.name}
+        </Text>
+      </Flex>
+    ))}
+  </Flex>
+);
 
 export default Sidebar;

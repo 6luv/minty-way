@@ -282,11 +282,11 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
     <Modal isOpen={isOpen} onClose={handleClose} size="6xl" isCentered>
       <ModalOverlay />
       <ModalContent
+        mx={3}
         bgColor="boxColor"
         border="3px solid"
         borderColor="teal"
         borderRadius="xl"
-        className="styled-scrollbar"
         maxHeight="900px"
       >
         <ModalBody>
@@ -297,8 +297,17 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
             <ModalCloseButton mt={4} mr={2} color="teal" fontSize="28px" />
           </Flex>
           <Divider mb={4} borderColor="gray.600" />
-          <Flex justifyContent="center" gap={2}>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+          <Flex
+            flexDir={{ base: "column", lg: "row" }}
+            justifyContent="center"
+            gap={2}
+          >
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex h="40px" justifyContent="start" alignItems="center">
                 <Text fontWeight="bold" fontSize="20px">
                   토큰 이름
@@ -318,9 +327,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 }}
               />
             </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -344,9 +358,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 }}
               />
             </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -382,7 +401,11 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
               </Button>
             </Flex>
           </Flex>
-          <Flex justifyContent="center" gap={2}>
+          <Flex
+            flexDir={{ base: "column", lg: "row" }}
+            justifyContent="center"
+            gap={2}
+          >
             <Flex flexDir="column" color="white" p={4} w="full">
               <Flex h="40px" justifyContent="start" alignItems="center">
                 <Text fontWeight="bold" fontSize="20px">
@@ -403,17 +426,38 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
               />
             </Flex>
           </Flex>
-          <Flex justifyContent="center" gap={2}>
+          <Flex
+            flexDir={{ base: "column", lg: "row" }}
+            justifyContent="center"
+            gap={2}
+          >
             {renderDatePickers(datePickers.slice(0, 2))}
           </Flex>
-          <Flex justifyContent="center" gap={2}>
+          <Flex
+            flexDir={{ base: "column", lg: "row" }}
+            justifyContent="center"
+            gap={2}
+          >
             {renderDatePickers(datePickers.slice(2, 4))}
           </Flex>
-          <Flex justifyContent="center" gap={2}>
+          <Flex
+            flexDir={{ base: "column", lg: "row" }}
+            justifyContent="center"
+            gap={2}
+          >
             {renderDatePickers(datePickers.slice(4, 7))}
           </Flex>
-          <Flex justifyContent="center" gap={2}>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+          <Flex
+            flexDir={{ base: "column", lg: "row" }}
+            justifyContent="center"
+            gap={2}
+          >
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex h="40px" justifyContent="start" alignItems="center">
                 <Text fontWeight="bold" fontSize="20px">
                   블록체인 네트워크
@@ -433,9 +477,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 }}
               />
             </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -459,9 +508,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 }}
               />
             </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -503,8 +557,17 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
               />
             </Flex>
           </Flex>
-          <Flex justifyContent="center" gap={2}>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+          <Flex
+            flexDir={{ base: "column", lg: "row" }}
+            justifyContent="center"
+            gap={2}
+          >
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex h="40px" justifyContent="start" alignItems="center" gap={2}>
                 <Text fontWeight="bold" fontSize="20px">
                   토큰 풀
@@ -535,9 +598,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 }}
               />
             </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -578,9 +646,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 }}
               />
             </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"
@@ -617,8 +690,17 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
               />
             </Flex>
           </Flex>
-          <Flex justifyContent="center" gap={2}>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+          <Flex
+            flexDir={{ base: "column", lg: "row" }}
+            justifyContent="center"
+            gap={2}
+          >
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex h="40px" justifyContent="start" alignItems="center" gap={2}>
                 <Text fontWeight="bold" fontSize="20px">
                   목표 모금액
@@ -649,9 +731,14 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 }}
               />
             </Flex>
-            <Flex flexDir="column" color="white" p={4} w="41%">
+            <Flex
+              flexDir="column"
+              color="white"
+              p={4}
+              w={{ base: "full", lg: "41%" }}
+            >
               <Flex
-                w="45%"
+                w="full"
                 h="40px"
                 justifyContent="start"
                 alignItems="center"

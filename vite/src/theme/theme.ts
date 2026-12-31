@@ -20,8 +20,10 @@ const theme = extendTheme({
   },
   styles: {
     global: {
-      "*": {
-        // fontStyle: "italic",
+      body: {
+        wordBreak: "keep-all",
+        overflowWrap: "break-word",
+        bg: "backgroundColor",
       },
     },
   },

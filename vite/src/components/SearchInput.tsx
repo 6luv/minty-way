@@ -3,12 +3,13 @@ import {
   IconButton,
   Input,
   InputGroup,
+  InputGroupProps,
   InputRightElement,
 } from "@chakra-ui/react";
 import { FC, useState } from "react";
 
 interface SearchInputProps {
-  width: string;
+  width: InputGroupProps["width"];
   placeholder: string;
   onSearch: (text: string) => void;
 }
