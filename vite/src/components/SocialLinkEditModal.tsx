@@ -12,24 +12,39 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { FC, useEffect, useState } from "react";
+import { SocialLink, SocialLinkType } from "../api/types";
 import useDemoNotice from "../hooks/useDemoNotice";
 
 interface SocialLinkEditModalProps {
   isOpen: boolean;
   onClose: () => void;
-  links: ISocialLinks;
+  links: SocialLink[];
 }
+
+/** 등록하지 않은 링크는 빈칸으로 채운다. */
+const toDraft = (links: SocialLink[]) => {
+  const draft: Record<SocialLinkType, string> = {
+    website: "",
+    whitepaper: "",
+    github: "",
+    x: "",
+    telegram: "",
+    discord: "",
+  };
+  links.forEach(({ type, url }) => (draft[type] = url));
+  return draft;
+};
 
 const SocialLinkEditModal: FC<SocialLinkEditModalProps> = ({
   isOpen,
   onClose,
   links,
 }) => {
-  const [draft, setDraft] = useState<ISocialLinks>(links);
+  const [draft, setDraft] = useState(() => toDraft(links));
   const showDemoNotice = useDemoNotice();
 
   useEffect(() => {
-    if (isOpen) setDraft(links);
+    if (isOpen) setDraft(toDraft(links));
   }, [isOpen, links]);
 
   const handleSaveSocialLinks = () => {

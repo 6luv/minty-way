@@ -11,6 +11,7 @@ import {
   TbLink,
   TbArrowBigRight,
 } from "react-icons/tb";
+import useToastNotification from "../hooks/useToastNotification";
 
 interface CopyAddressButtonProps {
   address: string;
@@ -47,30 +48,30 @@ export const CopyAddressButton: React.FC<CopyAddressButtonProps> = ({
   );
 };
 
-export const ExternalLinkButton: React.FC<ExternalLinkButtonProps> = ({
-  href,
-  size,
-}) => {
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+/** 블록 탐색기로 가던 버튼. 샘플 토큰은 블록체인에 없어서 이동하지 않고 안내한다. */
+export const ExternalLinkButton: React.FC<{ size: string }> = ({ size }) => {
+  const { showToast } = useToastNotification();
+
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
+    showToast(
+      "샘플 토큰입니다.",
+      "실제 블록체인에 없어서 블록 탐색기로 이동하지 않아요.",
+      "info"
+    );
   };
 
   return (
-    <Link
-      href={`https://arbiscan.io/token/${href}`}
-      isExternal
+    <IconButton
+      aria-label="Open Link"
+      icon={<TbExternalLink size="20px" />}
+      variant="ghost"
+      borderColor="teal"
+      border="1px"
+      size={size}
+      colorScheme="teal"
       onClick={handleClick}
-    >
-      <IconButton
-        aria-label="Open Link"
-        icon={<TbExternalLink size="20px" />}
-        variant="ghost"
-        borderColor="teal"
-        border="1px"
-        size={size}
-        colorScheme="teal"
-      />
-    </Link>
+    />
   );
 };
 

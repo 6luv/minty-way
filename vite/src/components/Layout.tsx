@@ -1,5 +1,5 @@
 import { Box, Flex, useDisclosure } from "@chakra-ui/react";
-import { Dispatch, FC, SetStateAction, useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import Header from "./Header";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
@@ -16,12 +16,6 @@ export interface OutletContext {
   wallet: Wallet | null;
   setWallet: (wallet: Wallet | null) => void;
   openWalletModal: () => void;
-  launchpadList: ILaunchpad[];
-  setLaunchpadList: Dispatch<SetStateAction<ILaunchpad[]>>;
-  step: number;
-  setStep: Dispatch<SetStateAction<number>>;
-  newTokenList: IToken[];
-  setNewTokenList: Dispatch<SetStateAction<IToken[]>>;
 }
 
 const Layout: FC = () => {
@@ -33,9 +27,6 @@ const Layout: FC = () => {
     onOpen: openWalletModal,
     onClose: closeWalletModal,
   } = useDisclosure();
-  const [launchpadList, setLaunchpadList] = useState<ILaunchpad[]>([]);
-  const [step, setStep] = useState<number>(0);
-  const [newTokenList, setNewTokenList] = useState<IToken[]>([]);
 
   const setWallet = (nextWallet: Wallet | null) => {
     setWalletState(nextWallet);
@@ -72,12 +63,6 @@ const Layout: FC = () => {
                 wallet,
                 setWallet,
                 openWalletModal,
-                launchpadList,
-                setLaunchpadList,
-                step,
-                setStep,
-                newTokenList,
-                setNewTokenList,
               } satisfies OutletContext
             }
           />

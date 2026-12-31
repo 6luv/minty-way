@@ -1,13 +1,14 @@
 import { FC } from "react";
 import { Box, Flex, Text } from "@chakra-ui/react";
+import { Schedule } from "../api/types";
 import { useLaunchpadTimer } from "../hooks/useLaunchpadTimer";
 
 interface LaunchpadTimerProps {
-  launchpad: ILaunchpad | null | undefined;
+  schedule: Schedule;
 }
 
-const LaunchpadTimer: FC<LaunchpadTimerProps> = ({ launchpad }) => {
-  const { timeLeft, getPhaseText } = useLaunchpadTimer(launchpad!);
+const LaunchpadTimer: FC<LaunchpadTimerProps> = ({ schedule }) => {
+  const { timeLeft, phaseText } = useLaunchpadTimer(schedule);
 
   const totalSeconds =
     timeLeft.days * 86400 +
@@ -25,7 +26,7 @@ const LaunchpadTimer: FC<LaunchpadTimerProps> = ({ launchpad }) => {
     >
       <Flex flexDir="column" alignItems="center">
         <Text fontSize="28px" fontWeight="bold" mt={4}>
-          {getPhaseText()}
+          {phaseText}
         </Text>
         {totalSeconds > 0 && (
           <Flex justifyContent="center" gap={4} mt={4}>

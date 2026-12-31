@@ -1,30 +1,15 @@
 import { Box, Button, Divider, Flex, Image, Text } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import NewTokenCard from "../components/NewTokenCard";
-import { useNavigate, useOutletContext } from "react-router-dom";
-import { OutletContext } from "../components/Layout";
+import { useNavigate } from "react-router-dom";
+import { useApi } from "../api/client";
+import { List, TokenSummary } from "../api/types";
+import StatusMessage from "../components/StatusMessage";
 
 const Home: FC = () => {
-  const [imageSrc, setImageSrc] = useState("../public/token_create.webp");
-  const { newTokenList, setNewTokenList } = useOutletContext<OutletContext>();
+  const [imageSrc, setImageSrc] = useState("/token_create.webp");
+  const { data, error, retry } = useApi<List<TokenSummary>>("/api/tokens");
   const navigator = useNavigate();
-
-  useEffect(() => {
-    const fetchNewTokenList = async () => {
-      try {
-        const storedNewTokenList = JSON.parse(
-          localStorage.getItem("newTokens") || "[]"
-        );
-        console.log("newTokens: ", storedNewTokenList);
-
-        setNewTokenList(storedNewTokenList);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchNewTokenList();
-  }, [setNewTokenList]);
 
   return (
     <Flex w="100%" h="94vh" flexDir="column" bgColor="backgroundColor">
@@ -126,8 +111,8 @@ const Home: FC = () => {
             p={0}
             _hover={{ transform: "scale(1.05)" }}
             _active={{ transform: "scale(0.95)" }}
-            onMouseOver={() => setImageSrc("../public/token_create2.webp")}
-            onMouseOut={() => setImageSrc("../public/token_create.webp")}
+            onMouseOver={() => setImageSrc("/token_create2.webp")}
+            onMouseOut={() => setImageSrc("/token_create.webp")}
             onClick={() => navigator("/createToken")}
           >
             <Image
@@ -164,7 +149,11 @@ const Home: FC = () => {
         gap={4}
         p={4}
       >
-        <NewTokenCard newTokenList={newTokenList} />
+        {data ? (
+          <NewTokenCard newTokenList={data.items} />
+        ) : (
+          <StatusMessage error={error} onRetry={retry} />
+        )}
       </Flex>
     </Flex>
   );

@@ -5,7 +5,6 @@ import {
   Flex,
   Grid,
   GridItem,
-  Image,
   Input,
   InputGroup,
   Step,
@@ -20,56 +19,52 @@ import {
   Text,
   Tooltip,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
-import { useLocation, useOutletContext } from "react-router-dom";
-import {
-  CopyAddressButton,
-  ExternalDiscordButton,
-  ExternalGithubButton,
-  ExternalTelegramButton,
-  ExternalWebsiterButton,
-  ExternalWhitepaperButton,
-  ExternalXButton,
-} from "../utils/iconButtons";
+import { FC, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useApi } from "../api/client";
+import { LaunchpadDetail as Launchpad } from "../api/types";
+import { CopyAddressButton } from "../utils/iconButtons";
 import LaunchpadTimer from "../components/LaunchpadTimer";
-import { OutletContext } from "../components/Layout";
+import SocialLinks from "../components/SocialLinks";
+import StatusMessage from "../components/StatusMessage";
+import TokenImage from "../components/TokenImage";
+import { formatAmount } from "../utils/formatAmount";
 import { formatDateInKorean } from "../utils/formatDateInKorean";
 import useToastNotification from "../hooks/useToastNotification";
 import useDemoNotice from "../hooks/useDemoNotice";
-import { weiToEth } from "../utils/formatEthWei";
+import { useLaunchpadTimer } from "../hooks/useLaunchpadTimer";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
 
-const emptySocialLinks: ISocialLinks = {
-  github: "",
-  x: "",
-  telegram: "",
-  discord: "",
-  whitepaper: "",
-  website: "",
+const LaunchpadDetail: FC = () => {
+  const { tokenAddress = "" } = useParams();
+  const { data, error, retry } = useApi<Launchpad>(
+    `/api/launchpads/${encodeURIComponent(tokenAddress)}`
+  );
+
+  if (!data) {
+    return (
+      <Flex w="100%" h="85vh">
+        <StatusMessage
+          error={error}
+          onRetry={retry}
+          listLink={{ to: "/launchpad", label: "런치패드 목록으로" }}
+        />
+      </Flex>
+    );
+  }
+
+  return <LaunchpadContent launchpad={data} />;
 };
 
-const LaunchpadDetail: FC = () => {
-  const location = useLocation();
-  const { launchpad } = location.state;
-
+const LaunchpadContent: FC<{ launchpad: Launchpad }> = ({ launchpad }) => {
+  const { schedule } = launchpad;
   const { showToast } = useToastNotification();
   const showDemoNotice = useDemoNotice();
-  const { step } = useOutletContext<OutletContext>();
+  const { phase, step } = useLaunchpadTimer(schedule);
   const [ticketAmount, setTicketAmount] = useState<number>(0);
-  const [now, setNow] = useState(() => Date.now());
-
-  // TODO(US1): 소유자와 소셜 링크를 API 응답으로 바꾼다.
-  const owner = "";
-  const { github, x, telegram, discord, whitepaper, website } =
-    emptySocialLinks;
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   const onClickBuyTicket = () => {
-    if (ticketAmount < 0) {
+    if (!(ticketAmount >= 0)) {
       showToast("잘못된 입력입니다.", "", "error");
       return;
     }
@@ -84,22 +79,22 @@ const LaunchpadDetail: FC = () => {
   const steps = [
     {
       title: "구독",
-      StartTime: formatDateInKorean(launchpad.subscriptionStartTime),
-      EndTime: formatDateInKorean(launchpad.subscriptionEndTime),
+      StartTime: formatDateInKorean(schedule.subscriptionStartAt),
+      EndTime: formatDateInKorean(schedule.subscriptionEndAt),
     },
     {
       title: "티켓 구매",
-      StartTime: formatDateInKorean(launchpad.ticketStartTime),
-      EndTime: formatDateInKorean(launchpad.ticketEndTime),
+      StartTime: formatDateInKorean(schedule.ticketStartAt),
+      EndTime: formatDateInKorean(schedule.ticketEndAt),
     },
     {
       title: "추첨",
-      StartTime: formatDateInKorean(launchpad.lotteryStartTime),
-      EndTime: formatDateInKorean(launchpad.lotteryEndTime),
+      StartTime: formatDateInKorean(schedule.lotteryStartAt),
+      EndTime: formatDateInKorean(schedule.lotteryEndAt),
     },
     {
       title: "토큰 분배",
-      StartTime: formatDateInKorean(launchpad.redemptionTime),
+      StartTime: formatDateInKorean(schedule.redemptionAt),
     },
   ];
 
@@ -183,8 +178,8 @@ const LaunchpadDetail: FC = () => {
           className="styled-scrollbar"
         >
           <Flex flexDir="column" gap={4} mt={32}>
-            <Image
-              src={launchpad.image}
+            <TokenImage
+              src={launchpad.imageUrl}
               alt={launchpad.name}
               w="600px"
               h="auto"
@@ -204,16 +199,7 @@ const LaunchpadDetail: FC = () => {
                 {launchpad.name}
               </Text>
               <Flex gap={2}>
-                {github && <ExternalGithubButton href={github} size="sm" />}
-                {x && <ExternalXButton href={x} size="sm" />}
-                {telegram && (
-                  <ExternalTelegramButton href={telegram} size="sm" />
-                )}
-                {discord && <ExternalDiscordButton href={discord} size="sm" />}
-                {whitepaper && (
-                  <ExternalWhitepaperButton href={whitepaper} size="sm" />
-                )}
-                {website && <ExternalWebsiterButton href={website} size="sm" />}
+                <SocialLinks links={launchpad.socialLinks} size="sm" />
               </Flex>
             </Flex>
             <Text w="full" fontWeight="bold" fontSize="20px">
@@ -259,10 +245,10 @@ const LaunchpadDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {owner}
+                  {launchpad.ownerAddress}
                 </Text>
                 <CopyAddressButton
-                  address={owner}
+                  address={launchpad.ownerAddress}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -289,7 +275,7 @@ const LaunchpadDetail: FC = () => {
               </Text>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                {launchpad.projectInfo.network}
+                샘플 데이터
               </Text>
             </GridItem>
             <GridItem
@@ -308,7 +294,7 @@ const LaunchpadDetail: FC = () => {
               </Flex>
               <Divider borderColor="gray.600" />
               <Text fontWeight="bold" fontSize="24px" textAlign="center" p={4}>
-                {weiToEth(launchpad.projectInfo.totalSupply).toLocaleString()}
+                {formatAmount(launchpad.totalSupply, launchpad.decimals)}
               </Text>
             </GridItem>
           </Grid>
@@ -338,9 +324,8 @@ const LaunchpadDetail: FC = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <LaunchpadTimer launchpad={launchpad} />
-            {now >= launchpad.subscriptionStartTime &&
-              now < launchpad.subscriptionEndTime && (
+            <LaunchpadTimer schedule={schedule} />
+            {phase === "subscription" && (
                 <Flex flexDir="column" gap={1}>
                   <Text color="#ffd700" fontWeight="bold" fontSize="20px">
                     -1,000 포인트
@@ -356,8 +341,7 @@ const LaunchpadDetail: FC = () => {
                   </Button>
                 </Flex>
               )}
-            {now >= launchpad.ticketStartTime &&
-              now < launchpad.ticketEndTime && (
+            {phase === "ticket" && (
                 <Flex
                   flexDir="column"
                   justifyContent="center"
@@ -431,9 +415,7 @@ const LaunchpadDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {launchpad.launchpadInfo.pricePerToken > 1
-                ? launchpad.launchpadInfo.pricePerToken.toLocaleString()
-                : launchpad.launchpadInfo.pricePerToken}
+              {formatAmount(launchpad.tokenPriceWei)}
             </Text>
           </GridItem>
           <GridItem
@@ -463,7 +445,7 @@ const LaunchpadDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(launchpad.launchpadInfo.tokenPool).toLocaleString()}
+              {formatAmount(launchpad.tokenPool, launchpad.decimals)}
             </Text>
           </GridItem>
           <GridItem
@@ -482,9 +464,7 @@ const LaunchpadDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {launchpad.launchpadInfo.pricePerTicket > 1
-                ? launchpad.launchpadInfo.pricePerTicket.toLocaleString()
-                : launchpad.launchpadInfo.pricePerTicket}
+              {formatAmount(launchpad.ticketPriceWei)}
             </Text>
           </GridItem>
           <GridItem
@@ -498,7 +478,7 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {Number(launchpad.launchpadInfo.winningTickets).toLocaleString()}
+              {launchpad.winningTickets.toLocaleString()}
             </Text>
           </GridItem>
           <GridItem
@@ -517,7 +497,7 @@ const LaunchpadDetail: FC = () => {
             </Flex>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {launchpad.launchpadInfo.targetAmount}
+              {formatAmount(launchpad.targetAmountWei)}
             </Text>
           </GridItem>
           <GridItem
@@ -531,7 +511,7 @@ const LaunchpadDetail: FC = () => {
             </Text>
             <Divider mb={4} borderColor="gray.600" />
             <Text fontWeight="bold" fontSize="24px" textAlign="center">
-              {launchpad.launchpadInfo.participants}
+              {launchpad.subscriberCount.toLocaleString()}
             </Text>
           </GridItem>
         </Grid>

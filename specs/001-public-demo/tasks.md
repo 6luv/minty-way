@@ -85,12 +85,12 @@ description: "공개 데모와 조회 서비스 작업 목록"
 
 - [X] T029 [US1] `api/src/schemas.ts`와 `api/src/db/queries.ts`에 런치패드 응답 정의와 조회 추가
 - [X] T030 [US1] `api/src/routes/launchpads.ts`에 목록과 상세 조회 구현. T028 통과 확인
-- [ ] T031 [P] [US1] `vite/src/api/client.ts`와 `types.ts`에 API 호출, 오류 구분, 응답 타입 작성
-- [ ] T032 [P] [US1] `vite/src/components/StatusMessage.tsx`에 불러오는 중, 결과 없음, 오류와 다시 시도 안내 작성
-- [ ] T033 [P] [US1] `vite/public/samples/`에 가상 토큰 6개의 SVG 추가. 이미지가 없거나 깨지면 `coin.png`를 쓰는 `vite/src/components/TokenImage.tsx` 작성
-- [ ] T034 [US1] `vite/src/hooks/useLaunchpadTimer.ts`가 API 일정을 받도록 변경. 마지막 단계는 "종료"로 표시
-- [ ] T035 [US1] `vite/src/pages/Launchpad.tsx`와 `components/SearchLaunch.tsx`, `LaunchpadTimerText.tsx`를 API에 연결. 검색 결과가 없으면 안내
-- [ ] T036 [US1] `vite/src/pages/LaunchpadDetail.tsx`가 URL의 주소로 조회하도록 변경. 금액은 `BigInt`로 처리하고, 없는 주소와 잘못된 주소를 구분해 안내
+- [X] T031 [P] [US1] `vite/src/api/client.ts`와 `types.ts`에 API 호출, 오류 구분, 응답 타입 작성
+- [X] T032 [P] [US1] `vite/src/components/StatusMessage.tsx`에 불러오는 중, 결과 없음, 오류와 다시 시도 안내 작성
+- [X] T033 [P] [US1] `vite/public/samples/`에 가상 토큰 6개의 SVG 추가. 이미지가 없거나 깨지면 `coin.png`를 쓰는 `vite/src/components/TokenImage.tsx` 작성
+- [X] T034 [US1] `vite/src/hooks/useLaunchpadTimer.ts`가 API 일정을 받도록 변경. 마지막 단계는 "종료"로 표시
+- [X] T035 [US1] `vite/src/pages/Launchpad.tsx`와 `components/SearchLaunch.tsx`, `LaunchpadTimerText.tsx`를 API에 연결. 검색 결과가 없으면 안내
+- [X] T036 [US1] `vite/src/pages/LaunchpadDetail.tsx`가 URL의 주소로 조회하도록 변경. 금액은 `BigInt`로 처리하고, 없는 주소와 잘못된 주소를 구분해 안내
 - [ ] T037 [US1] quickstart.md 1, 5, 8번을 런치패드 화면에서 확인
 
 **확인**: 이야기 3과 1이 끝나면 처음으로 보여줄 수 있는 상태가 된다.
@@ -113,11 +113,11 @@ description: "공개 데모와 조회 서비스 작업 목록"
 - [X] T040 [US2] `api/src/schemas.ts`와 `api/src/db/queries.ts`에 토큰과 지갑 응답 정의, 조회 추가
 - [X] T041 [US2] `api/src/routes/tokens.ts`에 목록과 상세 조회 구현. T038 통과 확인
 - [X] T042 [US2] `api/src/routes/wallets.ts`에 보유 토큰 조회 구현. T039 통과 확인
-- [ ] T043 [US2] `vite/src/components/Header.tsx`와 `SearchNav.tsx`의 검색을 API에 연결. 입력이 멈춘 뒤 요청하고, 결과가 없으면 안내
-- [ ] T044 [P] [US2] `vite/src/pages/Permissions.tsx`와 `components/Search.tsx`를 API에 연결. 지갑 없이도 샘플 토큰 목록 표시
-- [ ] T045 [US2] `vite/src/pages/TokenDetail.tsx`와 `components/HolderPieChart.tsx`가 URL의 주소로 조회하도록 변경. 런치패드 생성 버튼은 샘플 지갑이 소유한 토큰에서만 표시. 블록 탐색기 링크는 데모 안내로, 보유자 추이 차트는 "예시"로 표시
-- [ ] T046 [P] [US2] `vite/src/pages/Home.tsx`와 `components/NewTokenCard.tsx`를 API에 연결. 이미지 경로를 `/token_create.webp`와 `/token_create2.webp`로 수정
-- [ ] T047 [US2] `vite/src/pages/MyPage.tsx`와 `components/SearchMy.tsx`에서 샘플 지갑의 토큰을 API로 표시. 본인 지갑 주소는 API로 보내지 않음
+- [X] T043 [US2] `vite/src/components/Header.tsx`와 `SearchNav.tsx`의 검색을 API에 연결. 입력이 멈춘 뒤 요청하고, 결과가 없으면 안내
+- [X] T044 [P] [US2] `vite/src/pages/Permissions.tsx`와 `components/Search.tsx`를 API에 연결. 지갑 없이도 샘플 토큰 목록 표시
+- [X] T045 [US2] `vite/src/pages/TokenDetail.tsx`와 `components/HolderPieChart.tsx`가 URL의 주소로 조회하도록 변경. 런치패드 생성 버튼은 샘플 지갑이 소유한 토큰에서만 표시. 블록 탐색기 링크는 데모 안내로, 보유자 추이 차트는 "예시"로 표시
+- [X] T046 [P] [US2] `vite/src/pages/Home.tsx`와 `components/NewTokenCard.tsx`를 API에 연결. 이미지 경로를 `/token_create.webp`와 `/token_create2.webp`로 수정
+- [X] T047 [US2] `vite/src/pages/MyPage.tsx`와 `components/SearchMy.tsx`에서 샘플 지갑의 토큰을 API로 표시. 본인 지갑 주소는 API로 보내지 않음
 - [ ] T048 [US2] quickstart.md 3, 4, 5, 7, 11, 12번 확인
 
 **확인**: 화면 8개가 모두 API 데이터로 동작한다.
@@ -139,7 +139,7 @@ description: "공개 데모와 조회 서비스 작업 목록"
 ## Phase 7: 마무리
 
 - [ ] T052 쓰지 않는 `vite/src/data/dummyData.json`, `vite/public/coins/`, 디버깅용 `console.log`, 쓰지 않는 컴포넌트와 타입 정리
-- [ ] T053 `npm --prefix vite run lint`의 기존 오류 1개와 경고 12개를 포함해 모두 해결
+- [X] T053 `npm --prefix vite run lint`의 기존 오류 1개와 경고 12개를 포함해 모두 해결
 - [ ] T054 `vite/src/App.tsx`에 없는 주소 안내 추가, `vite/index.html`의 언어를 한국어로 수정
 - [ ] T055 [P] `vite/vercel.json`에 `/api` 전달과 새로고침 처리 추가. `/api` 규칙을 먼저 둠
 - [ ] T056 [P] `README.md`를 소개, 구조, ERD, API 문서 주소, 실행 방법, 개선 전후로 다시 작성

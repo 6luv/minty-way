@@ -1,7 +1,6 @@
-import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
-import { FC, useState } from "react";
+import { Button, Flex, Text } from "@chakra-ui/react";
+import { FC } from "react";
 import HeaderMenu from "./HeaderMenu";
-import { TbZoom } from "react-icons/tb";
 import { truncateAddress } from "../utils/formatting";
 import { useNavigate } from "react-router-dom";
 import SearchNav from "./SearchNav";
@@ -13,16 +12,8 @@ interface HeaderProps {
   openWalletModal: () => void;
 }
 
-// TODO(US2): 상단 검색을 API에 연결한다.
-const tokens: IToken[] = [];
-
 const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
   const navigator = useNavigate();
-  const [filteredData, setFilteredData] = useState<IToken[] | null>([]);
-
-  const onClickToken = (token: IToken) => {
-    navigator(`/token/${token.tokenInfo.token_address}`, { state: token });
-  };
 
   return (
     <Flex
@@ -54,53 +45,7 @@ const Header: FC<HeaderProps> = ({ wallet, setWallet, openWalletModal }) => {
         >
           Minty Way
         </Button>
-        <SearchNav
-          setFilteredData={setFilteredData}
-          tokens={tokens}
-          width="400px"
-          placeholder="검색"
-        />
-        <Flex position="absolute" top={2} right={2}>
-          <TbZoom color="teal" size="24px" />
-        </Flex>
-        {filteredData?.map((v, i) => (
-          <Flex
-            rounded="md"
-            border="2px solid teal"
-            _hover={{ bg: "hoverColor" }}
-            width="640px"
-            h="70px"
-            bgColor="gray.900"
-            position="absolute"
-            right={-60}
-            top={-3 + (i + 1) * 60}
-            cursor="pointer"
-            onClick={() => {
-              onClickToken(v);
-              setFilteredData(null);
-            }}
-          >
-            <Image
-              src={v.tokenInfo?.logo ? v.tokenInfo.logo : "/coin.png"}
-              alt="coin"
-              w="26px"
-              h="26px"
-              m={4}
-              borderRadius="full"
-            />
-            <Box
-              display="flex"
-              flexDir="column"
-              w="100%"
-              key={i}
-              color="white"
-              fontSize="20px"
-            >
-              <Text>{v.tokenInfo.name}</Text>
-              <Text>{v.tokenInfo.token_address}</Text>
-            </Box>
-          </Flex>
-        ))}
+        <SearchNav />
       </Flex>
       <Flex alignItems="center" gap={4}>
         <Text

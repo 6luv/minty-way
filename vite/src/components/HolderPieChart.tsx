@@ -1,53 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { Box } from "@chakra-ui/react";
+import { TokenHolder } from "../api/types";
+import { formatAmount } from "../utils/formatAmount";
 import CustomPieTooltip from "./CustomPieTooltip";
 
-interface DataEntry {
-  name: string;
-  value: number;
-  percentage: number;
-}
-
 interface HolderPieChartProps {
-  holders: ITokenHolder[];
+  holders: TokenHolder[];
+  decimals: number;
 }
-
-// const data: DataEntry[] = [
-//   {
-//     name: "0x3Af9E6986077D98d5cC492046460F8FCc629DF31",
-//     value: 300,
-//     percentage: 300,
-//   },
-//   { name: "Group B", value: 280, percentage: 30.0 },
-//   { name: "Group C", value: 120, percentage: 30.0 },
-//   { name: "Group D", value: 70, percentage: 3.0 },
-//   { name: "Group E", value: 60, percentage: 3.0 },
-//   { name: "Group F", value: 30, percentage: 300 },
-//   { name: "Group G", value: 20, percentage: 300 },
-//   { name: "Group H", value: 10, percentage: 300 },
-// ];
 
 const Colors = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 
-const HolderPieChart: React.FC<HolderPieChartProps> = ({ holders }) => {
-  const [data, setData] = useState<DataEntry[]>([]);
-
-  useEffect(() => {
-    const fetchPieChart = async () => {
-      const mappedData = holders
-        .map((holder) => ({
-          name: holder.owner_address,
-          value: Number(holder.balance_formatted),
-          percentage: Number(holder.percentage_relative_to_total_supply),
-        }))
-        .slice(0, 10);
-
-      setData(mappedData);
-    };
-
-    fetchPieChart();
-  }, [holders]);
+const HolderPieChart: React.FC<HolderPieChartProps> = ({
+  holders,
+  decimals,
+}) => {
+  const data = holders.slice(0, 10).map((holder) => ({
+    name: holder.address,
+    percentage: holder.percentage,
+    amount: formatAmount(holder.balance, decimals),
+  }));
 
   return (
     <Box w="100%" h="100%">
@@ -61,7 +34,7 @@ const HolderPieChart: React.FC<HolderPieChartProps> = ({ holders }) => {
             outerRadius={80}
             fill="#8884d8"
             paddingAngle={5}
-            dataKey="value"
+            dataKey="percentage"
           >
             {data.map((_, index) => (
               <Cell

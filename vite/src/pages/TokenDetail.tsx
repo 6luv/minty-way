@@ -7,25 +7,19 @@ import {
   GridItem,
   Icon,
   IconButton,
-  Image,
-  Spinner,
   Text,
   useDisclosure,
 } from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
-import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
+import { FC } from "react";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { TbCircleX, TbCircleCheck, TbArrowBigRight } from "react-icons/tb";
 import {
   CopyAddressButton,
-  ExternalDiscordButton,
-  ExternalGithubButton,
   ExternalLinkButton,
   ExternalRightArrowButton,
-  ExternalTelegramButton,
-  ExternalWebsiterButton,
-  ExternalWhitepaperButton,
-  ExternalXButton,
 } from "../utils/iconButtons";
+import { useApi } from "../api/client";
+import { LaunchpadDetail, TokenDetail as Token } from "../api/types";
 import useToastNotification from "../hooks/useToastNotification";
 import HolderPieChart from "../components/HolderPieChart";
 import HolderAreaChart from "../components/HolderAreaChart";
@@ -34,25 +28,35 @@ import CreateLaunchpadModal from "../components/CreateLaunchpadModal";
 import LaunchpadTimer from "../components/LaunchpadTimer";
 import { TbEdit } from "react-icons/tb";
 import SocialLinkEditModal from "../components/SocialLinkEditModal";
-import { weiToEth } from "../utils/formatEthWei";
-
-const emptySocialLinks: ISocialLinks = {
-  github: "",
-  x: "",
-  telegram: "",
-  discord: "",
-  whitepaper: "",
-  website: "",
-};
-
-const noHolders: ITokenHolder[] = [];
+import SocialLinks from "../components/SocialLinks";
+import StatusMessage from "../components/StatusMessage";
+import TokenImage from "../components/TokenImage";
+import { formatAmount } from "../utils/formatAmount";
 
 const TokenDetail: FC = () => {
-  const location = useLocation();
-  const token = location.state;
+  const { contractAddress = "" } = useParams();
+  const { data, error, retry } = useApi<Token>(
+    `/api/tokens/${encodeURIComponent(contractAddress)}`
+  );
+
+  if (!data) {
+    return (
+      <Flex w="100%" h="85vh">
+        <StatusMessage
+          error={error}
+          onRetry={retry}
+          listLink={{ to: "/permissions", label: "토큰 목록으로" }}
+        />
+      </Flex>
+    );
+  }
+
+  return <TokenContent token={data} />;
+};
+
+const TokenContent: FC<{ token: Token }> = ({ token }) => {
   const { showToast } = useToastNotification();
-  const { launchpadList, setLaunchpadList, wallet } =
-    useOutletContext<OutletContext>();
+  const { wallet } = useOutletContext<OutletContext>();
   const {
     isOpen: isLaunchpadModalOpen,
     onOpen: onLaunchpadModalOpen,
@@ -63,27 +67,22 @@ const TokenDetail: FC = () => {
     onOpen: onSocialLinkModalOpen,
     onClose: onSocialLinkModalClose,
   } = useDisclosure();
-  const [hasTokenAddress, setHasTokenAddress] = useState<boolean>(false);
-  const [launchpad, setLaunchpad] = useState<ILaunchpad | null>();
-  const [tokenAddress, setTokenAddress] = useState<string>("");
   const navigate = useNavigate();
+  const launchpad = useApi<LaunchpadDetail>(
+    token.hasLaunchpad ? `/api/launchpads/${token.address}` : null
+  );
 
-  // TODO(US2): 소유자, 보유자, 소셜 링크를 API 응답으로 바꾼다.
-  const owner = "" as string;
-  const holders: ITokenHolder[] = noHolders;
-  const holderLoading = false;
-  const socialLinks = emptySocialLinks;
-  const { github, x, telegram, discord, whitepaper, website } = socialLinks;
-
-  const isOwner = !!wallet && !!owner && owner === wallet.address;
+  const totalSupply = formatAmount(token.totalSupply, token.decimals);
+  const isOwner = token.ownerAddress === wallet?.address;
+  const held = token.holders.find(({ address }) => address === wallet?.address);
 
   const permissionTypeMap: { [key: string]: string } = {
-    isMintable: "발행 권한",
-    isBurnable: "소각 권한",
-    isFreezable: "동결 권한",
-    isBlacklistable: "블랙리스트 권한",
-    isRecoverable: "복구 권한",
-    isOwnerChangeable: "오너 변경",
+    mintable: "발행 권한",
+    burnable: "소각 권한",
+    freezable: "동결 권한",
+    blacklistable: "블랙리스트 권한",
+    recoverable: "복구 권한",
+    ownerChangeable: "오너 변경",
   };
 
   const handleCopyAddress = (address: string) => {
@@ -93,37 +92,6 @@ const TokenDetail: FC = () => {
       "컨트랙트 주소가 클립보드에 복사되었습니다.",
       "success"
     );
-  };
-
-  useEffect(() => {
-    const storedLaunchpadList = JSON.parse(
-      localStorage.getItem("launchpadList") || "[]"
-    );
-    setLaunchpadList(storedLaunchpadList);
-  }, [setLaunchpadList]);
-
-  useEffect(() => {
-    const foundLaunchpad = launchpadList.find(
-      (launchpad) => launchpad.tokenAddress === token.tokenInfo.token_address
-    );
-
-    if (foundLaunchpad) {
-      setLaunchpad(foundLaunchpad);
-      setHasTokenAddress(true);
-      setTokenAddress(foundLaunchpad.tokenAddress);
-    } else {
-      setLaunchpad(null);
-      setHasTokenAddress(false);
-    }
-  }, [launchpadList, token.tokenInfo.token_address]);
-
-  const onClickLaunchpad = async () => {
-    navigate(`/launchpad-detail/${tokenAddress}`, {
-      state: {
-        tokenAddress,
-        launchpad,
-      },
-    });
   };
 
   return (
@@ -157,11 +125,11 @@ const TokenDetail: FC = () => {
             alignItems="center"
             position="relative"
           >
-            <Image
+            <TokenImage
               position="absolute"
               top={-12}
-              src={token.tokenInfo.logo}
-              alt={token.tokenInfo.name}
+              src={token.imageUrl}
+              alt={token.name}
               border="4px"
               borderColor="teal"
               borderRadius="full"
@@ -171,11 +139,11 @@ const TokenDetail: FC = () => {
               objectFit="cover"
             />
             <Text fontWeight="bold" fontSize="24px" mt={20}>
-              {token.tokenInfo.name}
+              {token.name}
             </Text>
             <Text fontWeight="bold" fontSize="18px">
-              {Number(token.tokenInfo.balance).toLocaleString()}{" "}
-              {token.tokenInfo.symbol}
+              {held && `${formatAmount(held.balance, token.decimals)} `}
+              {token.symbol}
             </Text>
           </Flex>
           <Flex position="absolute" top={4} right={8} gap={2}>
@@ -189,10 +157,7 @@ const TokenDetail: FC = () => {
               colorScheme="teal"
               onClick={onSocialLinkModalOpen}
             />
-            <ExternalLinkButton
-              href={token.tokenInfo.token_address}
-              size="md"
-            />
+            <ExternalLinkButton size="md" />
           </Flex>
           <Flex
             gap={2}
@@ -202,14 +167,7 @@ const TokenDetail: FC = () => {
             top={4}
             left={8}
           >
-            {github && <ExternalGithubButton href={github} size="md" />}
-            {x && <ExternalXButton href={x} size="md" />}
-            {telegram && <ExternalTelegramButton href={telegram} size="md" />}
-            {discord && <ExternalDiscordButton href={discord} size="md" />}
-            {whitepaper && (
-              <ExternalWhitepaperButton href={whitepaper} size="md" />
-            )}
-            {website && <ExternalWebsiterButton href={website} size="md" />}
+            <SocialLinks links={token.socialLinks} size="md" />
           </Flex>
           <Divider mt={4} borderColor="gray.600" />
           <Flex
@@ -234,10 +192,10 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {token.tokenInfo.token_address}
+                  {token.address}
                 </Text>
                 <CopyAddressButton
-                  address={token.tokenInfo.token_address}
+                  address={token.address}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -257,10 +215,10 @@ const TokenDetail: FC = () => {
               </Text>
               <Flex alignItems="center" justifyContent="space-between">
                 <Text fontWeight="bold" fontSize="24px">
-                  {owner}
+                  {token.ownerAddress}
                 </Text>
                 <CopyAddressButton
-                  address={owner}
+                  address={token.ownerAddress}
                   size="sm"
                   onCopy={handleCopyAddress}
                 />
@@ -284,7 +242,7 @@ const TokenDetail: FC = () => {
                     발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {weiToEth(token.tokenInfo.total_supply).toLocaleString()}
+                    {totalSupply}
                   </Text>
                 </Flex>
                 <Flex
@@ -303,8 +261,8 @@ const TokenDetail: FC = () => {
                     최대 발행량
                   </Text>
                   <Text fontWeight="bold" fontSize="24px">
-                    {token.templateIndex == 0
-                      ? weiToEth(token.tokenInfo.total_supply).toLocaleString()
+                    {token.kind === "meme"
+                      ? totalSupply
                       : "제한 없음"}
                   </Text>
                 </Flex>
@@ -322,19 +280,10 @@ const TokenDetail: FC = () => {
                 <Text fontWeight="bold" fontSize="20px" mb={2}>
                   홀더 비율
                 </Text>
-                {holderLoading ? (
-                  <Flex h="200px" justifyContent="center" alignItems="center">
-                    <Spinner
-                      thickness="4px"
-                      speed="0.65s"
-                      emptyColor="gray.200"
-                      color="teal"
-                      size="xl"
-                    />
-                  </Flex>
-                ) : (
-                  <HolderPieChart holders={holders} />
-                )}
+                <HolderPieChart
+                  holders={token.holders}
+                  decimals={token.decimals}
+                />
               </Box>
               <Box
                 w="270px"
@@ -347,7 +296,7 @@ const TokenDetail: FC = () => {
                 mt={4}
               >
                 <Text fontWeight="bold" fontSize="20px" mb={2}>
-                  홀더 수
+                  홀더 수 (예시)
                 </Text>
                 <Flex w="full" h="200px">
                   <HolderAreaChart />
@@ -371,12 +320,12 @@ const TokenDetail: FC = () => {
               <Text fontSize="24px" fontWeight="bold">
                 런치패드
               </Text>
-              {launchpad && (
+              {token.hasLaunchpad && (
                 <Button
                   w="10px"
                   h="fit-content"
                   bgColor="transparent"
-                  onClick={onClickLaunchpad}
+                  onClick={() => navigate(`/launchpad-detail/${token.address}`)}
                 >
                   <IconButton
                     aria-label="Open Website"
@@ -398,8 +347,13 @@ const TokenDetail: FC = () => {
               justifyContent="center"
               alignItems="center"
             >
-              {hasTokenAddress ? (
-                <LaunchpadTimer launchpad={launchpad} />
+              {launchpad.data ? (
+                <LaunchpadTimer schedule={launchpad.data.schedule} />
+              ) : token.hasLaunchpad ? (
+                <StatusMessage
+                  error={launchpad.error}
+                  onRetry={launchpad.retry}
+                />
               ) : (
                 <Flex flexDir="column" alignItems="center" gap={4}>
                   <Text fontSize="28px" fontWeight="bold">
@@ -496,7 +450,7 @@ const TokenDetail: FC = () => {
       <SocialLinkEditModal
         isOpen={isSocialLinkModalOpen}
         onClose={onSocialLinkModalClose}
-        links={socialLinks}
+        links={token.socialLinks}
       />
     </>
   );

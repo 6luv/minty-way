@@ -65,13 +65,7 @@ const Multi: FC = () => {
     //fileReader는 readAsArrayBuffer, readAsText, readAsDataURL 메서드에 따라 result형식 달라짐
     try {
       if (!e.currentTarget.files) return;
-      const formData = new FormData();
-      formData.append("file", e.currentTarget.files[0]); //formData객체에서 특정이름으로 필드값을 가져올때 const uploadedFile = formData.get("file"); 이럴때 저 append한 이름을 사용함
-      console.log(formData);
-      console.log(Array.from(formData.entries())); //파일명은 이걸로 확인하기
-
       const file = e.currentTarget.files[0];
-      console.log(file);
       const fileType = file.type;
       const validExcelTypes = [
         "application/vnd.ms-excel", // .xls
@@ -109,17 +103,13 @@ const Multi: FC = () => {
             const cellA = sheet[XLSX.utils.encode_cell({ r: row, c: 0 })];
             const cellB = sheet[XLSX.utils.encode_cell({ r: row, c: 1 })];
 
-            console.log(cellA);
-            console.log(cellB);
-            console.log(sheetRange);
-
             if (cellA && cellB) {
               const concatAddressAmount = `${cellA.w},${Number(cellB.v)}`;
               excelData += concatAddressAmount + "\n"; // 주소, 수량 엔터 역할 줄바꿈
             } else {
               alert(
                 `엑셀의 ${row + 1}행에 있는 지갑 주소 ${
-                  cellA.v
+                  cellA?.v ?? ""
                 } 혹은 보내는 수량을 확인해 주세요.`
               );
             }
@@ -138,9 +128,6 @@ const Multi: FC = () => {
     };
   };
 
-  useEffect(() => {
-    console.log(inputValue);
-  }, [inputValue]);
   useEffect(() => {
     if (isError) {
       setExcelValue("");

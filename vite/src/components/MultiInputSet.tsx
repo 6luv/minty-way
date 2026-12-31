@@ -1,5 +1,5 @@
 import { Button, Flex, Input } from "@chakra-ui/react";
-import { ChangeEvent, FC, useEffect, useState } from "react";
+import { ChangeEvent, FC, useState } from "react";
 
 interface MultiInputSetProps {
   inputNumber: number;
@@ -71,10 +71,6 @@ const MultiInputSet: FC<MultiInputSetProps> = ({
     });
     setIsWriting(true);
   };
-
-  useEffect(() => {
-    console.log(newAddr); // newAddr 상태 변경 확인용
-  }, [newAddr]);
 
   return (
     <Flex color="white" justifyContent="space-between" flexDir="column">

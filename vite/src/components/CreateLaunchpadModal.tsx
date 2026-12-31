@@ -18,12 +18,14 @@ import "react-datepicker/dist/react-datepicker.css";
 import DatePickerInput from "./DatePickerInput";
 import useToastNotification from "../hooks/useToastNotification";
 import useDemoNotice from "../hooks/useDemoNotice";
+import { TokenSummary } from "../api/types";
+import { formatAmount } from "../utils/formatAmount";
 import { QuestionOutlineIcon } from "@chakra-ui/icons";
 
 interface CreateLaunchpadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  token: IToken;
+  token: TokenSummary;
 }
 
 const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
@@ -306,7 +308,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 이름"
-                value={token.tokenInfo.name}
+                value={token.name}
                 isDisabled={true}
                 h="50px"
                 _focus={{
@@ -332,7 +334,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="24px"
                 fontWeight="bold"
                 placeholder="토큰 심볼"
-                value={token.tokenInfo.symbol}
+                value={token.symbol}
                 isDisabled={true}
                 h="50px"
                 _focus={{
@@ -447,7 +449,7 @@ const CreateLaunchpadModal: FC<CreateLaunchpadModalProps> = ({
                 fontSize="20px"
                 fontWeight="bold"
                 placeholder="총 발행량"
-                value={Number(token.tokenInfo.total_supply).toLocaleString()}
+                value={formatAmount(token.totalSupply, token.decimals)}
                 isDisabled={true}
                 h="50px"
                 _focus={{

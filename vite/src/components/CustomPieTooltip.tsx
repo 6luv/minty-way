@@ -4,7 +4,7 @@ import { truncateAddress } from "../utils/formatting";
 
 interface CustomPieTooltipProps {
   active?: boolean;
-  payload?: { name: string; value: number; percentage: number }[];
+  payload?: { payload: { name: string; percentage: number; amount: string } }[];
 }
 
 const CustomPieTooltip: React.FC<CustomPieTooltipProps> = ({
@@ -12,6 +12,7 @@ const CustomPieTooltip: React.FC<CustomPieTooltipProps> = ({
   payload,
 }) => {
   if (active && payload && payload.length) {
+    const { name, percentage, amount } = payload[0].payload;
     return (
       <Box
         w="full"
@@ -23,12 +24,10 @@ const CustomPieTooltip: React.FC<CustomPieTooltipProps> = ({
         boxShadow="md"
       >
         <Text fontSize="lg" color="white" fontWeight="bold">
-          {truncateAddress(payload[0].name)}
+          {truncateAddress(name)}
         </Text>
         <Text fontSize="md" color="white" fontWeight="bold">
-          {payload[0].value.toLocaleString()} (
-          {payload[0].percentage.toString().slice(0, 4)}
-          %)
+          {amount} ({percentage}%)
         </Text>
       </Box>
     );

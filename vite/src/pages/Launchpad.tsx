@@ -1,42 +1,19 @@
-import {
-  Box,
-  Divider,
-  Flex,
-  Grid,
-  GridItem,
-  Image,
-  Text,
-} from "@chakra-ui/react";
-import { FC, useEffect, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
-import { OutletContext } from "../components/Layout";
+import { Box, Divider, Flex, Grid, GridItem, Text } from "@chakra-ui/react";
+import { FC, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useApi, withQuery } from "../api/client";
+import { LaunchpadSummary, List } from "../api/types";
 import LaunchpadTimerText from "../components/LaunchpadTimerText";
-import SearchLaunch from "../components/SearchLaunch";
+import SearchInput from "../components/SearchInput";
+import StatusMessage from "../components/StatusMessage";
+import TokenImage from "../components/TokenImage";
 
 const Launchpad: FC = () => {
-  const { launchpadList, setLaunchpadList } = useOutletContext<OutletContext>();
-  const navigator = useNavigate();
-  const [filteredData, setFilteredData] = useState<ILaunchpad[]>([]);
-
-  const handleLaunchpadClick = (
-    tokenAddress: string,
-    launchpad: ILaunchpad
-  ) => {
-    navigator(`/launchpad-detail/${tokenAddress}`, {
-      state: {
-        tokenAddress,
-        launchpad,
-      },
-    });
-  };
-
-  useEffect(() => {
-    const storedLaunchpadList = JSON.parse(
-      localStorage.getItem("launchpadList") || "[]"
-    );
-    const reversedLaunchpadList = storedLaunchpadList.reverse();
-    setLaunchpadList(reversedLaunchpadList);
-  }, []);
+  const navigate = useNavigate();
+  const [query, setQuery] = useState<string>("");
+  const { data, error, retry } = useApi<List<LaunchpadSummary>>(
+    withQuery("/api/launchpads", query)
+  );
 
   return (
     <Flex
@@ -66,62 +43,61 @@ const Launchpad: FC = () => {
           <Text fontSize="2xl" fontWeight="bold">
             런치패드
           </Text>
-          <SearchLaunch
-            launchpadList={launchpadList}
-            filteredData={filteredData}
-            setFilteredData={setFilteredData}
+          <SearchInput
+            onSearch={setQuery}
             width="300px"
             placeholder="런치패드 검색"
           />
         </Flex>
         <Divider mb={4} borderColor="gray.600" />
-        <Grid
-          templateColumns="repeat(3, 1fr)"
-          gap={8}
-          justifyContent="center"
-          alignItems="center"
-          className="styled-scrollbar"
-        >
-          {(filteredData && filteredData.length > 0
-            ? filteredData
-            : launchpadList
-          ).map((launchpad, i) => (
-            <GridItem key={i} w="100%" h="auto">
-              <Flex
-                flexDir="column"
-                bgColor="boxColor"
-                p={4}
-                borderRadius="lg"
-                alignItems="center"
-                cursor="pointer"
-                border="2px solid"
-                borderColor="white"
-                onClick={() =>
-                  handleLaunchpadClick(launchpad.tokenAddress, launchpad)
-                }
-                _hover={{ bgColor: "gray.800", borderColor: "teal" }}
-              >
-                <Image
-                  src={
-                    typeof launchpad.image === "string"
-                      ? launchpad.image
-                      : undefined
-                  }
-                  alt={launchpad.name}
-                  w="full"
-                  h="200px"
-                  objectFit="cover"
+        {data && data.items.length > 0 ? (
+          <Grid
+            templateColumns="repeat(3, 1fr)"
+            gap={8}
+            justifyContent="center"
+            alignItems="center"
+            className="styled-scrollbar"
+          >
+            {data.items.map((launchpad) => (
+              <GridItem key={launchpad.tokenAddress} w="100%" h="auto">
+                <Flex
+                  flexDir="column"
+                  bgColor="boxColor"
+                  p={4}
                   borderRadius="lg"
-                  mb={4}
-                />
-                <Text fontWeight="bold" fontSize="28px" textAlign="center">
-                  {launchpad.name}
-                </Text>
-                <LaunchpadTimerText launchpad={launchpad} />
-              </Flex>
-            </GridItem>
-          ))}
-        </Grid>
+                  alignItems="center"
+                  cursor="pointer"
+                  border="2px solid"
+                  borderColor="white"
+                  onClick={() =>
+                    navigate(`/launchpad-detail/${launchpad.tokenAddress}`)
+                  }
+                  _hover={{ bgColor: "gray.800", borderColor: "teal" }}
+                >
+                  <TokenImage
+                    src={launchpad.imageUrl}
+                    alt={launchpad.name}
+                    w="full"
+                    h="200px"
+                    objectFit="cover"
+                    borderRadius="lg"
+                    mb={4}
+                  />
+                  <Text fontWeight="bold" fontSize="28px" textAlign="center">
+                    {launchpad.name}
+                  </Text>
+                  <LaunchpadTimerText schedule={launchpad.schedule} />
+                </Flex>
+              </GridItem>
+            ))}
+          </Grid>
+        ) : (
+          <StatusMessage
+            error={error}
+            onRetry={retry}
+            emptyText={data && "검색 결과가 없습니다."}
+          />
+        )}
       </Box>
     </Flex>
   );

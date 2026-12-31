@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   Box,
   Flex,
@@ -14,7 +14,6 @@ import {
   MenuButton,
   MenuList,
   MenuItem,
-  Image,
   Divider,
   Modal,
   ModalOverlay,
@@ -33,21 +32,15 @@ import {
   TabIndicator,
 } from "@chakra-ui/react";
 import { TbCaretDownFilled } from "react-icons/tb";
-import Search from "../components/Search";
+import { useApi, withQuery } from "../api/client";
+import { List, TokenSummary } from "../api/types";
+import SearchInput from "../components/SearchInput";
+import StatusMessage from "../components/StatusMessage";
+import TokenImage from "../components/TokenImage";
 import { truncateAddress } from "../utils/formatting";
 import useToastNotification from "../hooks/useToastNotification";
 import useDemoNotice from "../hooks/useDemoNotice";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
-
-//  Permissions 타입 정의
-type Permissions = {
-  발행권한?: boolean;
-  소각권한?: boolean;
-  동결권한?: boolean;
-  블랙리스트권한?: boolean;
-  복구권한?: boolean;
-  소유권변경?: boolean;
-};
 
 const Permissions: React.FC = () => {
   const { showToast } = useToastNotification();
@@ -73,25 +66,21 @@ const Permissions: React.FC = () => {
   const [amount, setAmount] = useState("");
   const [selectedTokenNameManager, setSelectedTokenNameManager] = useState("");
   const [selectedActionType, setSelectedActionType] = useState("");
-  const [filteredData, setFilteredData] = useState<TokenData[]>([]);
+  const [query, setQuery] = useState<string>("");
+  const { data, error, retry } = useApi<List<TokenSummary>>(
+    withQuery("/api/tokens", query)
+  );
+  const tokenList = data?.items ?? [];
 
-  const [tokenList, setTokenList] = useState<IToken[]>([]);
 
   const permissionTypeMap: { [key: string]: string } = {
-    isMintable: "발행권한",
-    isBurnable: "소각권한",
-    isFreezable: "동결권한",
-    isBlacklistable: "블랙리스트권한",
-    isRecoverable: "복구권한",
-    isOwnerChangeable: "소유권변경",
+    mintable: "발행권한",
+    burnable: "소각권한",
+    freezable: "동결권한",
+    blacklistable: "블랙리스트권한",
+    recoverable: "복구권한",
+    ownerChangeable: "소유권변경",
   };
-
-  useEffect(() => {
-    const storedNewTokenList = JSON.parse(
-      localStorage.getItem("newTokens") || "[]"
-    );
-    setTokenList(storedNewTokenList);
-  }, []);
 
   const handleRoleAction = () => {
     onClose();
@@ -102,14 +91,6 @@ const Permissions: React.FC = () => {
     onRevokeModalClose();
     showDemoNotice();
   };
-
-  // const handleFreezeAction = (action: string, tokenName: string) => {
-  //   console.log(`${action} freeze for ${tokenName}`);
-  // };
-
-  // const handleOwnerAction = (action: string, tokenName: string) => {
-  //   console.log(`${action} owner for ${tokenName}`);
-  // };
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -171,9 +152,8 @@ const Permissions: React.FC = () => {
                 </Tab>
               </TabList>
 
-              <Search
-                filteredData={filteredData}
-                setFilteredData={setFilteredData}
+              <SearchInput
+                onSearch={setQuery}
                 width="300px"
                 placeholder="토큰 검색"
               />
@@ -220,13 +200,13 @@ const Permissions: React.FC = () => {
                       </Tr>
                     </Thead>
                     <Tbody>
-                      {tokenList.map((data, index) => (
-                        <Tr key={index} _hover={{ bg: "hoverColor" }}>
+                      {tokenList.map((data) => (
+                        <Tr key={data.address} _hover={{ bg: "hoverColor" }}>
                           <Td>
                             <Flex alignItems="center">
-                              <Image
-                                src={data.tokenInfo.logo}
-                                alt={`${data.tokenInfo.name} 이미지`}
+                              <TokenImage
+                                src={data.imageUrl}
+                                alt={`${data.name} 이미지`}
                                 borderRadius="full"
                                 boxSize="40px"
                                 mr={3}
@@ -236,7 +216,7 @@ const Permissions: React.FC = () => {
                                 }}
                               />
                               <Text fontWeight="bold" color="white">
-                                {data.tokenInfo.name}
+                                {data.name}
                               </Text>
                             </Flex>
                           </Td>
@@ -249,17 +229,14 @@ const Permissions: React.FC = () => {
                                 fontWeight="bold"
                                 w="40%"
                               >
-                                {truncateAddress(data.tokenInfo.token_address)}
+                                {truncateAddress(data.address)}
                               </Text>
                               <CopyAddressButton
-                                address={data.tokenInfo.token_address}
+                                address={data.address}
                                 size="sm"
                                 onCopy={handleCopyAddress}
                               />
-                              <ExternalLinkButton
-                                href={data.tokenInfo.token_address}
-                                size="sm"
-                              />
+                              <ExternalLinkButton size="sm" />
                             </Flex>
                           </Td>
                           <Td textAlign="left">
@@ -274,7 +251,7 @@ const Permissions: React.FC = () => {
                                 mr={2}
                                 _hover={{ bg: "teal.600" }}
                                 isDisabled={
-                                  data.templateIndex == 0 ? true : false
+                                  data.kind === "meme"
                                 }
                               >
                                 토큰 관리
@@ -286,9 +263,9 @@ const Permissions: React.FC = () => {
                                   ["복구"], // 두 번째 그룹: Recover
                                 ]
                                   .filter((_, groupIndex) => {
-                                    if (data.templateIndex === 1) {
+                                    if (data.kind === "basic") {
                                       return groupIndex === 0;
-                                    } else if (data.templateIndex === 2) {
+                                    } else if (data.kind === "pro") {
                                       return true;
                                     }
                                     return false;
@@ -302,7 +279,7 @@ const Permissions: React.FC = () => {
                                           _hover={{ bg: "teal.600" }}
                                           onClick={() => {
                                             handleOpenActionModal(
-                                              data.tokenInfo.name,
+                                              data.name,
                                               actionType
                                             );
                                           }}
@@ -313,7 +290,7 @@ const Permissions: React.FC = () => {
                                           {/* 실행 */}
                                         </MenuItem>
                                       ))}
-                                      {data.templateIndex === 2 &&
+                                      {data.kind === "pro" &&
                                         groupIndex === 0 && <Divider my={1} />}
                                       {/* 첫 번째 그룹 뒤에 구분선 추가 */}
                                     </React.Fragment>
@@ -332,7 +309,7 @@ const Permissions: React.FC = () => {
                                 mr={2}
                                 _hover={{ bg: "teal.600" }}
                                 isDisabled={
-                                  data.templateIndex == 2 ? false : true
+                                  data.kind !== "pro"
                                 }
                               >
                                 사용자 관리
@@ -350,7 +327,7 @@ const Permissions: React.FC = () => {
                                         _hover={{ bg: "teal.600" }}
                                         onClick={() =>
                                           handleOpenActionModal(
-                                            data.tokenInfo.name,
+                                            data.name,
                                             actionType
                                           )
                                         }
@@ -403,13 +380,13 @@ const Permissions: React.FC = () => {
                       </Tr>
                     </Thead>
                     <Tbody>
-                      {tokenList.map((data, index) => (
-                        <Tr key={index} _hover={{ bg: "hoverColor" }}>
+                      {tokenList.map((data) => (
+                        <Tr key={data.address} _hover={{ bg: "hoverColor" }}>
                           <Td>
                             <Flex alignItems="center">
-                              <Image
-                                src={data.tokenInfo.logo}
-                                alt={`${data.tokenInfo.name} 이미지`}
+                              <TokenImage
+                                src={data.imageUrl}
+                                alt={`${data.name} 이미지`}
                                 borderRadius="full"
                                 boxSize="40px"
                                 mr={3}
@@ -419,7 +396,7 @@ const Permissions: React.FC = () => {
                                 }}
                               />
                               <Text fontWeight="bold" color="white">
-                                {data.tokenInfo.name}
+                                {data.name}
                               </Text>
                             </Flex>
                           </Td>
@@ -432,17 +409,14 @@ const Permissions: React.FC = () => {
                                 fontWeight="bold"
                                 w="40%"
                               >
-                                {truncateAddress(data.tokenInfo.token_address)}
+                                {truncateAddress(data.address)}
                               </Text>
                               <CopyAddressButton
-                                address={data.tokenInfo.token_address}
+                                address={data.address}
                                 size="sm"
                                 onCopy={handleCopyAddress}
                               />
-                              <ExternalLinkButton
-                                href={data.tokenInfo.token_address}
-                                size="sm"
-                              />
+                              <ExternalLinkButton size="sm" />
                             </Flex>
                           </Td>
                           <Td textAlign="left">
@@ -467,7 +441,7 @@ const Permissions: React.FC = () => {
                                       _hover={{ bg: "teal.600" }}
                                       onClick={() => {
                                         setSelectedTokenName(
-                                          data.tokenInfo.name
+                                          data.name
                                         );
                                         setSelectedRoleType(
                                           permissionTypeMap[roleType]
@@ -482,7 +456,7 @@ const Permissions: React.FC = () => {
                                       _hover={{ bg: "teal.600" }}
                                       onClick={() => {
                                         setSelectedTokenName(
-                                          data.tokenInfo.name
+                                          data.name
                                         );
                                         setSelectedRoleType(
                                           permissionTypeMap[roleType]
@@ -499,107 +473,17 @@ const Permissions: React.FC = () => {
                           </Td>
                         </Tr>
                       ))}
-                      {/* {dummyData.map((data, index) => (
-                        <Tr key={index} _hover={{ bg: "hoverColor" }}>
-                          <Td>
-                            <Flex alignItems="center">
-                              <Image
-                                src={data.imageUrl}
-                                alt={`${data.tokenName} 이미지`}
-                                borderRadius="full"
-                                boxSize="40px"
-                                mr={3}
-                                _hover={{
-                                  transform: "scale(1.05)",
-                                  transition: "transform 0.2s ease-in-out",
-                                }}
-                              />
-                              <Text fontWeight="bold" color="white">
-                                {data.tokenName}
-                              </Text>
-                            </Flex>
-                          </Td>
-                          <Td>
-                            <Flex alignItems="center" gap={1}>
-                              <Text
-                                mr={2}
-                                wordBreak="break-all"
-                                color="teal.300"
-                                fontWeight="bold"
-                              >
-                                {truncateAddress(data.contractAddress)}
-                              </Text>
-                              <CopyAddressButton
-                                address={data.contractAddress}
-                                size="sm"
-                                onCopy={handleCopyAddress}
-                              />
-                              <ExternalLinkButton
-                                href={data.contractAddress}
-                                size="sm"
-                              />
-                            </Flex>
-                          </Td>
-                          <Td textAlign="left">
-                            {[
-                              "발행권한",
-                              "소각권한",
-                              "동결권한",
-                              "블랙리스트권한",
-                              "복구권한",
-                              "소유권변경",
-                            ].map((roleType) => (
-                              <Menu key={roleType}>
-                                <MenuButton
-                                  as={Button}
-                                  size="sm"
-                                  colorScheme="teal"
-                                  variant="solid"
-                                  rightIcon={<TbCaretDownFilled />}
-                                  mr={2}
-                                  isDisabled={
-                                    !isPermissionGranted(
-                                      data.permissions,
-                                      roleType
-                                    )
-                                  }
-                                  _hover={{ bg: "teal.600" }}
-                                >
-                                  {roleType}
-                                </MenuButton>
-                                <MenuList bgColor={"gray.700"} color="white">
-                                  <MenuItem
-                                    bgColor={"gray.700"}
-                                    _hover={{ bg: "teal.600" }}
-                                    onClick={() => {
-                                      setSelectedTokenName(data.tokenName);
-                                      setSelectedRoleType(roleType);
-                                      onOpen();
-                                    }}
-                                  >
-                                    {roleType} 관리하기
-                                  </MenuItem>
-                                  <MenuItem
-                                    bgColor={"gray.700"}
-                                    _hover={{ bg: "teal.600" }}
-                                    onClick={() => {
-                                      setSelectedTokenName(data.tokenName);
-                                      setSelectedRoleType(roleType);
-                                      onRevokeModalOpen();
-                                    }}
-                                  >
-                                    권한 및 기능 없애기
-                                  </MenuItem>
-                                </MenuList>
-                              </Menu>
-                            ))}
-                          </Td>
-                        </Tr>
-                      ))} */}
                     </Tbody>
                   </Table>
                 </TabPanel>
               </TabPanels>
+              {tokenList.length === 0 && (
+                <StatusMessage
+                  error={error}
+                  onRetry={retry}
+                  emptyText={data && "검색 결과가 없습니다."}
+                />
+              )}
             </Box>
           </Box>
         </Flex>

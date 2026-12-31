@@ -2,8 +2,8 @@ import { format, toZonedTime } from "date-fns-tz";
 
 const TIMEZONE = "Asia/Seoul";
 
-export const formatDateInKorean = (dateNumber: number) => {
-  const date = new Date(dateNumber);
+export const formatDateInKorean = (dateTime: string) => {
+  const date = new Date(dateTime);
   const zonedDate = toZonedTime(date, TIMEZONE);
 
   const formattedDate = format(zonedDate, "yyyy-MM-dd a h시 mm분", {

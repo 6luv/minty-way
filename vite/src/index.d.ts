@@ -7,77 +7,6 @@ interface Window {
   };
 }
 
-interface IPermissions {
-  isMintable: boolean;
-  isBurnable: boolean;
-  isFreezable: boolean;
-  isBlacklistable: boolean;
-  isRecoverable: boolean;
-  isOwnerChangeable: boolean;
-}
-
-interface ITemplate {
-  image: string;
-  template: string;
-  price: string;
-  properties: {
-    key: string;
-    description: string;
-  };
-}
-
-interface INewToken {
-  balance: number;
-  decimals: number;
-  logo: string;
-  name: string;
-  percentage_relative_to_total_supply: number;
-  possible_spam: boolean;
-  symbol: string;
-  thumbnail: string;
-  token_address: string;
-  total_supply: number;
-  total_supply_formatted: string;
-  verified_contract: boolean;
-}
-
-interface IToken {
-  tokenInfo: INewToken;
-  templateIndex: number;
-  permissions: IPermissions;
-}
-
-interface IProjectInfo {
-  network: string;
-  totalSupply: number;
-}
-
-interface ILaunchpadInfo {
-  pricePerToken: number;
-  tokenPool: number;
-  pricePerTicket: number;
-  winningTickets: number;
-  targetAmount: number;
-  participants: number;
-}
-
-interface ILaunchpad {
-  tokenAddress: string;
-  name: string;
-  symbol: string;
-  description: string;
-  image: string | ArrayBuffer | null | undefined;
-  subscriptionStartTime: number;
-  subscriptionEndTime: number;
-  ticketStartTime: number;
-  ticketEndTime: number;
-  lotteryStartTime: number;
-  lotteryEndTime: number;
-  redemptionTime: number;
-  projectInfo: IProjectInfo;
-  launchpadInfo: ILaunchpadInfo;
-}
-
 interface IDatePicker {
   label: string;
   selectedDate: number;
@@ -87,40 +16,4 @@ interface IDatePicker {
   onClosePicker: () => void;
   minDate: Date;
   minTime: Date;
-}
-
-interface ISocialLinks {
-  github: string;
-  x: string;
-  telegram: string;
-  discord: string;
-  whitepaper: string;
-  website: string;
-}
-
-interface ITokenHolder {
-  balance: string;
-  balance_formatted: number;
-  is_contract: boolean;
-  owner_address: string;
-  owner_address_label: null;
-  usd_value: null;
-  percentage_relative_to_total_supply: number;
-}
-
-interface CustomPermissions {
-  발행권한?: boolean;
-  소각권한?: boolean;
-  동결권한?: boolean;
-  블랙리스트권한?: boolean;
-  복구권한?: boolean;
-  소유권변경?: boolean;
-}
-
-interface TokenData {
-  tokenName: string;
-  contractAddress: string;
-  permissions: CustomPermissions;
-  imageUrl: string;
-  link: string;
 }

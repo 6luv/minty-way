@@ -1,9 +1,11 @@
-import { Button, Flex, Image, Text } from "@chakra-ui/react";
+import { Button, Flex, Text } from "@chakra-ui/react";
 import { FC } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { useNavigate } from "react-router-dom";
+import { TokenSummary } from "../api/types";
+import TokenImage from "./TokenImage";
 
 const sliderSettings = {
   dots: false,
@@ -17,22 +19,18 @@ const sliderSettings = {
 };
 
 interface NewTokenCardProps {
-  newTokenList: IToken[];
+  newTokenList: TokenSummary[];
 }
 
 const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
   const navigate = useNavigate();
 
-  const onClickToken = (token: IToken) => {
-    navigate(`/token/${token.tokenInfo.token_address}`, { state: token });
-  };
-
   return (
     <Flex w="70%" flexDir="column" justifyContent="center">
       <Slider {...sliderSettings}>
-        {newTokenList.map((v, i) => (
+        {newTokenList.map((v) => (
           <Button
-            key={i}
+            key={v.address}
             display="flex"
             flexDir="column"
             p={4}
@@ -42,11 +40,11 @@ const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
             _hover={{ borderColor: "teal" }}
             h="115px"
             maxW="155px"
-            onClick={() => onClickToken(v)}
+            onClick={() => navigate(`/token/${v.address}`)}
           >
             <Flex flexDir="column" alignItems="center">
-              <Image
-                src={v.tokenInfo?.logo ? v.tokenInfo.logo : "/coin.png"}
+              <TokenImage
+                src={v.imageUrl}
                 alt="coin"
                 w="40px"
                 h="40px"
@@ -54,13 +52,10 @@ const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
               />
 
               <Text fontSize="md" mt={2} color="white" fontWeight="bold">
-                {/* {v.tokenInfo.name.length > 14
-                  ? `${v.tokenInfo.name.slice(0, 14)}...`
-                  : v.tokenInfo.name} */}
-                {v.tokenInfo?.name ? v.tokenInfo.name : ""}
+                {v.name}
               </Text>
               <Text fontSize="sm" color="white" fontWeight="bold">
-                {v.tokenInfo.symbol}
+                {v.symbol}
               </Text>
             </Flex>
           </Button>

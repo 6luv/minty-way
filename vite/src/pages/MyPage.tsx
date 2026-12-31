@@ -4,7 +4,6 @@ import {
   Flex,
   Grid,
   GridItem,
-  Image,
   Text,
   Box,
 } from "@chakra-ui/react";
@@ -14,17 +13,29 @@ import useToastNotification from "../hooks/useToastNotification";
 import { CopyAddressButton, ExternalLinkButton } from "../utils/iconButtons";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { OutletContext } from "../components/Layout";
-import SearchMy from "../components/SearchMy";
-
-const noTokens: IToken[] = [];
+import { useApi } from "../api/client";
+import { List, WalletToken } from "../api/types";
+import SearchInput from "../components/SearchInput";
+import StatusMessage from "../components/StatusMessage";
+import TokenImage from "../components/TokenImage";
+import { formatAmount } from "../utils/formatAmount";
 
 const MyPage: FC = () => {
   const { showToast } = useToastNotification();
   const navigate = useNavigate();
   const { wallet, openWalletModal } = useOutletContext<OutletContext>();
-  // TODO(US2): 샘플 지갑의 보유 토큰을 API로 불러온다. 본인 지갑 주소는 보내지 않는다.
-  const tokens = noTokens;
-  const [filteredData, setFilteredData] = useState<IToken[]>([]);
+  const [query, setQuery] = useState<string>("");
+
+  // 본인 지갑의 주소는 서버로 보내지 않는다.
+  const { data, error, retry } = useApi<List<WalletToken>>(
+    wallet?.kind === "sample" ? `/api/wallets/${wallet.address}/tokens` : null
+  );
+  const text = query.trim().toLowerCase();
+  const tokens = data?.items.filter((token) =>
+    [token.name, token.symbol, token.address].some((value) =>
+      value.toLowerCase().includes(text)
+    )
+  );
 
   const handleCopyAddress = (address: string) => {
     navigator.clipboard.writeText(address);
@@ -33,10 +44,6 @@ const MyPage: FC = () => {
       "컨트랙트 주소가 클립보드에 복사되었습니다.",
       "success"
     );
-  };
-
-  const onClickToken = (token: IToken) => {
-    navigate(`/token/${token.tokenInfo.token_address}`, { state: token });
   };
 
   return (
@@ -96,10 +103,8 @@ const MyPage: FC = () => {
               <Text color="white" fontSize="2xl" fontWeight="bold">
                 내 토큰
               </Text>
-              <SearchMy
-                tokens={tokens}
-                filteredData={filteredData}
-                setFilteredData={setFilteredData}
+              <SearchInput
+                onSearch={setQuery}
                 width="300px"
                 placeholder="토큰 검색"
               />
@@ -112,12 +117,9 @@ const MyPage: FC = () => {
               mt={4}
               className="styled-scrollbar"
             >
-              {(filteredData && filteredData.length > 0
-                ? filteredData
-                : tokens
-              ).map((v, i) => (
+              {tokens?.map((v) => (
                 <GridItem
-                  key={i}
+                  key={v.address}
                   w="95%"
                   bg="backgroundColor"
                   display="flex"
@@ -137,10 +139,10 @@ const MyPage: FC = () => {
                     justifyContent="flex-start"
                     p={4}
                     _hover={{ bgColor: "hoverColor" }}
-                    onClick={() => onClickToken(v)}
+                    onClick={() => navigate(`/token/${v.address}`)}
                   >
-                    <Image
-                      src={v.tokenInfo.logo}
+                    <TokenImage
+                      src={v.imageUrl}
                       alt="coin"
                       w="70px"
                       h="70px"
@@ -153,34 +155,38 @@ const MyPage: FC = () => {
                     <Flex flexDir="column">
                       <Flex>
                         <Text color="white" fontWeight="bold" fontSize="24px">
-                          {v.tokenInfo.name}
+                          {v.name}
                         </Text>
                       </Flex>
                       <Flex alignItems="center" gap={2} mt={2}>
                         <Text color="teal" fontWeight="bold" fontSize="20px">
-                          {truncateAddress(v.tokenInfo.token_address)}
+                          {truncateAddress(v.address)}
                         </Text>
                         <CopyAddressButton
-                          address={v.tokenInfo.token_address}
+                          address={v.address}
                           size="sm"
                           onCopy={handleCopyAddress}
                         />
-                        <ExternalLinkButton
-                          href={v.tokenInfo.token_address}
-                          size="sm"
-                        />
+                        <ExternalLinkButton size="sm" />
                       </Flex>
                     </Flex>
                     <Flex w="full" justifyContent="end" alignSelf="flex-end">
                       <Text color="white" textAlign="end" mb={1}>
-                        {Number(v.tokenInfo.balance).toLocaleString()}{" "}
-                        {v.tokenInfo.symbol}
+                        {formatAmount(v.balance, v.decimals)}{" "}
+                        {v.symbol}
                       </Text>
                     </Flex>
                   </Button>
                 </GridItem>
               ))}
             </Grid>
+            {!tokens?.length && (
+              <StatusMessage
+                error={error}
+                onRetry={retry}
+                emptyText={data && "검색 결과가 없습니다."}
+              />
+            )}
           </>
         )}
       </Box>
