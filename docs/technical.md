@@ -93,6 +93,8 @@ API는 GitHub Spec Kit으로 명세를 먼저 쓰고 구현했습니다.
 - [기술을 고른 이유와 다른 선택지](../specs/001-public-demo/research.md)
 - [작업 목록](../specs/001-public-demo/tasks.md)
 
-## 스마트 컨트랙트 주의사항
+## 스마트 컨트랙트
 
-[Launchpad.sol](../vite/contracts/launchpad/Launchpad.sol)은 추첨 결과 입력과 판매금 분배를 누구나 호출할 수 있습니다. 실제로 배포하려면 권한 검사를 먼저 추가해야 합니다.
+데모는 컨트랙트를 호출하지 않습니다. 컨트랙트에서 찾은 취약점 7개는 공격을 테스트로 재현한 뒤 고쳤습니다. 내용은 [컨트랙트 보안 명세](../specs/002-contract-security/spec.md)에 있습니다.
+
+추첨 결과는 관리자가 입력하므로, 추첨이 공정했는지는 컨트랙트가 보장하지 않습니다. 외부 보안 감사는 받지 않았습니다.
