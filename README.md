@@ -1,91 +1,92 @@
-<p align="center">
-  <img src="vite/public/mintyWay/MintyWay_logo_500x500.webp" alt="Minty Way 로고" width="180" />
-</p>
-
-<h1 align="center">Minty Way</h1>
+<img src="docs/images/banner.png" alt="Minty Way. 토큰을 만들고, 관리하고, 판매까지 한 곳에서" width="100%" />
 
 <p align="center">
-  <b>코드를 몰라도 ERC-20 토큰을 만들고, 관리하고, 판매할 수 있는 Web3 서비스</b><br />
-  서비스: <a href="https://mintyway.6luv.dev"><b>https://mintyway.6luv.dev</b></a> · API 문서: <a href="https://mintyway.6luv.dev/api/docs"><b>/api/docs</b></a>
+  스마트 컨트랙트를 몰라도 ERC-20 토큰을 발행하고 판매할 수 있는 웹 서비스입니다.
 </p>
 
----
+<p align="center">
+  <a href="https://mintyway.6luv.dev"><b>서비스 보기</b></a> ·
+  <a href="https://mintyway.6luv.dev/api/docs"><b>API 문서</b></a>
+</p>
 
-## 서비스 소개
+2024년에 3명이 만든 dApp을 2026년에 혼자 다시 고쳤습니다. 원래는 백엔드가 없어 만든 사람의 브라우저에서만 데이터가 보였는데, 조회 API와 DB를 붙여 지갑이 없는 사람도 바로 둘러볼 수 있게 했습니다.
 
-토큰을 직접 발행하려면 스마트 컨트랙트를 작성하고 배포해야 합니다. Minty Way는 이 과정을 화면에서 할 수 있게 만든 서비스입니다.
+| | 맡은 일 |
+| :--- | :--- |
+| 2024년, 팀 3명 | 런치패드 컨트랙트와 화면, 토큰 생성, 토큰 상세, 마이페이지 |
+| 2026년, 혼자 | API와 DB 설계, 구현, 테스트 64개, 화면 연결, 보안 문제 정리 |
 
-- **토큰 생성**: 필요한 기능에 따라 Meme, Basic, Pro 중 하나를 골라 ERC-20 토큰을 만듭니다.
-- **권한 관리**: 추가 발행, 소각, 동결, 블랙리스트, 복구, 소유자 변경을 토큰별로 관리합니다.
-- **멀티센더**: 여러 지갑에 토큰을 한 번에 보냅니다.
-- **런치패드**: 구독, 티켓 구매, 추첨, 분배 순서로 토큰을 판매합니다.
+## 주요 기능
 
-2024년에 팀으로 만들었고, 2026년에 백엔드를 추가해 **지갑 없이도 볼 수 있는 데모**로 바꿨습니다. 데모의 토큰은 모두 가상이며, 거래 버튼을 눌러도 실제 거래는 일어나지 않습니다.
+### 토큰 생성
 
----
+Meme, Basic, Pro 중 하나를 고르고 이름과 발행량을 입력합니다. 종류에 따라 추가 발행, 소각, 동결 같은 기능이 달라집니다.
 
-## 주요 화면
+<img src="docs/images/create-token.gif" alt="토큰 생성 시연" width="100%" />
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/images/home.jpg" alt="홈 화면" /><br /><b>홈</b><br />서비스 소개와 샘플 토큰 목록</td>
-    <td width="50%" valign="top"><img src="docs/images/token-detail.jpg" alt="토큰 상세 화면" /><br /><b>토큰 상세</b><br />발행량, 보유량, 권한, 진행 중인 런치패드</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/images/permissions.jpg" alt="권한 관리 화면" /><br /><b>권한 관리</b><br />토큰마다 켜져 있는 권한을 확인하고 관리</td>
-    <td width="50%" valign="top"><img src="docs/images/multisender.jpg" alt="멀티센더 화면" /><br /><b>멀티센더</b><br />여러 주소와 수량을 한 번에 입력. 엑셀, CSV, TXT 업로드 지원</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/images/launchpads.jpg" alt="런치패드 목록 화면" /><br /><b>런치패드 목록</b><br />진행 단계와 남은 시간</td>
-    <td width="50%" valign="top"><img src="docs/images/launchpad-detail.jpg" alt="런치패드 상세 화면" /><br /><b>런치패드 상세</b><br />일정, 티켓 가격, 모집 목표</td>
-  </tr>
-</table>
+### 권한 관리
 
----
+토큰에 어떤 권한이 남아 있는지 보고, 필요 없는 권한은 없앨 수 있습니다.
 
-## 시스템 아키텍처
+<img src="docs/images/permissions.gif" alt="권한 관리 시연" width="100%" />
+
+### 멀티센더
+
+여러 지갑에 한 번에 보냅니다. 받는 사람이 많으면 엑셀, CSV, TXT 파일로 올립니다.
+
+<img src="docs/images/multisender.gif" alt="멀티센더 시연" width="100%" />
+
+### 런치패드
+
+구독, 티켓 구매, 추첨, 분배 순서로 토큰을 판매합니다. 단계별 일정과 남은 시간을 보여줍니다.
+
+<img src="docs/images/launchpad.gif" alt="런치패드 시연" width="100%" />
+
+> 공개 데모라서 토큰은 모두 가상이고, 전송이나 구매 버튼을 눌러도 거래는 일어나지 않습니다.
+
+## 구조
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.png" />
   <img src="docs/images/architecture.png" alt="브라우저가 Vercel의 React 화면에 접속하고, Vercel이 /api 요청을 Cloudflare의 Hono API로 전달하며, Hono가 Neon PostgreSQL을 조회하는 구조" />
 </picture>
 
-- 브라우저는 주소 하나만 사용합니다. Vercel이 `/api` 요청을 Cloudflare Workers로 전달해서 CORS 설정이 필요 없습니다.
-- API는 조회만 합니다. DB 계정에도 조회 권한만 주어, 코드에 실수가 있어도 데이터가 바뀌지 않게 설계했습니다.
-- MetaMask를 연결하면 지갑 주소만 화면에 표시하고, 서버로는 보내지 않습니다.
-
-| 구분 | 기술 |
+| 기술 | 고른 이유 |
 | :--- | :--- |
-| 화면 | React 18, TypeScript, Vite, Chakra UI |
-| API | Hono, Zod, Drizzle ORM, Swagger UI, Cloudflare Workers |
-| DB | PostgreSQL (Neon) |
-| 테스트 | Vitest 64개, 테스트용 DB는 PGlite |
-| 컨트랙트 | Solidity (2024년 코드, 데모에서는 사용하지 않음) |
+| Hono, Cloudflare Workers | 포트폴리오라 언제 열어도 켜져 있어야 했습니다. 무료로 계속 운영할 수 있는 조합을 골랐습니다. |
+| Neon PostgreSQL | 요청마다 짧은 조회만 하므로, 연결을 유지하지 않는 HTTP 방식으로 충분했습니다. |
+| Vercel에서 `/api` 전달 | API 도메인을 따로 두면 CORS와 DNS 설정이 늘어나서, 화면과 같은 주소로 묶었습니다. |
+| Zod OpenAPI | 정의 하나로 입력 검사와 Swagger 문서를 같이 만들어, 코드와 문서가 어긋나지 않습니다. |
 
----
+화면은 React, TypeScript, Chakra UI로, 테스트는 Vitest와 PGlite로 작성했습니다.
 
-## 2026년에 개선한 것
+## 고치면서 해결한 문제
 
-**1. 다른 사람에게는 빈 화면이 보이던 문제**<br />
-토큰과 런치패드 목록이 만든 사람의 브라우저(`localStorage`)에만 저장되어 있었습니다. DB와 조회 API를 만들어 누구나 같은 데이터를 보게 했습니다.
+### 만든 사람에게만 데이터가 보였다
 
-**2. 운영 지갑의 개인키가 노출될 수 있던 구조**<br />
-개인키를 화면의 환경 변수(`VITE_`)로 받아서, 빌드하면 브라우저 파일에 그대로 들어가는 구조였습니다. 개인키를 쓰는 코드를 화면에서 모두 지웠습니다.
+토큰과 런치패드 목록이 `localStorage`에 저장되어 있었습니다. 다른 사람이 접속하면 빈 화면이 나왔고, 토큰 상세 주소를 직접 열면 흰 화면이 나왔습니다. 목록을 DB로 옮기고, 상세 화면은 이전 페이지가 넘겨준 값 대신 URL의 주소로 API를 조회하게 바꿨습니다.
 
-**3. 방문자의 실제 자산이 전송될 수 있던 문제**<br />
-멀티센더가 메인넷(Arbitrum One)에 연결되어 있었습니다. 전송과 서명 코드를 지우고, 버튼을 누르면 데모 안내가 나오게 했습니다.
+### 개인키가 브라우저에 노출될 수 있었다
 
-**4. 큰 금액을 계산하지 못하던 문제**<br />
-금액을 `Number`로 계산해서 약 0.009 ETH만 넘어도 실패했습니다. DB는 `numeric(78)`, 계산은 `BigInt`, API 응답은 문자열로 바꿔 오차 없이 처리합니다.
+운영 지갑의 개인키를 `VITE_` 환경 변수로 받고 있었습니다. 이 값은 빌드하면 누구나 볼 수 있는 JS 파일에 들어갑니다. 멀티센더도 메인넷에 연결되어 방문자의 실제 ETH가 나갈 수 있었습니다.
 
-**5. 시간이 지나면 모든 런치패드가 종료되는 문제**<br />
-샘플 일정이 고정되어 있으면 언젠가 전부 종료로 보입니다. 조회할 때 일정을 하루 단위로 옮겨서, 구독 중, 티켓 구매 중, 종료 상태를 항상 볼 수 있습니다.
+환경 변수로 기능만 끌 수도 있었지만, 설정을 한 번 잘못하면 다시 켜집니다. 그래서 거래 코드를 화면에서 아예 지웠습니다. API가 쓰는 DB 계정도 조회만 할 수 있게 설계했습니다.
 
-쓰지 않는 코드와 라이브러리도 정리해 화면의 JS 용량을 3,127kB에서 1,628kB로 줄였습니다.
+### 0.009 ETH만 넘어도 계산이 실패했다
 
----
+ETH의 최소 단위는 소수점 18자리라, 0.01 ETH만 되어도 JavaScript `Number`가 정확히 다루는 범위를 넘습니다. DB는 `numeric(78)`, 계산은 `BigInt`, API 응답은 문자열로 통일했습니다.
 
-## API
+### 시간이 지나면 모든 런치패드가 종료된다
+
+샘플 일정을 고정하면 며칠 뒤에는 전부 종료 상태가 됩니다. 매일 날짜를 고치는 예약 작업도 생각했지만, 쓰기 권한이 필요하고 작업이 멈추면 똑같은 문제가 생깁니다. 대신 DB는 그대로 두고, 조회할 때 일정을 하루 단위로 옮겨서 응답합니다.
+
+사용하지 않는 코드와 라이브러리도 정리해서 화면의 JS 용량이 3,127kB에서 1,628kB로 줄었습니다.
+
+## 더 보기
+
+<details>
+<summary><b>API 목록</b></summary>
+<br />
 
 | 요청 | 설명 |
 | :--- | :--- |
@@ -95,17 +96,13 @@
 | `GET /api/launchpads/{address}` | 런치패드 상세. 일정, 가격, 모집 정보 포함 |
 | `GET /api/wallets/{address}/tokens` | 지갑이 보유한 샘플 토큰과 수량 |
 
-금액과 수량은 최소 단위의 문자열로 응답합니다. Swagger 문서는 코드에서 자동으로 만들어지고, 먼저 작성한 [API 명세](specs/001-public-demo/contracts/openapi.yaml)와 다르면 테스트가 실패합니다.
+금액과 수량은 최소 단위의 문자열입니다.
 
-<details>
-<summary><b>Swagger 화면 보기</b></summary>
-<br />
-<img src="docs/images/swagger.jpg" alt="Swagger API 문서 화면" />
 </details>
 
----
-
-## ERD
+<details>
+<summary><b>ERD</b></summary>
+<br />
 
 ```mermaid
 erDiagram
@@ -138,39 +135,32 @@ erDiagram
   }
 ```
 
-주요 열만 표시했습니다. 전체 열과 제약 조건은 [data-model.md](specs/001-public-demo/data-model.md)에 있습니다.
+전체 열과 제약 조건은 [data-model.md](specs/001-public-demo/data-model.md)에 있습니다.
 
----
+</details>
 
-## 폴더 구조와 개발 문서
+<details>
+<summary><b>설계 문서</b></summary>
+<br />
 
-```text
-minty-way/
-├── api/              조회 API, 테이블 생성 SQL, 테스트
-├── vite/             화면
-│   └── contracts/    2024년 스마트 컨트랙트
-├── specs/            2026년 개선 작업의 명세와 설계
-└── docs/images/      README 이미지
-```
+2026년 작업은 GitHub Spec Kit으로 명세를 먼저 쓰고 진행했습니다.
 
-2026년 개선 작업은 GitHub Spec Kit을 사용해 명세, 설계, 작업 목록, 구현 순서로 진행했습니다.
+- [기능 명세](specs/001-public-demo/spec.md)
+- [설계](specs/001-public-demo/plan.md)
+- [기술을 고른 이유와 다른 선택지](specs/001-public-demo/research.md)
+- [작업 목록](specs/001-public-demo/tasks.md)
 
-[기능 명세](specs/001-public-demo/spec.md) · [설계](specs/001-public-demo/plan.md) · [기술 선택 이유](specs/001-public-demo/research.md) · [작업 목록](specs/001-public-demo/tasks.md)
+</details>
 
----
+## 아직 남은 것
 
-## 한계
+- 2024년 컨트랙트는 그대로 배포하면 안 됩니다. [Launchpad.sol](vite/contracts/launchpad/Launchpad.sol)의 추첨 결과 입력과 판매금 분배를 누구나 호출할 수 있습니다. 거래 기능을 다시 켜려면 여기부터 고쳐야 합니다.
+- 휴대폰에서는 토큰 관리 표를 옆으로 밀어서 봐야 합니다.
 
-- 토큰 생성, 전송, 추첨은 실제로 실행되지 않고 입력까지만 해볼 수 있습니다.
-- 2024년 컨트랙트는 그대로 배포하면 안 됩니다. [Launchpad.sol](vite/contracts/launchpad/Launchpad.sol)의 추첨 결과 입력과 판매금 분배를 누구나 호출할 수 있고, 티켓 가격도 호출한 사람이 넘긴 값을 그대로 사용합니다.
-- 휴대폰에서도 볼 수 있지만, 토큰 관리 표는 옆으로 밀어서 봐야 합니다.
+## 2024년 팀원
 
----
-
-## 팀원 및 기능 분담
-
-| 팀원 | 2024년 담당 기능 | 2026년 개선 |
-| :--- | :--- | :--- |
-| [`@6luv`](https://github.com/6luv) | 런치패드 컨트랙트와 화면(구독, 티켓, 추첨, 분배), 토큰 생성, 토큰 상세, 마이페이지, 공통 화면 구성 | 명세와 설계, 조회 API와 DB, Swagger, 테스트, 화면의 API 연결과 배치 개선 |
-| `@FullTimeScam` | 토큰 권한 컨트랙트(발행, 소각, 동결, 복구, 소유자 변경), 권한 관리 화면 | - |
-| `@min8802` | 멀티센더 화면과 컨트랙트 연결, 엑셀·CSV·TXT 업로드, 검색 | - |
+| 팀원 | 담당 |
+| :--- | :--- |
+| [@6luv](https://github.com/6luv) | 런치패드, 토큰 생성, 토큰 상세, 마이페이지 |
+| `@FullTimeScam` | 토큰 권한 컨트랙트, 권한 관리 화면 |
+| `@min8802` | 멀티센더, 파일 업로드, 검색 |
