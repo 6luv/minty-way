@@ -12,7 +12,7 @@
 [![Solidity](https://img.shields.io/badge/Solidity-363636?logo=solidity&logoColor=white)](vite/contracts)
 [![Swagger](https://img.shields.io/badge/API-Swagger-85EA2D?logo=swagger&logoColor=black)](https://mintyway.6luv.dev/api/docs)
 
-## Minty Way란?
+## 소개
 
 Minty Way는 코드를 몰라도 ERC-20 토큰을 만들고 판매할 수 있는 웹 서비스입니다.
 
@@ -20,7 +20,7 @@ Minty Way는 코드를 몰라도 ERC-20 토큰을 만들고 판매할 수 있는
 
 이 저장소에는 React로 만든 화면, 토큰과 런치패드 정보를 제공하는 Hono API, 토큰 발행과 판매에 쓰는 Solidity 컨트랙트가 들어 있습니다. 모든 거래는 이더리움의 테스트 네트워크인 Sepolia에서 일어나며, 실제 돈은 쓰지 않습니다.
 
-## 주요 기능
+## 기능
 
 ![토큰 생성, 권한 관리, 멀티센더, 런치패드의 실제 화면](assets/readme/showcase.png)
 
@@ -46,7 +46,7 @@ Minty Way는 코드를 몰라도 ERC-20 토큰을 만들고 판매할 수 있는
 
 새 토큰을 공개하고 구매자를 모읍니다. 구독, 티켓 구매, 추첨, 분배 순서로 진행되며 단계별 일정과 남은 시간을 보여줍니다.
 
-## 사용해 보기
+## 사용 방법
 
 토큰과 런치패드는 지갑 없이도 둘러볼 수 있습니다. 직접 실행하려면 MetaMask 같은 지갑이 필요합니다.
 
@@ -57,7 +57,7 @@ Minty Way는 코드를 몰라도 ERC-20 토큰을 만들고 판매할 수 있는
 
 만든 토큰과 런치패드는 모두에게 보입니다. 블록체인에 남은 기록은 지울 수 없습니다.
 
-## 기술과 실행 방법
+## 구조
 
 ![브라우저가 Vercel의 React 화면에 접속하고, /api 요청은 Cloudflare의 Hono API로 전달되며, Hono가 Sepolia에서 거래를 확인해 Neon PostgreSQL에 저장하는 구조](assets/readme/architecture.svg)
 
@@ -66,6 +66,19 @@ Minty Way는 코드를 몰라도 ERC-20 토큰을 만들고 판매할 수 있는
 - [vite/contracts](vite/contracts): 토큰, 멀티센더, 런치패드 컨트랙트
 - [vite/src/chain](vite/src/chain): 화면과 API가 함께 쓰는 거래 코드와 배포 주소
 
+## 기술
+
+| 영역 | 기술 |
+| :--- | :--- |
+| 컨트랙트 | Solidity, Hardhat, OpenZeppelin |
+| API | Hono 5, Zod, Drizzle ORM |
+| DB | PostgreSQL(Neon) |
+| 화면 | React 18, TypeScript, Chakra UI, ethers |
+| 테스트 | Vitest |
+| 배포 | Vercel, Cloudflare Workers |
+
+## 컨트랙트
+
 Sepolia에 배포한 공용 컨트랙트입니다. 토큰과 런치패드는 만들 때마다 새 주소로 배포됩니다.
 
 | 컨트랙트 | 주소 |
@@ -73,7 +86,9 @@ Sepolia에 배포한 공용 컨트랙트입니다. 토큰과 런치패드는 만
 | 포인트 관리 | [`0x570C9A03b08FA64B0a52c385116AE22f4DaFf71e`](https://sepolia.etherscan.io/address/0x570C9A03b08FA64B0a52c385116AE22f4DaFf71e) |
 | 다중 전송 | [`0x083b4428DC06490bc6D39AE293D54cAf00bC1A17`](https://sepolia.etherscan.io/address/0x083b4428DC06490bc6D39AE293D54cAf00bC1A17) |
 
-개발하면서 해결한 문제는 다음과 같습니다. 자세한 내용은 [기술 문서](docs/technical.md#해결한-문제)에 있습니다.
+## 문제 해결
+
+자세한 내용은 [기술 문서](docs/technical.md#해결한-문제)에 있습니다.
 
 - **데이터 공유:** 만든 사람의 브라우저에만 저장되던 목록을 DB로 옮겨 누구나 볼 수 있게 했습니다.
 - **개인키 보호:** 개인키가 브라우저에 노출될 수 있는 구조를 없애고, 모든 거래를 방문자의 지갑에서 직접 서명하게 했습니다.
@@ -82,7 +97,7 @@ Sepolia에 배포한 공용 컨트랙트입니다. 토큰과 런치패드는 만
 - **순서가 바뀐 거래:** 늦게 도착한 옛 거래가 최신 잔액을 덮어쓰지 않게 했습니다.
 - **잘못된 네트워크:** 거래마다 체인 번호를 넣어, 확인한 뒤에 네트워크가 바뀌어도 지갑이 거절합니다.
 
-## 관련 문서
+## 문서
 
 - [서비스](https://mintyway.6luv.dev)
 - [API 문서(Swagger)](https://mintyway.6luv.dev/api/docs)
