@@ -28,56 +28,71 @@ const NewTokenCard: FC<NewTokenCardProps> = ({ newTokenList }) => {
     { ssr: false }
   );
 
+  const renderCard = (v: TokenSummary) => (
+    <Button
+      key={v.address}
+      display="flex"
+      flexDir="column"
+      p={4}
+      borderWidth="2px"
+      borderColor="white"
+      bgColor="gray.700"
+      _hover={{ borderColor: "teal" }}
+      h="115px"
+      w="full"
+      maxW="155px"
+      mx="auto"
+      onClick={() => navigate(`/token/${v.address}`)}
+    >
+      <Flex flexDir="column" alignItems="center" w="full">
+        <TokenImage
+          src={v.imageUrl}
+          alt="coin"
+          w="40px"
+          h="40px"
+          borderRadius="full"
+        />
+
+        <Text
+          w="full"
+          fontSize="md"
+          mt={2}
+          color="white"
+          fontWeight="bold"
+          isTruncated
+        >
+          {v.name}
+        </Text>
+        <Text
+          w="full"
+          fontSize="sm"
+          color="white"
+          fontWeight="bold"
+          isTruncated
+        >
+          {v.symbol}
+        </Text>
+      </Flex>
+    </Button>
+  );
+
+  // 한 화면에 다 들어오면 슬라이더가 카드를 복제해 세로로 쌓으므로 그냥 나란히 놓는다
+  if (newTokenList.length <= (slidesToShow ?? 1)) {
+    return (
+      <Flex justifyContent="center" gap={3} w="80%">
+        {newTokenList.map((v) => (
+          <Box key={v.address} w="143px" minW={0}>
+            {renderCard(v)}
+          </Box>
+        ))}
+      </Flex>
+    );
+  }
+
   return (
     <Box w={{ base: "80%", xl: "75%", "2xl": "70%" }} minW={0}>
       <Slider {...sliderSettings} slidesToShow={slidesToShow}>
-        {newTokenList.map((v) => (
-          <Button
-            key={v.address}
-            display="flex"
-            flexDir="column"
-            p={4}
-            borderWidth="2px"
-            borderColor="white"
-            bgColor="gray.700"
-            _hover={{ borderColor: "teal" }}
-            h="115px"
-            w="full"
-            maxW="155px"
-            mx="auto"
-            onClick={() => navigate(`/token/${v.address}`)}
-          >
-            <Flex flexDir="column" alignItems="center" w="full">
-              <TokenImage
-                src={v.imageUrl}
-                alt="coin"
-                w="40px"
-                h="40px"
-                borderRadius="full"
-              />
-
-              <Text
-                w="full"
-                fontSize="md"
-                mt={2}
-                color="white"
-                fontWeight="bold"
-                isTruncated
-              >
-                {v.name}
-              </Text>
-              <Text
-                w="full"
-                fontSize="sm"
-                color="white"
-                fontWeight="bold"
-                isTruncated
-              >
-                {v.symbol}
-              </Text>
-            </Flex>
-          </Button>
-        ))}
+        {newTokenList.map(renderCard)}
       </Slider>
     </Box>
   );
