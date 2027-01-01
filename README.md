@@ -57,7 +57,7 @@ Minty Way는 코드를 몰라도 ERC-20 토큰을 만들고 판매할 수 있는
 
 만든 토큰과 런치패드는 모두에게 보입니다. 블록체인에 남은 기록은 지울 수 없습니다.
 
-## 개발자를 위한 안내
+## 기술과 실행 방법
 
 ![브라우저가 Vercel의 React 화면에 접속하고, /api 요청은 Cloudflare의 Hono API로 전달되며, Hono가 Sepolia에서 거래를 확인해 Neon PostgreSQL에 저장하는 구조](assets/readme/architecture.svg)
 
